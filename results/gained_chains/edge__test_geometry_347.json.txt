@@ -1,0 +1,41 @@
+arm: edge
+id: test/geometry/347.json
+level: 3 subject: Geometry
+n_correct: 1/64
+gold: 76^\circ
+pred: 76^\circ
+problem:
+A triangle $\triangle ABC$ with $\angle A = 14^\circ$ is inscribed in a circle where $AB$ is a diameter. How many degrees are in $\angle B$?
+
+completion:
+To solve the problem, we need to use the properties of the circle and the triangle. Given that $AB$ is the diameter of the circle, we know that $\angle C$ is a right angle (i.e., $\angle C = 90^\circ$) because it subtends a semicircle. 
+
+In a triangle, the sum of the angles is always $180^\circ$. So we can set up the following equation for the angles of $\triangle ABC$:
+\[
+\angle A + \angle B + \angle C = 180^\circ
+\]
+Substituting the known values:
+\[
+14^\circ + \angle B + 90^\circ = 180^\circ
+\]
+Simplifying the equation:
+\[
+104^\circ + \angle B = 180^\circ
+\]
+Solving for $\angle B$:
+\[
+\angle B = 180^\circ - 104^\circ = 76^\circ
+\]
+
+Thus, the measure of $\angle B$ is $\boxed{76^\circ}$. 
+
+Let's confirm this with Python code.
+```python
+# Given values
+angle_A = 14
+angle_C = 90
+
+# Sum of angles in a triangle is 180 degrees
+angle_B = 180 - (angle_A + angle_C)
+print(angle_B)
+```

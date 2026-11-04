@@ -1,0 +1,6 @@
+sympy>=1.12
+matplotlib>=3.8
+transformers>=4.45
+torch
+# CUDA only. Install in a separate environment, not the laptop env.
+# vllm

@@ -1,0 +1,21 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+
+# Large model checkpoints and raw rollout dumps
+results/*.tar
+results/resume/
+results/base.jsonl
+results/instruct.jsonl
+results/grpo.jsonl
+results/grpo_uniform.jsonl
+results/grpo_passk.jsonl
+results/grpo_*_150.jsonl
+results/progress_*.txt

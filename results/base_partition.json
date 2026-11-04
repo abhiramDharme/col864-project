@@ -1,0 +1,302 @@
+{
+  "model": "Qwen/Qwen2.5-Math-1.5B",
+  "n_problems": 150,
+  "n": 64,
+  "candidate_frontier": [
+    {
+      "unique_id": "test/intermediate_algebra/515.json",
+      "level": 2,
+      "subject": "Intermediate Algebra"
+    },
+    {
+      "unique_id": "test/prealgebra/1114.json",
+      "level": 2,
+      "subject": "Prealgebra"
+    },
+    {
+      "unique_id": "test/prealgebra/1187.json",
+      "level": 2,
+      "subject": "Prealgebra"
+    },
+    {
+      "unique_id": "test/geometry/347.json",
+      "level": 3,
+      "subject": "Geometry"
+    },
+    {
+      "unique_id": "test/geometry/65.json",
+      "level": 3,
+      "subject": "Geometry"
+    },
+    {
+      "unique_id": "test/number_theory/417.json",
+      "level": 4,
+      "subject": "Number Theory"
+    },
+    {
+      "unique_id": "test/prealgebra/1302.json",
+      "level": 4,
+      "subject": "Prealgebra"
+    },
+    {
+      "unique_id": "test/prealgebra/153.json",
+      "level": 4,
+      "subject": "Prealgebra"
+    },
+    {
+      "unique_id": "test/prealgebra/874.json",
+      "level": 4,
+      "subject": "Prealgebra"
+    },
+    {
+      "unique_id": "test/algebra/2626.json",
+      "level": 5,
+      "subject": "Algebra"
+    },
+    {
+      "unique_id": "test/geometry/561.json",
+      "level": 5,
+      "subject": "Geometry"
+    },
+    {
+      "unique_id": "test/intermediate_algebra/1166.json",
+      "level": 5,
+      "subject": "Intermediate Algebra"
+    },
+    {
+      "unique_id": "test/intermediate_algebra/1849.json",
+      "level": 5,
+      "subject": "Intermediate Algebra"
+    },
+    {
+      "unique_id": "test/intermediate_algebra/2015.json",
+      "level": 5,
+      "subject": "Intermediate Algebra"
+    },
+    {
+      "unique_id": "test/intermediate_algebra/960.json",
+      "level": 5,
+      "subject": "Intermediate Algebra"
+    },
+    {
+      "unique_id": "test/prealgebra/1003.json",
+      "level": 5,
+      "subject": "Prealgebra"
+    },
+    {
+      "unique_id": "test/precalculus/398.json",
+      "level": 5,
+      "subject": "Precalculus"
+    },
+    {
+      "unique_id": "test/precalculus/768.json",
+      "level": 5,
+      "subject": "Precalculus"
+    }
+  ],
+  "edge": [
+    {
+      "unique_id": "test/algebra/1004.json",
+      "level": 1,
+      "subject": "Algebra",
+      "n_correct": 22
+    },
+    {
+      "unique_id": "test/algebra/1937.json",
+      "level": 1,
+      "subject": "Algebra",
+      "n_correct": 17
+    },
+    {
+      "unique_id": "test/number_theory/342.json",
+      "level": 1,
+      "subject": "Number Theory",
+      "n_correct": 25
+    },
+    {
+      "unique_id": "test/number_theory/612.json",
+      "level": 1,
+      "subject": "Number Theory",
+      "n_correct": 24
+    },
+    {
+      "unique_id": "test/precalculus/1303.json",
+      "level": 1,
+      "subject": "Precalculus",
+      "n_correct": 22
+    },
+    {
+      "unique_id": "test/algebra/1349.json",
+      "level": 2,
+      "subject": "Algebra",
+      "n_correct": 13
+    },
+    {
+      "unique_id": "test/algebra/2593.json",
+      "level": 2,
+      "subject": "Algebra",
+      "n_correct": 16
+    },
+    {
+      "unique_id": "test/algebra/864.json",
+      "level": 2,
+      "subject": "Algebra",
+      "n_correct": 10
+    },
+    {
+      "unique_id": "test/counting_and_probability/389.json",
+      "level": 2,
+      "subject": "Counting & Probability",
+      "n_correct": 19
+    },
+    {
+      "unique_id": "test/prealgebra/1252.json",
+      "level": 2,
+      "subject": "Prealgebra",
+      "n_correct": 21
+    },
+    {
+      "unique_id": "test/prealgebra/505.json",
+      "level": 2,
+      "subject": "Prealgebra",
+      "n_correct": 25
+    },
+    {
+      "unique_id": "test/algebra/2023.json",
+      "level": 3,
+      "subject": "Algebra",
+      "n_correct": 8
+    },
+    {
+      "unique_id": "test/counting_and_probability/71.json",
+      "level": 3,
+      "subject": "Counting & Probability",
+      "n_correct": 20
+    },
+    {
+      "unique_id": "test/geometry/477.json",
+      "level": 3,
+      "subject": "Geometry",
+      "n_correct": 20
+    },
+    {
+      "unique_id": "test/number_theory/183.json",
+      "level": 3,
+      "subject": "Number Theory",
+      "n_correct": 8
+    },
+    {
+      "unique_id": "test/number_theory/368.json",
+      "level": 3,
+      "subject": "Number Theory",
+      "n_correct": 13
+    },
+    {
+      "unique_id": "test/algebra/2570.json",
+      "level": 4,
+      "subject": "Algebra",
+      "n_correct": 16
+    },
+    {
+      "unique_id": "test/intermediate_algebra/102.json",
+      "level": 4,
+      "subject": "Intermediate Algebra",
+      "n_correct": 13
+    },
+    {
+      "unique_id": "test/intermediate_algebra/1992.json",
+      "level": 4,
+      "subject": "Intermediate Algebra",
+      "n_correct": 10
+    },
+    {
+      "unique_id": "test/number_theory/533.json",
+      "level": 4,
+      "subject": "Number Theory",
+      "n_correct": 15
+    },
+    {
+      "unique_id": "test/number_theory/928.json",
+      "level": 4,
+      "subject": "Number Theory",
+      "n_correct": 16
+    },
+    {
+      "unique_id": "test/precalculus/1056.json",
+      "level": 4,
+      "subject": "Precalculus",
+      "n_correct": 23
+    },
+    {
+      "unique_id": "test/algebra/1837.json",
+      "level": 5,
+      "subject": "Algebra",
+      "n_correct": 15
+    },
+    {
+      "unique_id": "test/algebra/2043.json",
+      "level": 5,
+      "subject": "Algebra",
+      "n_correct": 20
+    },
+    {
+      "unique_id": "test/algebra/2277.json",
+      "level": 5,
+      "subject": "Algebra",
+      "n_correct": 21
+    },
+    {
+      "unique_id": "test/algebra/733.json",
+      "level": 5,
+      "subject": "Algebra",
+      "n_correct": 8
+    },
+    {
+      "unique_id": "test/algebra/975.json",
+      "level": 5,
+      "subject": "Algebra",
+      "n_correct": 20
+    },
+    {
+      "unique_id": "test/counting_and_probability/216.json",
+      "level": 5,
+      "subject": "Counting & Probability",
+      "n_correct": 7
+    },
+    {
+      "unique_id": "test/intermediate_algebra/1408.json",
+      "level": 5,
+      "subject": "Intermediate Algebra",
+      "n_correct": 8
+    },
+    {
+      "unique_id": "test/intermediate_algebra/582.json",
+      "level": 5,
+      "subject": "Intermediate Algebra",
+      "n_correct": 10
+    },
+    {
+      "unique_id": "test/prealgebra/1353.json",
+      "level": 5,
+      "subject": "Prealgebra",
+      "n_correct": 11
+    },
+    {
+      "unique_id": "test/precalculus/986.json",
+      "level": 5,
+      "subject": "Precalculus",
+      "n_correct": 14
+    }
+  ],
+  "reflection_marker_occurrences": {
+    "Wait": 3492,
+    "Let's check": 182,
+    "Let us check": 0,
+    "Alternatively": 4,
+    "mistake": 87,
+    "re-evaluate": 243,
+    "reevaluate": 0
+  },
+  "completions_with_any_marker": 276,
+  "n_completions": 9600
+}
