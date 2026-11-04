@@ -1,0 +1,119 @@
+\documentclass[9pt,extarticle,a4paper,twocolumn]{extarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[top=0.48in, bottom=0.48in, left=0.52in, right=0.52in, columnsep=0.22in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[colorlinks=true, linkcolor=blue!70!black, citecolor=blue!70!black, urlcolor=blue!70!black]{hyperref}
+\usepackage{titlesec}
+
+% Compact section spacing to guarantee strict 1-page fit
+\titlespacing*{\section}{0pt}{5pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{3.5pt plus 1pt minus 1pt}{1.5pt}
+\titleformat{\section}{\normalfont\fontsize{10}{11.5}\bfseries\color{black!90}}{\thesection.}{0.4em}{}
+\titleformat{\subsection}{\normalfont\fontsize{9}{10.5}\bfseries\color{black!85}}{\thesubsection}{0.4em}{}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.2pt}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\pagestyle{empty}
+
+\begin{document}
+
+\twocolumn[{
+\begin{center}
+    {\Large \bfseries Probing the Reasoning Ceiling: An Empirical and Mechanistic Study of Exploration-Augmented RLVR vs.\ Base Model Priors}\\[3pt]
+    {\normalsize \textbf{COL864: Special Topics in AI --- Course Project Proposal}}\\[3pt]
+    \rule{\textwidth}{0.6pt}\\[3pt]
+    \begin{minipage}{0.97\textwidth}
+    \footnotesize \textbf{Abstract:} For this project, we establish an empirical and mechanistic testbed on lightweight reasoning models (e.g., \texttt{Qwen2.5-Math-1.5B}) to investigate whether reinforcement learning with verifiable rewards (RLVR) genuinely unlocks new reasoning capacity or merely re-weights base-model priors (\href{https://arxiv.org/abs/2504.13837}{Yue et al., NeurIPS 2025}). Over the initial phase, we will reproduce high-$k$ ($\text{pass}@k$) baseline behavior, implement an initial edge-of-competence curriculum RL intervention (\href{https://arxiv.org/abs/2508.10751}{Chen et al., 2025}), and isolate a candidate set of ``frontier problems'' that standard base sampling fails to solve. We will then perform a targeted mechanistic proof-of-concept using single-layer Sparse Crosscoders (\href{https://transformer-circuits.pub/2024/crosscoders/index.html}{Lindsey et al., Anthropic 2024}) to detect latent feature emergence at key reasoning and self-correction tokens. Upon validating these preliminary empirical and mechanistic signals, we can seamlessly continue this pipeline into full multi-layer circuit discovery, causal interventions, and scaling to larger models for a promising work.
+    \end{minipage}\\[3pt]
+    \rule{\textwidth}{0.6pt}
+    \vspace{2pt}
+\end{center}
+}]
+
+\section{Motivation \& Core Research Question}
+Recent post-training breakthroughs such as DeepSeek-R1~\cite{deepseek2025r1} demonstrate that Reinforcement Learning with Verifiable Rewards (RLVR) dramatically improves single-sample ($\text{pass}@1$) mathematical reasoning and elicits structured behaviors such as self-verification and backtracking. However, a landmark study by Yue et al.~\cite{yue2025rlvr} challenges whether RLVR truly expands reasoning capacity: when evaluated at large sampling budgets ($\text{pass}@k$ for $k \in [64, 256]$), base models frequently match or surpass RL-tuned counterparts. This suggests standard RLVR primarily acts as an \emph{entropy-reducing sampler} that amplifies high-reward trajectories already present in the base model's prior distribution, rather than synthesizing new reasoning mechanisms.
+
+\textbf{Core Hypothesis:} Standard RLVR collapses exploration prematurely because it optimizes $\text{pass}@1$ across uniform problem distributions. We investigate a symmetric two-part scientific question:
+\begin{enumerate}[leftmargin=12pt, itemsep=1pt, topsep=1pt]
+    \item \textbf{Behavioral Expansion:} Does combining \emph{edge-of-competence curriculum filtering} with \emph{exploration-aware GRPO}~\cite{chen2025passk} unlock a non-empty set of ``frontier problems'' ($S_{\text{frontier}}$) that the base model fails even at high $k$?
+    \item \textbf{Mechanistic Attribution:} Do these improvements arise from genuinely \emph{RL-emergent latent features} in the residual stream, or from re-weighting pre-existing base-model features?
+\end{enumerate}
+
+\section{Technical Methodology}
+
+\subsection{High-\texorpdfstring{$k$}{k} Evaluation \& Problem Partitioning}
+Using \texttt{Qwen2.5-Math-1.5B} (Base vs.\ RLVR checkpoints) on \texttt{MATH-500}, we generate $N=64$ rollouts per problem at $T=0.7$ via \texttt{vLLM} and compute the unbiased estimator:
+\begin{equation*}
+    \text{pass}@k = 1 - \frac{\binom{N - c}{k}}{\binom{N}{k}}
+\end{equation*}
+where $c$ is the number of symbolically verified correct completions. Based on empirical success counts $(c_{\text{base}}, c_{\text{RL}})$, we partition problems into three regimes:
+\begin{itemize}[leftmargin=10pt, itemsep=1pt, topsep=1pt]
+    \item \textbf{Shared-Competence ($S_{\text{shared}}$):} $c_{\text{base}} > 0$ and $c_{\text{RL}} > 0$.
+    \item \textbf{Edge-of-Competence ($S_{\text{edge}}$):} Base pass rate $p_{\text{base}} \in [0.10, 0.40]$ (the zone of maximal policy gradient variance).
+    \item \textbf{Frontier Set ($S_{\text{frontier}}$):} $c_{\text{base}} = 0$ across all $N=64$ trials, while $c_{\text{RL}} > 0$.
+\end{itemize}
+
+\subsection{Edge-of-Competence Curriculum GRPO}
+To avoid confounding RL capacity with supervised imitation learning, we strictly exclude teacher distillation. We train \texttt{Qwen2.5-Math-1.5B} using Group Relative Policy Optimization (GRPO)~\cite{deepseek2025r1} restricted to problems in $S_{\text{edge}}$ ($p \in [0.10, 0.40]$) alongside an exploration-preserving advantage formulation~\cite{chen2025passk}. By concentrating updates on the boundary of competence, we prevent premature entropy collapse on trivial prompts and zero-gradient stalls on intractable prompts.
+
+\subsection{Mechanistic Diffing via Sparse Crosscoders}
+Comparing independent Sparse Autoencoders (SAEs) across Base and RL models is confounded by arbitrary basis rotations and feature splitting. Instead, we employ a single-layer \textbf{Sparse Crosscoder}~\cite{lindsey2024crosscoders} at the mid-network semantic bottleneck (\textbf{Layer 14}, $d_{\text{model}}=1536$). Given identical reasoning token prefixes, we concatenate residual stream activations $[\mathbf{a}_{\text{base}}; \mathbf{a}_{\text{RL}}]$ and train a shared dictionary of $M = 16,384$ latents:
+\begin{align*}
+    \mathbf{f} &= \text{TopK}\!\left(\mathbf{W}_{\text{enc,base}}\mathbf{a}_{\text{base}} + \mathbf{W}_{\text{enc,RL}}\mathbf{a}_{\text{RL}} + \mathbf{b}_{\text{enc}}\right) \\
+    \hat{\mathbf{a}}_{m} &= \mathbf{W}_{\text{dec},m}\mathbf{f} + \mathbf{b}_{\text{dec},m}, \quad m \in \{\text{base}, \text{RL}\}
+\end{align*}
+For each latent feature $j \in \{1, \dots, M\}$, we compute its \textbf{Relative Decoder Norm}:
+\begin{equation*}
+    \Delta_{\text{norm}}(j) = \frac{\|\mathbf{W}_{\text{dec,RL}}^{(j)}\|_2}{\|\mathbf{W}_{\text{dec,RL}}^{(j)}\|_2 + \|\mathbf{W}_{\text{dec,base}}^{(j)}\|_2} \in [0, 1]
+\end{equation*}
+Features with $\Delta_{\text{norm}}(j) \approx 0.5$ represent shared pretraining circuits, whereas features with $\Delta_{\text{norm}}(j) \to 1.0$ isolate candidate \emph{RL-emergent features}, which we correlate against self-correction and verification tokens (e.g., \texttt{"Wait"}, \texttt{"Let's check"}).
+
+\section{Execution Timeline \& Deliverables}
+
+\vspace{1pt}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\noindent
+\begin{tabular}{@{}llp{4.7cm}@{}}
+\toprule
+\textbf{Phase} & \textbf{Focus} & \textbf{Concrete Deliverable} \\
+\midrule
+\textbf{Days 1--3} & Baseline Eval & \textbf{Fig.\ 1:} Unbiased $\text{pass}@k$ ($k \le 64$) curves for Base vs.\ RLVR on \texttt{MATH-500}. \\
+\textbf{Days 4--5} & Frontier Split & \textbf{Table 1:} Isolation of $S_{\text{edge}}$, $S_{\text{frontier}}$, and self-correction token frequencies. \\
+\textbf{Days 6--9} & Curriculum RL & \textbf{Fig.\ 2:} GRPO run on $S_{\text{edge}}$ vs.\ uniform sampling; shift in $S_{\text{frontier}}$ coverage. \\
+\textbf{Days 10--14} & Crosscoder Diff & \textbf{Fig.\ 3:} Layer-14 $\Delta_{\text{norm}}(j)$ histogram and top activating verification contexts. \\
+\bottomrule
+\end{tabular}
+}
+\vspace{1pt}
+
+\textbf{Long-Term Extension Path:} Because our framework is symmetric, both a positive finding ($\Delta_{\text{norm}} \to 1$ features causally driving $S_{\text{frontier}}$ solutions) and a negative finding (100\% of verification circuits tracing to $\Delta_{\text{norm}} \approx 0.5$ base features) provide a clear mechanistic resolution. Following this initial phase, we plan to extend this pipeline with bidirectional causal interventions (feature knockout and base-model activation steering) and scale to 7B/8B models for a full conference submission.
+
+\begin{thebibliography}{9}
+\footnotesize
+\setlength{\itemsep}{0pt}
+\vspace{-2pt}
+\bibitem{yue2025rlvr}
+Y.\ Yue et al., ``Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model?'' \emph{NeurIPS}, 2025. \href{https://arxiv.org/abs/2504.13837}{arXiv:2504.13837}.
+
+\bibitem{chen2025passk}
+Z.\ Chen et al., ``Pass@k Training for Adaptively Balancing Exploration and Exploitation of Large Reasoning Models,'' 2025. \href{https://arxiv.org/abs/2508.10751}{arXiv:2508.10751}.
+
+\bibitem{lindsey2024crosscoders}
+J.\ Lindsey et al., ``Sparse Crosscoders for Cross-Layer Features and Model Diffing,'' \emph{Transformer Circuits Thread}, 2024. \href{https://transformer-circuits.pub/2024/crosscoders/index.html}{Link}.
+
+\bibitem{deepseek2025r1}
+DeepSeek-AI, ``DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning,'' 2025. \href{https://arxiv.org/abs/2501.12948}{arXiv:2501.12948}.
+\end{thebibliography}
+
+\end{document}

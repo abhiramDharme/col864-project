@@ -9,13 +9,6 @@ __pycache__/
 *.bbl
 *.blg
 
-# Large model checkpoints and raw rollout dumps
+# Multi-gigabyte model checkpoint archives (kept locally on disk)
 results/*.tar
 results/resume/
-results/base.jsonl
-results/instruct.jsonl
-results/grpo.jsonl
-results/grpo_uniform.jsonl
-results/grpo_passk.jsonl
-results/grpo_*_150.jsonl
-results/progress_*.txt
