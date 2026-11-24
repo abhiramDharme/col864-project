@@ -1,0 +1,20 @@
+{
+  "tag": "gemma_it_lora_boxed_only",
+  "dataset": "math500",
+  "n_problems": 150,
+  "n_samples": 16,
+  "pass_1": 0.6275,
+  "pass_16": 0.76,
+  "lenient_pass_1": 0.6308,
+  "lenient_v2_pass_1": 0.6442,
+  "lenient_v2_pass_16": 0.7733,
+  "loop_rate": 0.0021,
+  "code_rate": 0.0,
+  "boxed_rate": 0.7271,
+  "premature_box_rate": 0.0,
+  "code_acc": 0.0,
+  "code_loop_rate": 0.0,
+  "nl_acc": 0.6275,
+  "nl_loop_rate": 0.0021,
+  "nl_noloop_acc": 0.6288
+}

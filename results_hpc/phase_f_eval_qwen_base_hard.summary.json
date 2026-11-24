@@ -1,0 +1,20 @@
+{
+  "tag": "qwen_base",
+  "dataset": "hard",
+  "n_problems": 100,
+  "n_samples": 16,
+  "pass_1": 0.1756,
+  "pass_16": 0.53,
+  "lenient_pass_1": 0.1762,
+  "lenient_v2_pass_1": 0.1762,
+  "lenient_v2_pass_16": 0.53,
+  "loop_rate": 0.1725,
+  "code_rate": 0.6062,
+  "boxed_rate": 0.7225,
+  "premature_box_rate": 0.0019,
+  "code_acc": 0.1969,
+  "code_loop_rate": 0.0041,
+  "nl_acc": 0.1429,
+  "nl_loop_rate": 0.4317,
+  "nl_noloop_acc": 0.2458
+}

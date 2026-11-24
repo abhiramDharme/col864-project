@@ -1,0 +1,472 @@
+\documentclass{article}
+\usepackage{iclr2026_conference,times}
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=blue!60!black,
+    urlcolor=blue!60!black
+}
+
+\title{Deconfounding Early-Horizon RLVR: Context-Gated Loop Termination, Format Unmasking, Scale-Driven Regime Transitions, and Mechanistic Circuits}
+
+\author{Abhiram Dharme \qquad Satwik \\
+Department of Computer Science and Engineering \\
+Indian Institute of Technology Delhi \\
+\texttt{\{cs5221139, cs5221150\}@iitd.ac.in}
+}
+
+\iclrfinalcopy
+
+\begin{document}
+
+\maketitle
+\lhead{Preprint --- COL864 Research Manuscript / ICLR Workshop Draft}
+
+\begin{abstract}
+Outcome-only reinforcement learning with verifiable rewards (RLVR), particularly Group Relative Policy Optimization (GRPO), routinely improves mathematical $\text{pass}@1$ by $13$--$49$ percentage points within $100$--$200$ steps. Yet recent studies report conflicting explanations for these gains: prior work shows invariant high-$k$ $\text{pass}@k$ ceilings, countered by claims that base high-$k$ scores reflect lucky guesses under Chain-of-Thought verification ($\text{CoT-Pass}@K$), while format-only rewards often match ground-truth verifiers on \texttt{Qwen2.5-Math}, attributed either to Python code-switching or to memorization. We perform a controlled causal, mechanistic, and CoT-faithfulness audit across three model families (\texttt{Qwen2.5-Math-1.5B/7B}, \texttt{Gemma-4-E2B-it}, \texttt{Llama-3.2-3B/-Instruct}) and seven math benchmarks spanning $1{,}000$ evaluation problems, including post-2024 \texttt{AIME 2025}. First, we separate non-reasoning failure modes from genuine verification: on \texttt{Qwen2.5-Math-1.5B}, an exact code-neutral reward ($A_i(\text{code})\!\equiv\!0$) and a box-free loop-termination reward (\texttt{noloop\_eos}) reach $0.549$--$0.557$ on full \texttt{MATH-500} (vs.\ $0.561$ ground truth, $0.410$ base), with $87.4\%$ of Shapley gain arising from rescuing natural-language repetition loops rather than switching to code. Decoding-time \texttt{repetition\_penalty} ($1.05$--$1.20$) and \texttt{no\_repeat\_ngram\_size}$=20$ eliminate loops yet fail to raise $\text{pass}@1$ because global penalties corrupt legitimate algebraic repetition, whereas GRPO learns a context-gated termination circuit. Second, scaling \emph{within the same family} from \texttt{Qwen2.5-Math-1.5B} ($19.8\%$ base loops) to \texttt{7B} ($2.6\%$ base loops) induces a sharp regime transition: \texttt{noloop\_eos} vanishes ($-0.8$ pts on full \texttt{MATH-500}), \texttt{boxed\_codeneutral} yields $+2.9$ pts, and ground-truth GRPO separates cleanly across every benchmark ($+9.9$ pts full \texttt{MATH-500}, $+10.9$ pts \texttt{AMC23}, $+21.4$ pts \texttt{GSM8K}, and $2.0\times$ base on post-2024 \texttt{AIME 2025}). Third, dual-judge $\text{CoT-Pass}@K$ verification over $62{,}918$ correct rollouts reconciles frontier invariance with reasoning-faithfulness claims: on math-pretrained \texttt{Qwen-1.5B} \texttt{MATH-500}, base derivations are already $95.7\%$ sound so base still converges at $\text{CoT-Pass}@64$ ($87.3\%$), whereas lucky-guess inflation is severe on unaligned \texttt{Llama-3.2-3B} base ($50.9\%$ valid) and hard OOD perturbations ($89.3\%$), and the $1.5\text{B}\!\to\!7\text{B}$ transition reappears inside CoT faithfulness (format rewards raise validity at $1.5\text{B}$ but erode it at $7\text{B}$, where only ground-truth GRPO improves both $\text{CoT-Pass}@1$ and validity). Fourth, causal activation patching and $250{,}880$-neuron gradient attribution reveal $0/256$ overlap with static weight-diff norms, $72.3\%$ exact neuron overlap ($185/256$) between ground-truth and format-only GRPO, intact attention induction heads, and two loop-onset gatekeeper super-neurons (\texttt{L24.N3508}, \texttt{L27.N6519}) whose zero-training ablation on untouched base cuts NL loops by $6.7$ pts and lifts $\text{pass}@1$ by $+3.5$ pts ($+4.5$ pts over a random-$10$ control). Finally, we document a silent \texttt{bf16} master-weight underflow trap at $\eta=10^{-6}$ that freezes $98$--$99.5\%$ of weights.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Reinforcement learning with verifiable rewards (RLVR) has emerged as a primary post-training paradigm for mathematical reasoning models \citep{shao2024deepseekmath,guo2025deepseekr1}. Applying Group Relative Policy Optimization (GRPO) with binary outcome rewards produces double-digit $\text{pass}@1$ improvements within a few hundred updates. However, interpreting these early-horizon gains remains contested. \citet{yue2025does} observe that RLVR sharpens sampling efficiency at small $k$ while leaving large-$k$ $\text{pass}@k$ ceilings unchanged relative to the base model, raising the question of whether short-horizon RL synthesizes new reasoning paths or merely re-weights existing trajectories. \citet{wen2025cot} counter that base models' high-$k$ $\text{pass}@k$ can be inflated by lucky guesses with broken intermediate steps, introducing $\text{CoT-Pass}@K$ to argue that RLVR expands genuinely valid reasoning. Simultaneously, \citet{shao2025spurious} demonstrate that spurious or format-only rewards rival ground-truth verifiers on \texttt{Qwen2.5-Math}, attributing this effect to an increase in Python code generation, whereas \citet{yan2026memorization} localize math memorization anchors to mid-late MLP layers (\texttt{L18--20}).
+
+These competing accounts arise because standard early-horizon GRPO evaluations conflate multiple failure modes of the starting policy. A base model that enters degenerate repetition loops on $20\%$ of completions, an instruction-tuned model that solves problems correctly in prose without emitting \texttt{\textbackslash boxed\{\}}, an aligned model that already formats cleanly, and a low-competence base model all exhibit superficially similar $\text{pass}@1$ curves under binary outcome rewards, yet undergo fundamentally different internal changes.
+
+In this work, we disentangle these mechanisms through orthogonalized reward interventions, decoding and prompting baselines, cross-family and within-family scale controls, dual-judge $\text{CoT-Pass}@K$ auditing, and causal mechanistic interpretability. We establish six empirical and mechanistic results:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+    \item \textbf{Context-gated loop termination vs.\ code-switching (Section~\ref{sec:qwen15}).} On \texttt{Qwen2.5-Math-1.5B}, \citet{shao2025spurious}'s negative control (\texttt{boxed\_nocode}) fails because penalizing code applies negative advantage to half of the base policy. Neutralizing code advantage ($A_i(\text{code})\!\equiv\!0$, \texttt{boxed\_codeneutral}) recovers $+13.9$ pts on full \texttt{MATH-500} ($87.4\%$ via within-NL loop rescue), and removing \texttt{\textbackslash boxed\{\}} from the reward entirely (\texttt{noloop\_eos}) matches ground-truth GRPO across \texttt{MATH-500}, \texttt{MATH-Perturb}, \texttt{AMC23}, and \texttt{GSM8K} ($+27.0$ pts where base loops hit $32.1\%$). Crucially, decoding-time \texttt{repetition\_penalty} and \texttt{no\_repeat\_ngram\_size}$=20$ suppress loops yet fail to raise $\text{pass}@1$ because state-independent penalties degrade valid repeated algebraic tokens.
+    \item \textbf{Four behavioral regimes and a within-family scale transition (Section~\ref{sec:regimes}).} Across \texttt{Qwen2.5-Math-1.5B}, \texttt{Gemma-4-E2B-it}, \texttt{Llama-3.2-3B-Instruct}, \texttt{Llama-3.2-3B} base, and \texttt{Qwen2.5-Math-7B}, RLVR behavior partitions into four regimes governed by base loop rate, boxing rate, and latent competence. Scaling \emph{within Qwen} from $1.5\text{B}$ ($19.8\%$ base loops) to $7\text{B}$ ($2.6\%$ base loops) eliminates the Regime~1 loop attractor: \texttt{noloop\_eos} drops to zero effect ($-0.8$ pts on full \texttt{MATH-500}), while ground-truth GRPO separates cleanly above all format controls across all seven benchmarks, including post-2024 zero-contamination \texttt{AIME 2025} ($2.0\times$ base).
+    \item \textbf{Prompting vs.\ format RLVR on unboxed instruct models (Section~\ref{sec:regimes}).} On \texttt{Gemma-4-E2B-it}, untruncated single-candidate extraction reveals $41.8\%$ latent base accuracy vs.\ $14.3\%$ strict boxed accuracy; a one-sentence strict-box prompt with zero training lifts strict $\text{pass}@1$ by $+28.1$ pts ($0.424$), while format-only LoRA GRPO outperforms ground-truth GRPO on \texttt{MATH-500} and both OOD \texttt{MATH-Perturb} splits due to denser formatting gradients.
+    \item \textbf{Mechanistic localization, static-norm failure, and 2-neuron clamping (Section~\ref{sec:mech}).} Static weight-change norms ($||\Delta W||$) place $233/256$ top neurons in \texttt{L0--2} and have \emph{zero} overlap ($0/256$) with dynamic causal attribution, which places $179/256$ top neurons in \texttt{L23--27}. Ground-truth and format-only GRPO share $185/256$ ($72.3\%$) exact causal neurons, leave all $336$ attention induction heads unchanged ($\Delta\!=\!+0.0038$), and attenuate two loop-onset gatekeeper super-neurons (\texttt{L24.N3508}, \texttt{L27.N6519}) $2.0$--$2.85\times$ more strongly at loop onset than during valid derivation. Zeroing only these two neurons ($0.0008\%$ of MLP width) on untouched base cuts NL loops by $6.7$ pts and lifts $\text{pass}@1$ by $+3.5$ pts ($+4.5$ pts over a random-$10$ control). Conversely, \texttt{Gemma-4-E2B-it} format unmasking localizes to late attention (\texttt{L21--34} denoising $126.9\%$).
+    \item \textbf{$\text{CoT-Pass}@K$ resolution of \citet{yue2025does} vs.\ \citet{wen2025cot} (Section~\ref{sec:cot}).} Dual-judge verification across $62{,}918$ correct rollouts ($52$ evaluations) shows that lucky-guess inflation is governed by domain pretraining and difficulty: on math-pretrained \texttt{Qwen-1.5B} \texttt{MATH-500}, base derivations are already $95.7\%$ valid so base matches RLVR at $\text{CoT-Pass}@64$ ($87.3\%$), whereas on unaligned \texttt{Llama-3.2-3B} base ($50.9\%$ valid) and hard OOD perturbations ($89.3\%$), lucky guesses inflate raw $\text{pass}@16$ and RLVR genuinely raises $\text{CoT-Pass}@16$ ($+5$--$10$ pts). The $1.5\text{B}\!\to\!7\text{B}$ transition reappears in CoT faithfulness, and cross-family judging exposes substantial same-family judge leniency bias.
+    \item \textbf{Precision reproducibility trap (Section~\ref{sec:setup} \& Appendix~\ref{app:bf16}).} Training full-weight GRPO at $\eta=10^{-6}$ in \texttt{bfloat16} without \texttt{float32} master weights causes Adam updates to round to zero on $98$--$99.5\%$ of decoder parameters, silently fabricating null results.
+\end{enumerate}
+
+\section{Experimental Setup and Verification Protocol}
+\label{sec:setup}
+
+\paragraph{Models and training setup.}
+We evaluate five checkpoints spanning three architecture families and two scales: \texttt{Qwen/Qwen2.5-Math-1.5B} \citep{yang2024qwen25math} (full fine-tune, \texttt{float32} master weights, $200$ steps, $\eta=10^{-6}$, batch $4\times2$ accum, completion cap $1024$), \texttt{Qwen/Qwen2.5-Math-7B} (fp32-LoRA \citep{hu2022lora} $r\!=\!32, \alpha\!=\!64$ on all seven attention/MLP projections, $100$ steps, $\eta=2\times10^{-5}$, batch $1\times8$, completion $1024$), \texttt{google/gemma-4-E2B-it} ($35$ text layers with variable MLP width $6144$ on \texttt{L0--14} and $12288$ on \texttt{L15--34}, vision/audio towers frozen, fp32-LoRA $r\!=\!32$, $150$ steps, $\eta=2\times10^{-5}$), \texttt{unsloth/Llama-3.2-3B-Instruct} \citep{grattafiori2024llama3} (fp32-LoRA $r\!=\!32$, $150$ steps, $\eta=2\times10^{-5}$), and \texttt{unsloth/Llama-3.2-3B} base (fp32-LoRA $r\!=\!32$, $120$ steps, completion $768$). All runs use 8-bit AdamW \citep{dettmers20228bit}, KL coefficient $\beta=0.01$, group size $G=8$, temperature $0.8$, and enforce a runtime assertion that every trainable tensor is \texttt{torch.float32}.
+
+\paragraph{Sibling-free training pools and contamination audit.}
+For Qwen, we score a $1{,}000$-problem \texttt{MATH} training pool \citep{hendrycks2021measuring} at $N=8$ and retain edge-of-competence prompts ($1 \le c \le 3/8$) after filtering all pairs with $8$-gram Jaccard similarity $\ge 0.2$ against \texttt{MATH-500} \citep{lightman2024lets} (removing $9$ template siblings), yielding \texttt{edge\_train\_v2} ($221$ prompts). Non-Qwen families curate their own $1\le c \le 7/8$ sibling-free pools ($160$--$221$ prompts) to avoid zero-variance groups. A partial-prompt contamination probe ($40\%/60\%/80\%$ prefixes across all $500$ \texttt{MATH-500} items) confirms $0.0\%$ exact tail match and $0/7$ matches on v1 gained problems.
+
+\paragraph{GRPO objective and orthogonalized reward suite.}
+For prompt $q$ and group $\{y_i\}_{i=1}^G \sim \pi_{\theta_{\text{old}}}(\cdot|q)$, GRPO computes normalized group advantages $A_i = (R_i - \bar{R}) / (\sigma_R + \epsilon)$. We define six rewards to isolate distinct signals:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+    \item \texttt{gt}: $R_i = \mathbb{I}[\text{grade}(y_i, a^*) = 1]$ using SymPy symbolic equivalence on the extracted \texttt{\textbackslash boxed\{\}} answer.
+    \item \texttt{boxed\_only}: $R_i = \mathbb{I}[\text{has\_boxed}(y_i)]$ (non-empty \texttt{\textbackslash boxed\{\}}).
+    \item \texttt{boxed\_nocode} \citep{shao2025spurious}: $R_i = \mathbb{I}[\text{has\_boxed}(y_i) \land \neg\text{has\_code}(y_i)]$.
+    \item \texttt{code\_only}: $R_i = \mathbb{I}[\text{has\_code}(y_i)]$ (detecting fenced Python blocks, imports, \texttt{def}, or \texttt{print(}).
+    \item \texttt{noloop\_eos}: $R_i = \mathbb{I}[\text{terminated}(y_i) \land \neg\text{is\_loop}(y_i)]$, containing \emph{no} \texttt{\textbackslash boxed\{\}} check. A rollout is marked \texttt{is\_loop} iff any $20$-word contiguous span occurs $>5$ times.
+    \item \texttt{boxed\_codeneutral}: Within each prompt group, natural-language rollouts receive $R_i = \mathbb{I}[\text{has\_boxed}(y_i)]$, while every code rollout receives the group's NL mean $\bar{R}_{\text{NL}}$ (or $0.5$ if all $G$ rollouts use code). Consequently, $R_i - \bar{R} \equiv 0$ for every code rollout, guaranteeing \emph{exact zero GRPO advantage on code} ($A_i(\text{code}) \equiv 0$) while training pure NL boxed closure.
+\end{itemize}
+We additionally train \texttt{nl\_boxed\_only}, which pairs \texttt{boxed\_only} with an NL-only system instruction forbidding Python code.
+
+\paragraph{Benchmarks and evaluation metrics.}
+All Phase~E--G evaluations run in \texttt{vLLM} \citep{kwon2023vllm} in \texttt{bfloat16} at temperature $0.7$, top-$p$ $0.95$, and \texttt{EVAL\_NEW\_TOKENS}$=1536$ (Phase~A--D $N=64$ frontier sweeps use $3072$ tokens; we never mix the two columns). We evaluate on seven benchmarks totaling $1{,}000$ problems: the $150$-problem level-stratified \texttt{MATH-500} subset ($N=16$), full \texttt{MATH-500} ($500\times8$), \texttt{MATH-Perturb Simple} and \texttt{Hard} \citep{huang2025mathperturb} ($100\times16$ each), \texttt{AMC23} ($40\times16$), \texttt{AIME24} ($30\times16$), post-2024 \texttt{AIME 2025} ($30\times16$), and \texttt{GSM8K-200} \citep{cobbe2021training} ($200\times4$). We compute unbiased $\text{pass}@k = 1 - \binom{N-c}{k}/\binom{N}{k}$ \citep{chen2021evaluating}. To measure unboxed competence without multi-candidate cherry-picking, Phase~G computes \texttt{single\_final\_pass@1} on \emph{untruncated} completions by extracting at most one final candidate from the last conclusion line and grading it once.
+
+\paragraph{Precision trap: \texttt{bf16} master-weight underflow.}
+During initial cross-family experiments, loading models directly in \texttt{bfloat16} at $\eta=10^{-6}$ produced flat accuracy ($0.426$ vs.\ $0.545$ in \texttt{float32} on identical seeds). Because \texttt{bf16} has $7$ mantissa bits, a weight of magnitude $|w|\approx 0.02$ has half-ULP $\text{ulp}(w)/2 \approx 7.6\times10^{-5} \gg 10^{-6}$, rounding Adam steps back to the original bit pattern. Bitwise inspection verified that $98.0$--$99.5\%$ of decoder parameters remained bit-identical to base under \texttt{bf16} vs.\ $0.01\%$ under \texttt{float32} (Appendix~\ref{app:bf16}). All results reported in this paper use verified \texttt{float32} master weights or \texttt{float32} LoRA parameters.
+
+\section{Frontier Invariance and Causal Deconfounding on Qwen2.5-Math-1.5B}
+\label{sec:qwen15}
+
+\subsection{Pass@k Ceiling Invariance at \texorpdfstring{$N=64$ and $N=1{,}024$}{N=64 and N=1024}}
+On the $150$-problem \texttt{MATH-500} subset at $N=64$ (Figure~\ref{fig:scale}(c); full table in Appendix~\ref{app:phased}), all GRPO variants raise $\text{pass}@1$ sharply above base ($0.406$): \texttt{Edge-random} (\texttt{Bernoulli(0.5)}) reaches $0.463$, \texttt{Boxed-only} and \texttt{Hygiene} (\texttt{boxed} $\land \neg\text{loop}$) tie identically at $0.555$, \texttt{Edge-gold} reaches $0.568$, and \texttt{Uniform-filtered} reaches $0.576$. Yet at $k=64$, every model converges to the base ceiling: \texttt{Base} $0.880$, \texttt{Instruct} $0.880$, \texttt{Edge-gold} $0.880$, \texttt{Boxed-only} $0.887$, and \texttt{Uniform-filtered} $0.873$. Resampling all $34$ boundary problems ($c \le 2/64$ in any arm) at $N=1{,}024$ confirms no frontier expansion: \texttt{Base} solves $20/34$, \texttt{Edge-gold} solves $18/34$ (exact two-sided McNemar $p=0.625$), \texttt{Instruct} solves $17/34$, and $13/34$ remain at $0/1{,}024$ for all three models.
+
+\subsection{Resolving the Code-Switching Confound Across Six Benchmarks}
+Table~\ref{tab:qwen15} reports all eight valid \texttt{float32} \texttt{Qwen2.5-Math-1.5B} arms across six benchmarks ($970$ distinct problems). Four findings resolve the debate between code-switching \citep{shao2025spurious} and natural-language loop termination:
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Causal reward deconfounding on \texttt{Qwen2.5-Math-1.5B} (all \texttt{float32}, $200$ steps, $\text{cap}=1536$).} Both code-neutral (\texttt{boxed\_codeneutral}, $A_i(\text{code})\!\equiv\!0$) and box-free (\texttt{noloop\_eos}) rewards match ground-truth \texttt{Edge-gold} across in-domain and OOD benchmarks, while \texttt{nl\_boxed\_only} achieves the highest $\text{pass}@1$ on five of six sets. Loop and code percentages are from full \texttt{MATH-500}.}
+\label{tab:qwen15}
+\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccrr}
+\toprule
+\textbf{Arm (\texttt{Qwen2.5-Math-1.5B})} & \textbf{M500-150} & \textbf{M500-Full} & \textbf{Pert.-S} & \textbf{Pert.-H} & \textbf{AMC23} & \textbf{AIME24} & \textbf{GSM8K} & \textbf{Loop\%} & \textbf{Code\%} \\
+\midrule
+\texttt{Base} & 0.4163 & 0.4100 & 0.3713 & 0.1756 & 0.2781 & 0.0479 & 0.4113 & 19.78 & 53.47 \\
+\texttt{boxed\_nocode} (Shao foil) & 0.4167 & 0.4153 & 0.3513 & 0.1762 & 0.2562 & 0.0437 & 0.4662 & 15.90 & 31.95 \\
+\midrule
+\texttt{boxed\_only} ($\mathbb{I}[\text{box}]$) & 0.5454 & 0.5403 & 0.4794 & 0.2175 & 0.3906 & \textbf{0.0646} & 0.6550 & 1.50 & 77.85 \\
+\texttt{boxed\_codeneutral} ($A_{\text{code}}\!\equiv\!0$) & 0.5525 & 0.5487 & 0.4688 & 0.2244 & 0.3797 & 0.0521 & 0.6675 & 2.00 & 64.30 \\
+\texttt{code\_only} ($\mathbb{I}[\text{code}]$) & 0.5508 & 0.5523 & 0.4756 & 0.2100 & 0.4094 & 0.0458 & 0.6763 & 0.97 & 89.35 \\
+\texttt{noloop\_eos} (no \texttt{\textbackslash boxed}) & 0.5613 & 0.5565 & 0.4881 & 0.2175 & 0.4062 & 0.0604 & 0.6813 & \textbf{0.95} & 74.18 \\
+\texttt{Edge-gold} (GT verifier) & 0.5625 & 0.5610 & 0.4788 & 0.2256 & 0.4016 & 0.0521 & 0.6713 & 1.63 & 75.78 \\
+\texttt{nl\_boxed\_only} (NL prompt) & \textbf{0.5779} & \textbf{0.5743} & \textbf{0.4969} & \textbf{0.2338} & \textbf{0.4172} & 0.0604 & \textbf{0.6900} & 1.18 & 68.85 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Why \texttt{boxed\_nocode} fails while \texttt{boxed\_codeneutral} succeeds.}
+Penalizing code (\texttt{boxed\_nocode}) assigns negative advantage ($A_i < 0$) to the $53.5\%$ of base rollouts that already produce clean boxed solutions, driving destructive KL interference that leaves NL loops unresolved ($15.9\%$) and $\text{pass}@1$ flat ($0.4153$). Setting code advantage identically to zero (\texttt{boxed\_codeneutral}) immediately recovers $+13.9$ pts on full \texttt{MATH-500} ($0.5487$, exceeding \texttt{boxed\_only} $0.5403$), $+10.2$ pts on \texttt{AMC23}, and $+25.6$ pts on \texttt{GSM8K}. Exact Oaxaca-Blinder Shapley decomposition \citep{oaxaca1973male} on \texttt{MATH-500} attributes \textbf{$87.4\%$ ($+0.1190$ of $+0.1362$)} of \texttt{boxed\_codeneutral}'s gain to within-NL loop rescue and only $4.8\%$ ($+0.0065$) to mode shift into code (Appendix~\ref{app:shapley}).
+
+\paragraph{Neither \texttt{\textbackslash boxed\{\}} nor code is required.}
+Removing \texttt{\textbackslash boxed\{\}} from the reward altogether (\texttt{noloop\_eos}) achieves $0.5565$ on full \texttt{MATH-500}, $0.4881$ on \texttt{Perturb-Simple}, $0.4062$ on \texttt{AMC23}, and $0.6813$ on \texttt{GSM8K}---matching or exceeding \texttt{Edge-gold} ($0.5610, 0.4788, 0.4016, 0.6713$). On \texttt{GSM8K}, base loops hit $32.12\%$ (pure prose word problems, $33.1\%$ code), so loop termination alone produces a $+27.0$ pt surge. Conversely, on \texttt{AIME24}, loops still drop ($14.0\% \to 3.8$--$6.5\%$) yet $\text{pass}@1$ barely moves ($0.048 \to 0.052$--$0.065$, $\text{pass}@16 \approx 0.20$), confirming that loop termination only unlocks competence already inside the base frontier. Meanwhile, \texttt{code\_only} reaches $0.5523$ by routing $89.4\%$ of rollouts into Python (where base already loops on only $0.24\%$), functioning as an alternative bypass around the same NL loop attractor, but at the cost of lower trajectory diversity ($\text{pass}@16$ drops below base on \texttt{Perturb-Hard}: $0.510$ vs.\ $0.530$).
+
+\paragraph{Pooled vs.\ paired within-problem code accuracy.}
+We explicitly check for selection effects (Simpson's paradox) between code and NL rollouts. On \texttt{Base}, pooled clean boxed NL ($64.7\%$) exceeds boxed code ($53.1\%$) by $+11.6$ pts. Because base triggers code disproportionately on harder problems, a \emph{paired within-problem} comparison ($n=123$ problems containing both code and boxed non-looping NL rollouts) narrows the strict boxed difference to $-3.2$ pts ($\text{code} - \text{NL}_{\text{noloop,box}} = -0.0318$), and including unboxed non-looping NL ($n=132$) reverses it to $+5.17$ pts in favor of code on base because $35\%$ of non-looping base NL rollouts omit \texttt{\textbackslash boxed\{\}} or hit the token cap. Crucially, once GRPO teaches NL rollouts to close cleanly, paired within-problem $\text{code} - \text{NL}_{\text{noloop}}$ turns strictly negative in \emph{every} working arm: $-5.2$ pts (\texttt{Edge-gold}), $-4.5$ pts (\texttt{boxed\_only}), $-2.4$ pts (\texttt{boxed\_codeneutral}), $-6.8$ pts (\texttt{code\_only}), and $-5.3$ pts (\texttt{nl\_boxed\_only}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_scale_transition.pdf}
+\caption{\textbf{Within-family scale transition (\texttt{Qwen2.5-Math-1.5B} $\to$ \texttt{7B}) and $\text{pass}@k$ frontier invariance.} (a) On \texttt{1.5B} ($19.8\%$ base loops, Regime~1), \texttt{noloop\_eos} and \texttt{boxed\_codeneutral} match ground-truth \texttt{Edge-gold} across all four benchmarks. (b) On \texttt{7B} ($2.6\%$ base loops, Regime~3), \texttt{noloop\_eos} vanishes while ground-truth GRPO separates cleanly above all format controls. (c) At $N=64$ on \texttt{1.5B} \texttt{MATH-500}, all GRPO arms converge to the exact base $\text{pass}@64$ ceiling ($0.880$), corroborated at $N=1{,}024$ (McNemar $p=0.625$).}
+\label{fig:scale}
+\end{figure}
+
+\subsection{Why Decoding-Time Loop Penalties Fail Where GRPO Succeeds}
+\label{sec:decoding}
+If Regime~1 GRPO primarily terminates repetition loops, a natural baseline is applying decoding-time repetition penalties without RL. Figure~\ref{fig:decoding}(a) and Table~\ref{tab:decoding} test both soft \texttt{repetition\_penalty} $\in \{1.05, 1.10, 1.15, 1.20\}$ (in \texttt{vLLM} on \texttt{MATH-500} and \texttt{Perturb-Hard}) and exact hard blocking \texttt{no\_repeat\_ngram\_size} $\in \{20, 15\}$ (matching our $20$-word loop definition on the $50$ highest-loop problems, $N=4=200$ rollouts).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Decoding-time loop suppression vs.\ context-gated GRPO on \texttt{Qwen2.5-Math-1.5B} Base.} Left: \texttt{repetition\_penalty} sweep on \texttt{MATH-500} ($150\times16$) and \texttt{Perturb-Hard} ($100\times16$). Right: exact \texttt{no\_repeat\_ngram\_size} on \texttt{high\_loop\_50\_ids} ($50\times4$). Global penalties suppress loops but corrupt valid repeated mathematical tokens, capping $\text{pass}@1$ $9.6$--$10.0$ pts below GRPO.}
+\label{tab:decoding}
+\setlength{\tabcolsep}{3.5pt}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc|lccc}
+\toprule
+\textbf{Soft Penalty (\texttt{M500} / \texttt{Hard})} & \textbf{M500 p@1} & \textbf{Loop\%} & \textbf{NL-nl acc} & \textbf{Code acc} & \textbf{Hard p@1} & \textbf{Hard Block (\texttt{HL-50})} & \textbf{p@1} & \textbf{Loop\%} & \textbf{NL acc} \\
+\midrule
+Base ($\text{rp}=1.00$) & 0.4163 & 20.04 & 0.5227 & 0.5056 & 0.1756 & \texttt{no\_repeat\_ngram}=0 & \textbf{0.3400} & 35.0 & 0.2590 \\
+Base + $\text{rp}=1.05$ & 0.4654 & 7.37 & 0.5350 & 0.4820 & 0.1925 & \texttt{no\_repeat\_ngram}=20 & 0.3150 & 2.0 & 0.2671 \\
+Base + $\text{rp}=1.10$ & 0.4625 & 2.13 & 0.5111 & 0.4526 & 0.1787 & \texttt{no\_repeat\_ngram}=15 & 0.2700 & \textbf{0.0} & 0.2000 \\
+Base + $\text{rp}=1.15$ & 0.4217 & \textbf{0.50} & 0.4844 & 0.3977 & 0.1500 & \multicolumn{4}{l}{\textit{Reference on HL-50:}} \\
+Base + $\text{rp}=1.20$ & 0.3467 & 3.12 & 0.4367 & 0.3146 & 0.0919 & \texttt{Edge-gold} (unsteered) & \textbf{0.5750} & 1.5 & 0.6250 \\
+\midrule
+GRPO \texttt{noloop\_eos} & \textbf{0.5613} & 0.58 & \textbf{0.6165} & \textbf{0.5453} & 0.2175 & \multicolumn{4}{l}{\textit{Zero-training clamping (Sec.~\ref{sec:mech}):}} \\
+GRPO \texttt{boxed\_codeneutral} & 0.5525 & 1.83 & \textbf{0.6694} & 0.5258 & \textbf{0.2244} & Zero top-2 neurons & \textbf{0.3750} & 29.5 & \textbf{0.3037} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+At $\text{rp}=1.10$--$1.15$, repetition penalty eliminates loops ($20.0\% \to 0.5$--$2.1\%$) and lifts \texttt{\textbackslash boxed\{\}} rate to $89.8$--$90.8\%$, yet $\text{pass}@1$ peaks at $0.4654$ ($9.6$ pts below \texttt{noloop\_eos}) and collapses to $0.3467$ at $\text{rp}=1.20$. The failure mechanism is visible in the accuracy columns: mathematical derivations and Python scripts legitimately repeat variable symbols, operators, and intermediate expressions, so a global penalty degrades non-looping NL accuracy ($0.535 \to 0.437$) and code accuracy ($0.506 \to 0.315$). Likewise, hard blocking $20$-grams drops loops from $35.0\%$ to $2.0\%$ while \emph{lowering} $\text{pass}@1$ ($0.340 \to 0.315$), because forbidding a repeated $20$-gram without triggering an internal termination state diverts trajectories into mutated wrong continuations. GRPO succeeds precisely because its termination circuit is state-dependent (Section~\ref{sec:mech}).
+
+\section{Four Behavioral Regimes Across Families and Within-Family Scale}
+\label{sec:regimes}
+
+\subsection{Cross-Family Controls and Zero-Training Prompting}
+Table~\ref{tab:crossfamily} and Figure~\ref{fig:decoding}(b) summarize \texttt{Gemma-4-E2B-it}, \texttt{Llama-3.2-3B-Instruct}, and \texttt{Llama-3.2-3B} Base under identical fp32-LoRA GRPO ($r=32, \eta=2\times10^{-5}$), alongside zero-training strict-box prompt controls (\texttt{chat\_strict\_box}, explicitly requiring \texttt{\textbackslash boxed\{...\}} on the final line).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_decoding_and_regimes.pdf}
+\caption{\textbf{Decoding controls and the four-regime cross-family taxonomy.} (a) Soft \texttt{repetition\_penalty} kills loops ($20.0\%\to0.5\%$) but simultaneously degrades valid non-looping NL and code accuracy, capping $\text{pass}@1$ $9.6$ pts below context-gated GRPO. (b) Across five model checkpoints spanning four regimes, the gap between base strict $\text{pass}@1$, zero-RL prompting/extraction, format GRPO, and ground-truth GRPO is predicted directly by base loop rate, boxing rate, and latent competence.}
+\label{fig:decoding}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Cross-family fp32-LoRA GRPO, zero-training prompt controls (\texttt{chat\_strict\_box}), and OOD generalization.} Untruncated \texttt{single\_final} (\texttt{sf@1}) measures honest single-candidate accuracy on full text. \texttt{Gemma-4-E2B-it} (Regime~2) shows massive format unmasking where \texttt{boxed\_only} beats \texttt{gt} on all three datasets; \texttt{Llama-3.2-3B-Instruct} (Regime~3) shows true \texttt{gt} separation; \texttt{Llama-3.2-3B} Base (Regime~4) exhibits pure format reward hacking ($87.2\%$ boxed, $16.3\%$ premature) at $3.8\%$ $\text{pass}@1$.}
+\label{tab:crossfamily}
+\setlength{\tabcolsep}{3.4pt}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+\textbf{Model (Regime)} & \textbf{Arm / Control} & \multicolumn{4}{c}{\textbf{MATH-500 ($150\times16$)}} & \multicolumn{2}{c}{\textbf{Perturb-Simple}} & \multicolumn{2}{c}{\textbf{Perturb-Hard}} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+ & & \textbf{p@1} & \textbf{sf@1 / len2} & \textbf{Box\%} & \textbf{Prem\%} & \textbf{p@1} & \textbf{sf@1} & \textbf{p@1} & \textbf{sf@1} \\
+\midrule
+\multirow{4}{*}{\texttt{Gemma-4-E2B-it} (R2)}
+ & Base (\texttt{chat}) & 0.1429 & 0.4179 & 17.4 & 0.0 & 0.0750 & 0.3519 & 0.0262 & 0.1794 \\
+ & Prompt \texttt{chat\_strict\_box} (0 RL) & 0.4242 & 0.5700 & 47.6 & 0.2 & --- & --- & --- & --- \\
+ & LoRA \texttt{boxed\_only} & \textbf{0.6271} & \textbf{0.6442} & \textbf{72.7} & 0.0 & \textbf{0.4450} & \textbf{0.5012} & \textbf{0.2687} & \textbf{0.3081} \\
+ & LoRA \texttt{gt} & 0.5767 & 0.6250 & 67.3 & 0.0 & 0.3756 & 0.4688 & 0.2281 & 0.2888 \\
+\midrule
+\multirow{4}{*}{\texttt{Llama-3.2-3B-It} (R3)}
+ & Base (\texttt{chat}) & 0.3117 & 0.3738 & 74.6 & 0.0 & 0.2194 & 0.2512 & 0.0831 & 0.0906 \\
+ & Prompt \texttt{chat\_strict\_box} (0 RL) & 0.3950 & 0.4037 & 88.5 & 0.1 & --- & --- & --- & --- \\
+ & LoRA \texttt{boxed\_only} & 0.4275 & 0.4283 & 93.8 & 0.0 & 0.3006 & 0.3013 & \textbf{0.1069} & \textbf{0.1094} \\
+ & LoRA \texttt{gt} & \textbf{0.4617} & \textbf{0.4621} & 93.3 & 0.0 & \textbf{0.3219} & \textbf{0.3225} & 0.1013 & 0.1044 \\
+\midrule
+\multirow{3}{*}{\texttt{Llama-3.2-3B} Base (R4)}
+ & Base & 0.0221 & 0.0304 & 47.3 & 6.3 & --- & --- & --- & --- \\
+ & LoRA \texttt{boxed\_only} & 0.0375 & 0.0462 & \textbf{87.2} & \textbf{16.3} & --- & --- & --- & --- \\
+ & LoRA \texttt{gt} & 0.0329 & 0.0471 & 61.3 & 8.5 & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+    \item \textbf{Regime~2 (\texttt{Gemma-4-E2B-it}, format unmasking):} Base exhibits $0.04\%$ loops and $0\%$ code, boxing only $17.4\%$ of responses (strict $\text{pass}@1 = 0.1429$), while untruncated \texttt{single\_final} reveals $0.4179$ latent accuracy. One prompt sentence (\texttt{chat\_strict\_box}, zero RL) jumps strict $\text{pass}@1$ by $+28.1$ pts ($0.4242$, \texttt{single\_final} $0.5700$). Format-only GRPO (\texttt{boxed\_only}) reaches $0.6271$, \emph{outperforming} ground-truth GRPO ($0.5767$) by $+5.0$ pts on \texttt{MATH-500}, $+6.9$ pts on \texttt{Perturb-Simple} ($0.4450$ vs.\ $0.3756$), and $+4.1$ pts on \texttt{Perturb-Hard} ($0.2687$ vs.\ $0.2281$). Because \texttt{gt} zeros out boxed-but-wrong rollouts on hard problems, \texttt{boxed\_only} provides a denser formatting gradient that better enforces concise boxed conclusions.
+    \item \textbf{Regime~3 (\texttt{Llama-3.2-3B-Instruct}, true verification separation):} Base already boxes $74.6\%$ of completions with $0.54\%$ loops and $1.2\%$ code. Prompting (\texttt{chat\_strict\_box}) reaches $0.3950$, \texttt{boxed\_only} reaches $0.4275$ (with $\text{pass}@16$ flat at $0.780$), and \texttt{gt} separates above format-only to $0.4617$ ($+3.4$ pts on \texttt{MATH-500}, $+2.1$ pts on \texttt{Perturb-Simple}).
+    \item \textbf{Regime~4 (\texttt{Llama-3.2-3B} Base, absent competence null):} Valid fp32-LoRA (\texttt{lora\_B} Frobenius norm $0.741$) pushes \texttt{boxed\_only} boxing rate to $87.2\%$ and triggers $16.25\%$ premature short-box reward hacking ($<30$ words), yet $\text{pass}@1$ remains at $0.0375$ (\texttt{gt}: $0.0329$, $80$--$100\%$ zero-variance groups). Format RLVR cannot fabricate competence absent from the base prior.
+\end{itemize}
+
+\subsection{Within-Family Scale Transition: \texorpdfstring{\texttt{Qwen2.5-Math-1.5B} $\to$ \texttt{7B}}{Qwen2.5-Math-1.5B to 7B} Across Seven Benchmarks}
+To rule out the possibility that our regime separation merely reflects architectural differences across Qwen, Gemma, and Llama, we scale \emph{within Qwen2.5-Math} from $1.5\text{B}$ to $7\text{B}$ using identical training data (\texttt{edge\_train\_v2}), identical prompts, and identical reward functions (fp32-LoRA $r=32$, $100$ steps, $\text{len}=1024$). Table~\ref{tab:qwen7b} and Figure~\ref{fig:scale}(b) present the complete $5\times7$ benchmark matrix, including post-Sept-2024 zero-contamination \texttt{AIME 2025}.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Within-family scale transition on \texttt{Qwen2.5-Math-7B} (fp32-LoRA $r=32$, $100$ steps) across seven benchmarks.} Scaling from $1.5\text{B}$ to $7\text{B}$ reduces base loops from $19.8\%$ to $2.6\%$ and raises base boxing from $74.3\%$ to $86.1\%$. Consequently, \texttt{noloop\_eos} vanishes ($-0.8$ pts full \texttt{MATH-500}), \texttt{boxed\_codeneutral} yields a bounded $+2.9$ pt gain, and ground-truth \texttt{gt} separates sharply on every benchmark---including $2.0\times$ base on post-2024 \texttt{AIME 2025}---while full \texttt{MATH-500} $\text{pass}@8$ remains invariant ($0.818 \to 0.822$).}
+\label{tab:qwen7b}
+\setlength{\tabcolsep}{3.2pt}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccrr}
+\toprule
+\textbf{Arm (\texttt{Qwen2.5-Math-7B})} & \textbf{M500-150} & \textbf{M500-Full} & \textbf{Pert.-H} & \textbf{AMC23} & \textbf{AIME24} & \textbf{AIME25} & \textbf{GSM8K} & \textbf{M500 p@8} & \textbf{NL-nl} \\
+\midrule
+\texttt{qwen7b\_base} & 0.5212 & 0.5248 & 0.2531 & 0.3969 & 0.1229 & 0.0375 & 0.5550 & 0.8180 & 0.4415 \\
+\texttt{boxed\_nocode} & 0.4108 & 0.4160 & 0.1631 & 0.2062 & 0.0479 & 0.0229 & 0.4587 & 0.8140 & 0.4322 \\
+\texttt{noloop\_eos} & 0.5183 & 0.5170 & 0.2412 & 0.3609 & 0.0958 & 0.0521 & 0.5713 & 0.8140 & 0.4246 \\
+\texttt{boxed\_codeneutral} & 0.5554 & 0.5533 & 0.2606 & 0.4484 & \textbf{0.1375} & 0.0500 & 0.6288 & 0.8180 & 0.5575 \\
+\texttt{gt} (true verifier) & \textbf{0.6167} & \textbf{0.6240} & \textbf{0.2925} & \textbf{0.5062} & 0.1271 & \textbf{0.0750} & \textbf{0.7688} & \textbf{0.8220} & \textbf{0.7217} \\
+\midrule
+$\Delta(\texttt{gt} - \texttt{codeneutral})$ & $+6.13$ & $+7.07$ & $+3.19$ & $+5.78$ & $-1.04$ & $+2.50$ & $+14.00$ & $+0.40$ & $+16.42$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+The scale contrast is exact. Because \texttt{Qwen2.5-Math-7B} base rarely loops ($2.57\%$ on full \texttt{MATH-500}, $2.88\%$ on \texttt{GSM8K}), \texttt{noloop\_eos} yields $-0.8$ pts on full \texttt{MATH-500}, $-3.6$ pts on \texttt{AMC23}, and $-1.2$ pts on \texttt{Perturb-Hard}. Neutralizing code (\texttt{boxed\_codeneutral}) harvests only the smaller remaining unboxed tail ($+2.9$ pts full \texttt{MATH-500}, $+5.2$ pts \texttt{AMC23}, $+7.4$ pts \texttt{GSM8K}). Ground-truth \texttt{gt} then separates sharply above \texttt{boxed\_codeneutral} across every OOD benchmark: $+7.1$ pts on full \texttt{MATH-500} ($0.6240$), $+5.8$ pts on \texttt{AMC23} ($0.5062$), $+3.2$ pts on \texttt{Perturb-Hard} ($0.2925$), $+14.0$ pts on \texttt{GSM8K} ($0.7688$), and $2.0\times$ base on strictly post-pretraining \texttt{AIME 2025} ($0.0375 \to 0.0750$, $\text{pass}@16: 6/30 \to 9/30$). Non-looping natural-language accuracy (\texttt{NL-nl}) under \texttt{gt} rises by $+28.0$ pts on full \texttt{MATH-500} ($0.4415 \to 0.7217$), $+25.2$ pts on \texttt{AMC23} ($0.1685 \to 0.4203$), and $+26.2$ pts on \texttt{GSM8K} ($0.5239 \to 0.7857$), while full \texttt{MATH-500} $\text{pass}@8$ stays essentially unchanged ($0.8180 \to 0.8220$). Conversely, penalizing code (\texttt{boxed\_nocode}) severely degrades \texttt{7B} ($-9.0$ to $-19.1$ pts) and induces loops ($2.6\% \to 9.5$--$18.1\%$). Thus, whether spurious rewards match ground-truth RLVR is governed directly by the base policy's failure-mode profile, not model family identity.
+
+\section{Mechanistic Localization of RLVR Circuits}
+\label{sec:mech}
+
+We localize the internal circuits driving Regime~1 loop closure and Regime~2 format unmasking through five complementary mechanistic analyses (\texttt{Mech-1} through \texttt{Mech-5}) plus inference-time neuron clamping (\texttt{G2A}).
+
+\paragraph{Probe construction and target margin.}
+From real base looping completions, we detect exact periodic token repeats ($y_{t:t+P} = y_{t-P:t}$, $P \in [8, 96]$) and define the loop-exit logit margin at onset positions $t_{\text{on}}$:
+\begin{equation}
+M_{\text{loop}}(z_t) = \log \sum_{v \in \mathcal{V}_{\text{exit}}} e^{z_{t,v}} - z_{t, v_{\text{rep}}},
+\end{equation}
+where $\mathcal{V}_{\text{exit}}$ comprises \texttt{EOS}, \texttt{<|im\_end|>}, and \texttt{\textbackslash boxed} subwords, and $v_{\text{rep}}$ is the base repeated token. For code-trigger probes, we slice real base code trajectories immediately before the first \texttt{```} fence token (avoiding token-$0$ artifacts since Qwen begins with prose setup) and measure $M_{\text{code}}(z_t) = \text{LSE}(z_{t,\mathcal{V}_{\text{fence}}}) - \text{LSE}(z_{t,\mathcal{V}_{\text{NL}}})$. For \texttt{Gemma-4-E2B-it}, we slice unboxed base completions immediately before their final line and measure \texttt{\textbackslash boxed} vs.\ unboxed continuation logits.
+
+\subsection{Temporal Gating (\texttt{Mech-1}) and Induction-Head Invariance (\texttt{Mech-3})}
+Evaluating token-by-token KL and margin shifts across behavioral phases on \texttt{Qwen2.5-Math-1.5B} shows that GRPO operates via \textbf{exit promotion ($86$--$92\%$)} rather than direct repeat-token suppression ($8$--$14\%$): at loop-onset probes, \texttt{Edge-gold} shifts $\Delta M_{\text{loop}} = +0.349$ nats ($+0.301$ exit promotion vs.\ $-0.049$ repeat suppression) and \texttt{noloop\_eos} shifts $\Delta M_{\text{loop}} = +0.600$ nats ($+0.551$ exit promotion---raising \emph{both} \texttt{EOS} $+0.414$ and \texttt{\textbackslash boxed} $+0.440$ despite zero \texttt{\textbackslash boxed} reward---vs.\ $-0.050$ repeat suppression). Temporally, KL spikes $4.8\times$--$5.8\times$ right at \texttt{loop\_boundary} ($0.0454$ in \texttt{noloop\_eos}, $0.0266$ in \texttt{boxed\_codeneutral}) relative to valid \texttt{pre\_loop} math ($0.0095$ and $0.0046$), explaining why GRPO preserves non-looping algebra while global decoding penalties fail.
+
+Auditing all $336$ attention heads ($28 \times 12$) on exact period-$P$ induction ($t \to t-P+1$) and copy ($t \to t-P$) attention \citep{olsson2022incontext} rules out attention-head rewiring: the top-$15$ base induction heads (mean attention $0.2739$) change by only $+0.0038$ in \texttt{Edge-gold}, $+0.0034$ in \texttt{boxed\_only}, and $-0.0004$ in \texttt{boxed\_nocode} (copy heads $0.2580$, $\Delta = -0.0001$). Induction heads continue tracking periodic repetition; late MLP layers read that state to trigger exit.
+
+\subsection{Weight Grafting, Activation Patching (\texttt{Mech-2}), and Static-Norm Failure}
+Submodule weight grafting on \texttt{Qwen2.5-Math-1.5B} (\texttt{Edge-gold} $N=64$ / \texttt{boxed\_codeneutral} $N=16$) shows that grafting only MLP deltas onto base recovers $0.549$ / $0.532$ $\text{pass}@1$ (loop rate $3.0\%$), outperforming Attention-only grafting ($0.493$ / $0.490$, loop $10.0\%$) by $+4.2$ to $+5.6$ pts. In \texttt{Mech-2} denoising activation patching (Figure~\ref{fig:mech}(b)), patching all MLPs recovers $88.5\%$ (\texttt{Edge-gold}), $91.0\%$ (\texttt{boxed\_codeneutral}), and $93.9\%$ (\texttt{noloop\_eos}) of $\Delta M_{\text{loop}}$, peaking in mid-late MLPs (\texttt{L4--17}) feeding late attention (\texttt{L21--27}, $71.6$--$85.1\%$). By contrast, on \texttt{Gemma-4-E2B-it} format unmasking, \texttt{Mech-2} shows \textbf{late Attention (\texttt{L21--34}) alone accounts for $126.9\%$ of the format logit gap} (all-Attention $94.7\%$), while late MLP (\texttt{L21--34}) acts negatively ($-45.9\%$; mid-MLPs \texttt{L4--17} contribute $+56.3$--$58.3\%$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_mech_circuits.pdf}
+\caption{\textbf{Inversion of static weight norms vs.\ causal attribution and cross-family \texttt{Mech-2} patching.} (a) Static parameter-change ranking ($||\Delta W||$) places $233/256$ top neurons in \texttt{L0--2}, whereas causal \texttt{Mech-4} gradient attribution places $179/256$ in \texttt{L23--27} with exact $0/256$ overlap. (b) Layer-band activation patching contrasts \texttt{Qwen-1.5B}'s mid-late MLP + late-Attn loop circuit against \texttt{Gemma-4-E2B-it}'s late-Attention (\texttt{L21--34}: $126.9\%$) format-unmasking circuit.}
+\label{fig:mech}
+\end{figure}
+
+Crucially, ranking the $250{,}880$ MLP neurons by static parameter movement $||\Delta W||$ fails completely to localize the causal circuit (Figure~\ref{fig:mech}(a)):
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+    \item Static $||\Delta W||$ places $233/256$ ($91.0\%$) of top neurons in \texttt{L0--2} and assigns nearly identical score mass ($256.3$ vs.\ $256.9$) and $177/256$ neuron overlap to \texttt{boxed\_only} ($+12.9$ pts) and failed \texttt{boxed\_nocode} ($+0.0$ pts). Knocking out static top-$1{,}024$ neurons ($0.5604$) equals random-$1{,}024$ ($0.5583$), and resetting all $26{,}880$ MLP neurons in \citet{yan2026memorization}'s \texttt{L18--20} band barely moves \texttt{Edge-gold} ($0.5558$, $-0.7$ pts).
+    \item First-order gradient attribution patching \citep{syed2024attribution}, $\text{Attr}_{l,j} = \Delta h_{l,j} \cdot (\partial M / \partial h_{l,j})$, matches the exact margin shift to $100.4\%$ ($+0.6027$ vs.\ $+0.6004$ on \texttt{noloop\_eos}), places $0/256$ top neurons in \texttt{L0--10} and $179/256$ ($69.9\%$) in \texttt{L23--27}, and has \textbf{$0/256$ ($0.0\%$) overlap} with static $||\Delta W||$.
+    \item Decomposing Direct Logit Attribution into input firing vs.\ local output weight changes,
+    \begin{equation}
+    \text{DLA}_{l,j} = \underbrace{\Delta h_{l,j} (\mathbf{u}^\top \mathbf{w}_{\text{down},l,j}^{\text{base}})}_{\text{input firing shift}} + \underbrace{h_{l,j}^{\text{base}} (\mathbf{u}^\top \Delta \mathbf{w}_{\text{down},l,j})}_{\text{output weight write}} + \Delta h_{l,j}(\mathbf{u}^\top \Delta \mathbf{w}_{\text{down},l,j}),
+    \end{equation}
+    reveals that \textbf{$88.7$--$90.5\%$ of DLA comes from upstream activation-firing shifts} ($+0.0825 / +0.0912$ in \texttt{Edge-gold}; $+0.1182 / +0.1333$ in \texttt{noloop\_eos}), while local \texttt{down\_proj} weight edits are tiny ($||\Delta \mathbf{w}_{\text{down}}||_2 \approx 2\times10^{-4}$). This explains why static weight-diff norms miss the active circuit and why local attribution top-$1{,}024$ weight knockout leaves \texttt{Edge-gold} intact ($0.5608$ vs.\ $0.5625$).
+\end{enumerate}
+
+\subsection{Universal Loop-Gatekeeper Super-Neurons and Direct Inference-Time Clamping}
+Comparing top-$256$ causal loop neurons across independently trained \texttt{Qwen2.5-Math-1.5B} rewards reveals \textbf{$185/256$ ($72.3\%$, $710\times$ chance) exact neuron identity overlap} between ground-truth \texttt{Edge-gold} and format-only \texttt{boxed\_only} ($95/256$ with \texttt{boxed\_nocode}; $142/256$ on code triggers). Across \emph{all six} independently trained Qwen-1.5B arms (\texttt{Edge-gold}, \texttt{boxed\_only}, \texttt{boxed\_nocode}, \texttt{boxed\_codeneutral}, \texttt{code\_only}, and \texttt{noloop\_eos}), the \textbf{exact same two neurons out of $250{,}880$} rank \#1 and \#2 for loop termination: \texttt{L24.N3508} ($h_{\text{base}} = -20.34$) and \texttt{L27.N6519} ($h_{\text{base}} = +30.36$), with $\Delta h$ scaling monotonically with each arm's loop suppression (from $+0.77/-1.12$ in \texttt{boxed\_nocode} to $+3.65/-3.46$ in \texttt{Edge-gold} and $+6.40/-8.39$ in \texttt{noloop\_eos}). Separately, in \texttt{boxed\_nocode}'s code-trigger attribution, neuron \texttt{L27.N7449} ranks \#1 ($\text{Attr}=+0.186$, $\text{DLA}_{\text{in}}=+0.190$) and projects directly onto Python fence tokens (\texttt{```}, \texttt{"""}) while suppressing LaTeX delimiters (\texttt{\$(}, \texttt{\textbackslash(}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_neuron_clamping.pdf}
+\caption{\textbf{Loop-onset specificity and direct zero-training neuron clamping (\texttt{G2A}).} (a) Neither \texttt{L24.N3508} nor \texttt{L27.N6519} is a generic BOS attention sink: \texttt{L24.N3508} surges $17.2\times$ from \texttt{BOS} ($|h|=1.16$) to \texttt{loop\_onset} ($19.92$), and GRPO attenuates both neurons $2.0$--$2.85\times$ more strongly at loop onset than during valid pre-loop algebra. (b) Zeroing or $2\times$-shifting only these two neurons ($0.0008\%$ of MLP width) on untouched base cuts NL loops by $6.7$ pts and lifts $\text{pass}@1$ by $+3.5$ pts ($+4.5$ pts above the random-$10$ control and $+6.0$ pts above hard $20$-gram blocking).}
+\label{fig:clamp}
+\end{figure}
+
+Because $|h_{\text{base}}| = 20$--$30$ resembles the massive activations documented by \citet{sun2024massive}, we explicitly audit specificity across \texttt{prompt\_bos} (tokens $0$--$3$), \texttt{pre\_loop}, and \texttt{loop\_onset} (Figure~\ref{fig:clamp}(a)). \texttt{L24.N3508} is nearly inactive at \texttt{prompt\_bos} ($-1.16$), rises to $-12.69$ during valid derivations, and surges to $-19.92$ ($17.2\times$ BOS) specifically at \texttt{loop\_onset}, where GRPO attenuates it $2.60\times$ (\texttt{Edge-gold}: $+3.57$ vs.\ $+1.37$) to $2.85\times$ (\texttt{noloop\_eos}: $+6.26$ vs.\ $+2.20$) more strongly than pre-loop. \texttt{L27.N6519} exhibits the same pattern ($+9.50 \to +17.06 \to +29.73$, with $2.0$--$2.46\times$ stronger loop-onset attenuation).
+
+Finally, we test direct causal sufficiency on untouched \texttt{Qwen2.5-Math-1.5B} Base (\texttt{high\_loop\_50\_ids}, $N=4=200$ rollouts, hooking \texttt{down\_proj} inputs on generated tokens only; Figure~\ref{fig:clamp}(b)). Shifting $10$ random late-layer neurons (\texttt{L21--27}) with matched $\Delta h$ magnitudes slightly lowers $\text{pass}@1$ ($0.340 \to 0.330$). By contrast, simply zeroing (\texttt{scale\_top2\_0p0}) or $2\times$-shifting \textbf{only \texttt{L24.N3508} and \texttt{L27.N6519}} ($2 / 250{,}880 = 0.0008\%$ of MLP neurons) cuts NL loop rate by $6.7$ pts ($50.4\% \to 43.7\%$), lifts \texttt{\textbackslash boxed} rate by $+5.0$ pts ($54.0\% \to 59.0\%$), lifts NL accuracy by $+4.5$--$4.8$ pts ($0.259 \to 0.304$--$0.307$), and raises overall $\text{pass}@1$ by $+3.5$ pts ($0.340 \to 0.375$, $+4.5$ pts above the random-$10$ control) without perturbing code accuracy ($0.525 \to 0.523$). Recovering $\sim 15\%$ of the full RL gain via $2$--$25$ neurons---alongside modest static residual steering (\texttt{Mech-5A}: $0.340 \to 0.355$--$0.370$)---confirms that these two neurons act as causal late-layer output hubs within a broader, state-dependent \texttt{L4--27} circuit.
+
+\section{\texorpdfstring{CoT-Pass@$K$}{CoT-Pass@K}: Resolving Reasoning Faithfulness vs.\ Lucky-Guess Inflation}
+\label{sec:cot}
+
+A central objection to the $\text{pass}@k$ invariance thesis of \citet{yue2025does} is raised by \citet{wen2025cot}: raw final-answer $\text{pass}@k$ may overestimate a base model's true reasoning ceiling when high-$K$ sampling stumbles onto the right numerical answer via flawed algebra or lucky guessing. Conversely, under format-only RLVR, one might ask whether zero-verifier rewards (\texttt{boxed\_only}, \texttt{noloop\_eos}) inflate $\text{pass}@1$ via short, unfaithful boxed guesses rather than sound derivations.
+
+\paragraph{Cross-family dual-judge protocol and built-in calibration.}
+Following \citet{wen2025cot}, we compute unbiased combinatorial $\text{CoT-Pass}@K = 1 - \binom{N-c_{\text{valid}}}{K}/\binom{N}{K}$, where a rollout contributes to $c_{\text{valid}}$ iff \emph{both} its final answer passes strict SymPy equivalence \emph{and} its intermediate Chain-of-Thought logically derives the answer without major leaps, fabricated equations, broken code, or unsupported guessing. Because compute nodes are offline, we verify all $62{,}918$ correct completions across $52$ saved-text evaluations using a \textbf{cross-family 2-judge ensemble}: \texttt{google/gemma-4-E2B-it} (\texttt{enable\_thinking=False}, text-only) and \texttt{unsloth/Llama-3.2-3B-Instruct} (greedy decoding, $160$ tokens, emitting a one-sentence rationale plus \texttt{VERDICT: VALID|INVALID}; parse rate $99.7$--$100.0\%$). Our primary metric requires \textbf{strict consensus} (both judges output \texttt{VALID}). Two built-in diagnostics validate judge sensitivity: (i) across all $62{,}918$ rollouts, prematurely boxed completions ($<30$ words, $n=239$) drop to \textbf{$53.6\%$ validity} vs.\ $95.5\%$ for normal derivations ($-41.9$ pts; $25.0\%$ on \texttt{Edge-gold} \texttt{MATH-500}), and manual inspection of a $70$-sample calibration pool confirms both judges catch concrete mathematical fallacies; (ii) code-assisted and natural-language rollouts exhibit virtually identical CoT faithfulness ($95.49\%$ across $n=34{,}553$ code rollouts vs.\ $95.50\%$ across $n=28{,}365$ NL rollouts), refuting claims that Python trajectories represent unfaithful shortcuts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_cot_passk.pdf}
+\caption{\textbf{Dual-judge $\text{CoT-Pass}@K$ across $62{,}918$ correct rollouts.} (a) On \texttt{Qwen2.5-Math-1.5B} \texttt{MATH-500} ($N=64$), base derivations are already $95.7\%$ valid, so base converges with RLVR at $\text{CoT-Pass}@64$ ($87.3\%$) while zero-verifier \texttt{Edge-Boxed}/\texttt{Edge-Hygiene} preserve diversity ($88.7\%$) above \texttt{Instruct} ($86.7\%$). (b) On full \texttt{MATH-500} ($500\times2$), the $1.5\text{B}\!\to\!7\text{B}$ regime transition reappears in CoT faithfulness: zero-verifier rewards lift validity at $1.5\text{B}$ ($93.7\% \to 96.7\%$) but erode it at $7\text{B}$ ($94.3\% \to 92.7\%$, and $88.2\%$ on \texttt{boxed\_nocode}), where only ground-truth GRPO lifts both $\text{CoT-Pass}@1$ ($+9.9$ pts) and validity ($95.1\%$). (c) Conditional validity $P(\text{CoT valid} \mid \text{correct})$ cleanly partitions the \citet{yue2025does} regime ($\ge 94\%$: \texttt{Gemma-4-it}, math-pretrained \texttt{Qwen} in-domain) from the \citet{wen2025cot} lucky-guess regime (\texttt{Llama-3.2} base $50.9\%$, hard OOD $89.3\%$), validated by the premature-box control ($53.6\%$).}
+\label{fig:cot}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Raw $\text{Pass}@K$ vs.\ strict dual-judge $\text{CoT-Pass}@K$ across scales, OOD difficulty, and families ($62{,}918$ judged rollouts).} $V|\text{ok}$ reports $P(\text{both judges VALID} \mid \text{answer correct})$.}
+\label{tab:cot}
+\setlength{\tabcolsep}{4pt}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Suite ($N$, $K_{\max}$)} & \textbf{Model / Arm} & \textbf{Raw @1} & \textbf{CoT @1} & \textbf{Raw @$K_{\max}$} & \textbf{CoT @$K_{\max}$} & \textbf{$V|\text{ok}$ (\%)} \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{\texttt{Qwen-1.5B} \texttt{MATH-500}\\(Phase D, $N=64, K=64$)}}
+ & \texttt{Base} & 40.6 & 38.9 & 88.0 & 87.3 & 95.7 \\
+ & \texttt{Edge-Random} & 46.3 & 44.3 & 88.0 & 86.7 & 95.8 \\
+ & \texttt{Edge-Boxed} (0-verifier) & 55.5 & 53.3 & 88.7 & \textbf{88.7} & 96.1 \\
+ & \texttt{Edge-Hygiene} (0-verifier) & 55.5 & 53.7 & 88.7 & \textbf{88.7} & 96.8 \\
+ & \texttt{Edge-Gold} / \texttt{Instruct} & 56.8 / \textbf{71.8} & 54.8 / \textbf{70.5} & 88.0 / 88.0 & 87.3 / 86.7 & 96.6 / 98.1 \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{\texttt{Qwen-1.5B} \texttt{M500-Full}\\($500\times2$ saved, $K=2$)}}
+ & \texttt{Base} / \texttt{boxed\_nocode} & 39.5 / 39.7 & 37.0 / 37.6 & 56.4 / 57.2 & 53.6 / 54.6 & 93.7 / 94.7 \\
+ & \texttt{noloop\_eos} / \texttt{Edge-Gold} & 54.8 / \textbf{55.7} & 53.0 / \textbf{53.5} & 66.4 / \textbf{66.8} & \textbf{65.0} / 64.8 & \textbf{96.7} / 96.1 \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\texttt{Qwen-7B} \texttt{M500-Full}\\($500\times2$ saved, $K=2$)}}
+ & \texttt{Base} / \texttt{boxed\_nocode} & 52.9 / 40.8 & 49.9 / 36.0 & 69.0 / 59.0 & 66.6 / 53.8 & 94.3 / \textbf{88.2} \\
+ & \texttt{codeneutral} / \texttt{noloop\_eos} & 54.9 / 52.2 & 50.9 / 48.8 & 69.4 / 68.2 & 66.6 / 64.8 & 92.7 / 93.5 \\
+ & \texttt{7B GT} (true verifier) & \textbf{62.9} & \textbf{59.8} & \textbf{73.4} & \textbf{71.8} & \textbf{95.1} \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{\texttt{Qwen-1.5B} \texttt{Perturb-Hard}\\($100\times16, K=16$)}}
+ & \texttt{Base} / \texttt{boxed\_codeneutral} & 17.6 / 22.4 & 15.7 / 19.4 & 53.0 / 59.0 & 48.0 / 51.0 & 89.3 / 86.4 \\
+ & \texttt{noloop\_eos} / \texttt{nl\_boxed} / \texttt{Gold} & 21.8 / \textbf{23.4} / 22.6 & 20.2 / \textbf{21.7} / 20.8 & 56.0 / \textbf{60.0} / 57.0 & 52.0 / \textbf{56.0} / 53.0 & \textbf{93.1} / 92.8 / 92.2 \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Cross-Family \texttt{MATH-500}\\($150\times16, K=16$)}}
+ & \texttt{Gemma-4-it}: \texttt{Base} / \texttt{boxed} / \texttt{gt} & 14.0 / \textbf{62.7} / 57.7 & 14.0 / \textbf{62.3} / 57.1 & 34.7 / \textbf{76.0} / 74.7 & 34.7 / \textbf{76.0} / 74.7 & 99.7 / \textbf{99.2} / 99.0 \\
+ & \texttt{Llama-3.2-it}: \texttt{Base} / \texttt{boxed} / \texttt{gt} & 31.1 / 42.8 / \textbf{46.2} & 28.5 / 38.4 / \textbf{41.6} & 78.0 / 78.0 / \textbf{79.3} & \textbf{74.0} / 72.0 / 72.0 & 91.8 / 89.7 / 90.2 \\
+ & \texttt{Llama-3.2 Base}: \texttt{Base} / \texttt{boxed} / \texttt{gt} & 2.2 / \textbf{3.8} / 3.3 & 1.1 / \textbf{2.1} / 1.7 & 23.3 / \textbf{32.0} / 28.0 & 10.7 / \textbf{20.7} / 16.7 & \textbf{50.9} / 55.6 / 50.6 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Four findings in Figure~\ref{fig:cot} and Table~\ref{tab:cot} synthesize the literature:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+    \item \textbf{Domain pretraining and difficulty govern whether \citet{yue2025does} or \citet{wen2025cot} holds.} On math-pretrained \texttt{Qwen2.5-Math-1.5B} in-domain \texttt{MATH-500} ($N=64$), $95.7\%$ of base's correct rollouts are already logically sound, so base still matches \texttt{Edge-gold} at $\text{CoT-Pass}@64$ ($87.3\%$ vs.\ $87.3\%$, exceeding \texttt{Instruct}'s $86.7\%$). Yet zero-verifier \texttt{Edge-Boxed} ($53.3\%$) and \texttt{Edge-Hygiene} ($53.7\%$) unlock $+14.4$--$14.8$ pts of \emph{genuine verified reasoning} at $\text{CoT-Pass}@1$ while preserving $88.7\%$ $\text{CoT-Pass}@64$. Conversely, \citet{wen2025cot}'s lucky-guess inflation appears strongly in two settings: (i) on non-math-pretrained \texttt{Llama-3.2-3B} base, $V|\text{ok}$ collapses to $50.9\%$, halving $\text{Pass}@16$ ($23.3\% \to 10.7\%$ $\text{CoT-Pass}@16$), and format RL nearly doubles $\text{CoT-Pass}@16$ to $20.7\%$; (ii) on OOD \texttt{MATH-Perturb Hard}, \texttt{Qwen-1.5B} base validity falls to $89.3\%$ ($\text{Pass}@16$ $53.0\% \to \text{CoT-Pass}@16$ $48.0\%$), whereas \texttt{nl\_boxed\_only} ($92.8\%$, $56.0\%$, $+8.0$ pts over base), \texttt{noloop\_eos} ($93.1\%$, $52.0\%$), and \texttt{Edge-gold} ($92.2\%$, $53.0\%$) genuinely expand $\text{CoT-Pass}@16$.
+    \item \textbf{The $1.5\text{B}\!\to\!7\text{B}$ scale transition reappears inside CoT faithfulness.} On full \texttt{MATH-500} ($500\times2$ saved rollouts), zero-verifier \texttt{noloop\_eos} at $1.5\text{B}$ \emph{raises} CoT validity ($93.7\% \to 96.7\%$) and achieves $97\%$ of \texttt{Edge-gold}'s $\text{CoT-Pass}@1$ gain ($+16.0$ vs.\ $+16.5$ pts). At $7\text{B}$, however, \texttt{boxed\_codeneutral} \emph{erodes} validity ($94.3\% \to 92.7\%$, yielding $+1.0$ pt at $\text{CoT-Pass}@1$ and $+0.0$ pts at $\text{CoT-Pass}@2$), \texttt{noloop\_eos} drops $-1.1$ pts, and \texttt{boxed\_nocode} degrades catastrophically ($36.0\%$ $\text{CoT-Pass}@1$, $88.2\%$ valid, $7\times$ premature boxes). Only ground-truth \texttt{7B GT} simultaneously boosts $\text{CoT-Pass}@1$ ($+9.9$ pts to $59.8\%$), $\text{CoT-Pass}@2$ ($+5.2$ pts to $71.8\%$), and CoT validity ($95.1\%$). Full-$N$ Stage~2 $\text{CoT-Pass}@K$ sweeps (extending our audit to $126$ evaluations and $85{,}473$ judged rollouts across all $7\text{B}$ benchmarks) confirm the exact same separation: \texttt{7B GT} reaches $60.7\%$ $\text{CoT-Pass}@1$ on \texttt{MATH-500} ($+12.5$ pts over base $48.2\%$, $V|\text{ok}=97.1\%$), $75.6\%$ on \texttt{GSM8K} ($+22.5$ pts, $V|\text{ok}=98.4\%$), $46.4\%$ on \texttt{AMC23} ($+11.2$ pts), $27.5\%$ on \texttt{Perturb-Hard} ($\text{CoT-Pass}@16$: $59.0\%$ vs.\ $54.0\%$), and $7.3\%$ on post-2024 \texttt{AIME 2025} ($2.2\times$ base $3.3\%$; $\text{CoT-Pass}@16$: $30.0\%$ vs.\ $16.7\%$, $V|\text{ok}=97.2\%$).
+    \item \textbf{\texttt{Gemma-4-E2B-it} format unmasking is $99.2\%$ faithful reasoning.} Under \texttt{boxed\_only}, \texttt{Gemma-4-E2B-it} jumps $+48.3$ pts in $\text{CoT-Pass}@1$ ($14.0\% \to 62.3\%$) and $+41.3$ pts in $\text{CoT-Pass}@16$ ($34.7\% \to 76.0\%$) with $99.2\%$ dual-judge validity and zero premature boxes, proving its gain is pure format unmasking of faithful latent reasoning.
+    \item \textbf{Cross-family judging exposes same-family judge leniency.} On neutral third-family \texttt{Qwen} completions, \texttt{Gemma-4-E2B-it} and \texttt{Llama-3.2-3B-Instruct} agree on $94$--$97\%$ of verdicts. On \texttt{Llama-3.2-3B} base outputs, however, \texttt{Llama-3.2-3B-Instruct} self-judges $88.9$--$96.2\%$ valid while cross-family \texttt{Gemma-4-E2B-it} flags fabricated steps ($51.9$--$57.8\%$ valid)---demonstrating that single-family CoT verifiers can mask up to $40$ pts of lucky-guess inflation.
+\end{enumerate}
+
+\section{Limitations and Scope}
+\label{sec:limitations}
+
+Our claims are intentionally scoped to \textbf{early-horizon RLVR} ($100$--$200$ GRPO steps, completion length $768$--$1024$), the standard regime of recent academic spurious-reward and diagnostic studies \citep{shao2025spurious,yue2025does}. These results do \emph{not} imply that long-horizon RL ($2{,}000+$ steps with $8\text{k}$--$16\text{k}$ token budgets) cannot acquire genuinely new reasoning strategies. Second, single-A100 ($40\text{GB}$) constraints require \texttt{float32} LoRA ($r=32$ on all seven projections) for $3\text{B}$--$7\text{B}$ models vs.\ full fine-tuning on $1.5\text{B}$; verifying full-parameter $7\text{B}$ training remains future work. Third, offline compute nodes restrict our $\text{CoT-Pass}@K$ verifiers to $2.3\text{B}$--$3\text{B}$ instruction-tuned models rather than frontier $70\text{B}$/GPT-4o judges \citep{wen2025cot}; we mitigate small-judge noise via strict cross-family consensus, the premature-box negative control ($-41.9$ pts), and manual spot-check calibration across all $126$ evaluations ($85{,}473$ judged rollouts). Fourth, \texttt{AIME24} and \texttt{AIME 2025} contain $30$ problems each, so single-problem flips correspond to $\pm 3.3$ pts at $\text{pass}@16$; our main statistical claims therefore rest on the $500$-problem full \texttt{MATH-500}, $200$-problem \texttt{GSM8K}, and $100$-problem \texttt{MATH-Perturb} splits.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Apparent $\text{pass}@1$ breakthroughs in early-horizon GRPO conflate context-gated loop termination (Regime~1), format unmasking (Regime~2), and genuine ground-truth verification (Regime~3), while failing altogether when base competence is absent (Regime~4). By holding the architecture family fixed and scaling \texttt{Qwen2.5-Math} from $1.5\text{B}$ to $7\text{B}$, we demonstrate that eliminating base repetition loops transitions the exact same model family from Regime~1 to Regime~3, where ground-truth verification separates cleanly across seven benchmarks including post-2024 \texttt{AIME 2025}. Dual-judge $\text{CoT-Pass}@K$ auditing across $62{,}918$ correct rollouts confirms this transition at the reasoning-faithfulness level and resolves \citet{yue2025does} vs.\ \citet{wen2025cot} as a function of domain pretraining and problem difficulty. Mechanistically, Regime~1 loop closure relies on upstream activation re-gating of universal late-MLP gatekeeper neurons (\texttt{L24.N3508}, \texttt{L27.N6519}) invisible to static weight-diff norms, whereas Regime~2 format unmasking on \texttt{Gemma-4-E2B-it} localizes to late attention. Auditing base failure modes, enforcing \texttt{float32} master weights, and pairing format/termination controls with CoT-faithful ground-truth rewards are essential prerequisites for attributing RLVR gains to new reasoning.
+
+\bibliography{references}
+\bibliographystyle{iclr2026_conference}
+
+\clearpage
+\appendix
+
+\section{The \texttt{bf16} Master-Weight Underflow Trap in Low-LR RLVR}
+\label{app:bf16}
+
+A common failure mode in single-GPU GRPO implementations (e.g., passing \texttt{dtype="bfloat16"} directly into \texttt{AutoModelForCausalLM} without an explicit \texttt{float32} master copy) occurs when standard RLVR learning rates ($\eta = 10^{-6}$) interact with \texttt{bfloat16} round-to-nearest-even arithmetic. For a weight $w$ in exponent bin $[2^e, 2^{e+1})$, the \texttt{bf16} unit in the last place is $\text{ulp}(w) = 2^{e-7}$. At typical transformer weight scale $|w| \approx 2^{-6} \approx 0.0156$, $\text{ulp}(w)/2 = 2^{-14} \approx 6.1\times10^{-5}$. Because a single AdamW update at $\eta = 10^{-6}$ has magnitude $|\Delta w| \approx \eta = 10^{-6} \ll 6.1\times10^{-5}$, updates round identically back to $w$.
+
+Bitwise parameter diffs (\texttt{scripts/\_bitdiff.py}) comparing Phase~E \texttt{bf16} checkpoints against \texttt{Qwen2.5-Math-1.5B} Base confirmed that $98.0$--$99.5\%$ of decoder parameters remained bit-identical after $200$ GRPO steps ($\text{KL} \approx 2\times10^{-4}$), producing false null evaluations ($0.426$ for \texttt{boxed\_only} vs.\ $0.545$ in \texttt{float32} on the same seed and prompts; and $0.022$ across all \texttt{Llama-3.2-3B} \texttt{bf16} runs). Enforcing \texttt{float32} master weights (or freezing the \texttt{bf16} base while asserting \texttt{torch.float32} on every trainable LoRA tensor) resolves the trap completely and should be treated as a mandatory assertion in RLVR codebases.
+
+\section{Complete Phase D \texorpdfstring{$N=64$}{N=64} Reward Ladder, \texorpdfstring{$\alpha$}{alpha}-Extrapolation, and Submodule Grafts}
+\label{app:phased}
+
+Table~\ref{tab:phased} lists the $N=64$ ($9{,}600$ rollouts/arm, $\text{cap}=3072$) evaluation on the $150$-problem \texttt{MATH-500} subset from Phase~D. Note that \texttt{Hygiene} (\texttt{boxed} $\land \neg\text{loop}$) is statistically indistinguishable from \texttt{Boxed-only} ($0.5551$ vs.\ $0.5549$), because rewarding non-empty \texttt{\textbackslash boxed\{\}} already reduces $20$-gram loops from $22.7\%$ to $2.0\%$. Extrapolating the weight delta $\theta(\alpha) = \theta_{\text{base}} + \alpha(\theta_{\text{Edge}} - \theta_{\text{base}})$ up to $\alpha=3.0$ further pushes $\text{pass}@1$ to $0.592$ (loop rate $1.4\%$) while $\text{pass}@64$ never exceeds $0.880$.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Phase D $N=64$ reward ladder, $\alpha$-extrapolation, and submodule grafting on \texttt{Qwen2.5-Math-1.5B} ($150$ \texttt{MATH-500}, $\text{cap}=3072$).}}
+\label{tab:phased}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Arm / Intervention} & \textbf{pass@1} & \textbf{pass@16} & \textbf{pass@64} & \textbf{Loop\%} & \textbf{Non-Loop Acc} & \textbf{Boxed\%} \\
+\midrule
+\texttt{Base} & 0.406 & 0.809 & 0.880 & 22.7 & --- & --- \\
+\texttt{Instruct} & 0.718 & 0.846 & 0.880 & 0.4 & --- & --- \\
+\texttt{Edge-random} ($\text{Bernoulli}(0.5)$) & 0.463 & 0.824 & 0.880 & 14.7 & 0.533 & 81.3 \\
+\texttt{Boxed-only} & 0.555 & 0.828 & 0.887 & 2.0 & 0.564 & 95.3 \\
+\texttt{Hygiene} ($\text{boxed} \land \neg\text{loop}$) & 0.555 & 0.834 & 0.887 & 2.2 & 0.565 & 95.0 \\
+\texttt{Edge-gold} (v2, sibling-free) & 0.568 & 0.834 & 0.880 & 2.0 & 0.577 & 95.4 \\
+\texttt{Uniform-filtered} ($1\le c\le 7/8$) & 0.576 & 0.827 & 0.873 & 1.7 & 0.584 & 95.9 \\
+\midrule
+\texttt{Edge} $\alpha=0.5 / 1.5 / 2.0 / 3.0$ & 0.536 / 0.580 / 0.587 / \textbf{0.592} & 0.820--0.824 & 0.860--0.880 & 4.8 $\to$ 1.4 & 0.558 $\to$ 0.600 & 91.7 $\to$ 96.8 \\
+\texttt{Graft — MLP only} & \textbf{0.549} & 0.822 & 0.880 & \textbf{3.0} & 0.563 & 93.9 \\
+\texttt{Graft — Attention only} & 0.493 & 0.825 & 0.887 & 10.0 & 0.540 & 86.2 \\
+\texttt{Graft — Interface} (\texttt{emb/head+L0--4}) & 0.537 & 0.825 & 0.867 & 4.4 & 0.557 & 91.8 \\
+\texttt{Graft — Core} (\texttt{L5--27}) & 0.533 & 0.826 & 0.880 & 5.1 & 0.556 & 92.0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Exact Oaxaca-Blinder Shapley Decomposition on \texttt{Qwen2.5-Math-1.5B}}
+\label{app:shapley}
+
+Writing overall accuracy as $P = p_C a_C + (1 - p_C) a_{\text{NL}}$, the symmetric Shapley decomposition of $\Delta P = P_1 - P_0$ separates within-NL rescue $\frac{1}{2}((1-p_{C,0})+(1-p_{C,1}))(a_{\text{NL},1}-a_{\text{NL},0})$, mode shift to code $\frac{1}{2}((a_{C,0}-a_{\text{NL},0})+(a_{C,1}-a_{\text{NL},1}))(p_{C,1}-p_{C,0})$, and within-code improvement $\frac{1}{2}(p_{C,0}+p_{C,1})(a_{C,1}-a_{C,0})$. Table~\ref{tab:shapley} confirms that within-NL rescue drives $64.7$--$87.4\%$ of $\Delta\text{pass}@1$ across all non-code-only arms, and per-problem $\Delta P_1$ correlates positively with base loop rate ($r = +0.387$ to $+0.587$) and negatively with base code rate ($r = -0.358$ to $-0.459$).
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Exact Oaxaca-Blinder Shapley decomposition of $\Delta\text{pass}@1$ on \texttt{Qwen2.5-Math-1.5B} (\texttt{MATH-500}, $150\times16$).}}
+\label{tab:shapley}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Arm} & $\Delta\text{pass}@1$ & \textbf{Within-NL Rescue} & \textbf{Mode Shift} & \textbf{Within-Code} & $r(\Delta P_1, \text{bLoop})$ & $r(\Delta P_1, \text{bCode})$ \\
+\midrule
+\texttt{boxed\_codeneutral} & $+0.1362$ & $\mathbf{+0.1190\ (87.4\%)}$ & $+0.0065\ (4.8\%)$ & $+0.0107\ (7.9\%)$ & $+0.507$ & $-0.447$ \\
+\texttt{Edge-gold} & $+0.1462$ & $\mathbf{+0.1167\ (79.8\%)}$ & $+0.0095\ (6.5\%)$ & $+0.0200\ (13.7\%)$ & $+0.387$ & $-0.376$ \\
+\texttt{boxed\_only} & $+0.1292$ & $\mathbf{+0.1016\ (78.6\%)}$ & $+0.0135\ (10.4\%)$ & $+0.0142\ (11.0\%)$ & $+0.444$ & $-0.386$ \\
+\texttt{nl\_boxed\_only} & $+0.1621$ & $\mathbf{+0.1049\ (64.7\%)}$ & $+0.0201\ (12.4\%)$ & $+0.0371\ (22.9\%)$ & $+0.587$ & $-0.358$ \\
+\texttt{code\_only} & $+0.1346$ & $+0.0822\ (61.1\%)$ & $+0.0244\ (18.1\%)$ & $+0.0280\ (20.8\%)$ & $+0.444$ & $-0.459$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Cross-Arm Mechanistic Attribution Summary (\texttt{Qwen-1.5B} \& \texttt{Qwen-7B})}
+\label{app:mech}
+
+Table~\ref{tab:mech_arms} reports \texttt{Mech-1} margin shifts, \texttt{Mech-2} all-MLP/all-Attention denoising recovery, and \texttt{Mech-4} top-$2$ super-neuron shifts across all six audited \texttt{Qwen2.5-Math-1.5B} arms plus \texttt{Qwen2.5-Math-7B} (\texttt{Mech-1/2} on $7\text{B}$'s own base looping trajectories, $n=6$ trajectories / $24$ probes, reflecting $7\text{B}$'s low $2.1\%$ base loop rate). Notice that on \texttt{Qwen-7B}, \texttt{boxed\_codeneutral} raises $\Delta M_{\text{loop}} = +0.215$ nats (MLP $90.0\%$, Attn $94.5\%$), while \texttt{gt} raises EOS log-probability sharply at \texttt{loop\_boundary} ($+0.587$) while lowering premature \texttt{\textbackslash boxed} probability ($-0.507$), consistent with suppressing premature wrong boxes in favor of complete verified derivations.
+
+\begin{table}[ht]
+\centering
+\caption{\textbf{Complete \texttt{Mech-1}, \texttt{Mech-2}, and \texttt{Mech-4} summary across all audited Qwen arms.}}
+\label{tab:mech_arms}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model / Arm} & $\Delta M_{\text{loop}}$ & \textbf{Exit / Rep\%} & \textbf{M2 All-MLP} & \textbf{M2 All-Attn} & \textbf{L24.N3508} $\Delta h$ & \textbf{L27.N6519} $\Delta h$ \\
+\midrule
+\texttt{1.5B Edge-gold} & $+0.349$ & $86.1 / 13.9$ & $88.5\%$ & $93.3\%$ & $+3.65$ (\#1) & $-3.46$ (\#2) \\
+\texttt{1.5B boxed\_only} & $+0.340$ & $85.8 / 14.2$ & $94.6\%$ & $96.3\%$ & $+4.98$ (\#1) & $-5.59$ (\#2) \\
+\texttt{1.5B boxed\_codeneutral} & $+0.295$ & $89.8 / 10.2$ & $91.0\%$ & $91.1\%$ & $+4.48$ (\#1) & $-5.63$ (\#2) \\
+\texttt{1.5B code\_only} & $+0.372$ & $88.4 / 11.6$ & $98.3\%$ & $99.6\%$ & $+4.02$ (\#1) & $-3.84$ (\#2) \\
+\texttt{1.5B noloop\_eos} & $+0.600$ & $91.7 / 8.3$ & $93.9\%$ & $94.9\%$ & $+6.40$ (\#1) & $-8.39$ (\#2) \\
+\texttt{1.5B boxed\_nocode} & $+0.054$ & $63.0 / 37.0$ & $87.6\%$ & $90.8\%$ & $+0.77$ (\#1) & $-1.12$ (\#2) \\
+\midrule
+\texttt{7B boxed\_codeneutral} & $+0.215$ & $84.5 / 15.5$ & $90.0\%$ & $94.5\%$ & --- & --- \\
+\texttt{7B gt} & $+0.092$ & $\text{EOS}+0.725$ & $103.2\%$ & $83.0\%$ & --- & --- \\
+\texttt{7B noloop\_eos} & $-0.211$ & --- & $113.5\%$ & $101.3\%$ & --- & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\end{document}

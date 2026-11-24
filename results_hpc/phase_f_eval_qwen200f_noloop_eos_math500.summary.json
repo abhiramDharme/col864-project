@@ -1,0 +1,20 @@
+{
+  "tag": "qwen200f_noloop_eos",
+  "dataset": "math500",
+  "n_problems": 150,
+  "n_samples": 16,
+  "pass_1": 0.5613,
+  "pass_16": 0.82,
+  "lenient_pass_1": 0.5633,
+  "lenient_v2_pass_1": 0.5646,
+  "lenient_v2_pass_16": 0.8267,
+  "loop_rate": 0.0063,
+  "code_rate": 0.7467,
+  "boxed_rate": 0.9296,
+  "premature_box_rate": 0.0067,
+  "code_acc": 0.5446,
+  "code_loop_rate": 0.0017,
+  "nl_acc": 0.6102,
+  "nl_loop_rate": 0.0197,
+  "nl_noloop_acc": 0.6174
+}

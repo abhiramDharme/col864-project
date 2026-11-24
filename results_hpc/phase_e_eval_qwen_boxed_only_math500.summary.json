@@ -1,0 +1,18 @@
+{
+  "tag": "qwen_boxed_only",
+  "dataset": "math500",
+  "n_problems": 150,
+  "n_samples": 16,
+  "pass_1": 0.4163,
+  "pass_16": 0.8333,
+  "lenient_pass_1": 0.4188,
+  "loop_rate": 0.1942,
+  "code_rate": 0.5229,
+  "boxed_rate": 0.7404,
+  "premature_box_rate": 0.0071,
+  "code_acc": 0.4996,
+  "code_loop_rate": 0.0008,
+  "nl_acc": 0.3249,
+  "nl_loop_rate": 0.4061,
+  "nl_noloop_acc": 0.5206
+}

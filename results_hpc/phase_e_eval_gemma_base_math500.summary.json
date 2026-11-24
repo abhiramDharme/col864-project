@@ -1,0 +1,18 @@
+{
+  "tag": "gemma_base",
+  "dataset": "math500",
+  "n_problems": 150,
+  "n_samples": 16,
+  "pass_1": 0.0308,
+  "pass_16": 0.2667,
+  "lenient_pass_1": 0.0358,
+  "loop_rate": 0.1983,
+  "code_rate": 0.0,
+  "boxed_rate": 0.3742,
+  "premature_box_rate": 0.0275,
+  "code_acc": 0.0,
+  "code_loop_rate": 0.0,
+  "nl_acc": 0.0308,
+  "nl_loop_rate": 0.1983,
+  "nl_noloop_acc": 0.0374
+}

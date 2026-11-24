@@ -9,6 +9,12 @@ __pycache__/
 *.bbl
 *.blg
 
-# Multi-gigabyte model checkpoint archives (kept locally on disk)
+# Multi-gigabyte model checkpoint archives & large raw rollout JSONLs (kept locally/HPC)
 results/*.tar
 results/resume/
+results/phase_d_*.jsonl
+results/phase_d_error.txt
+paper/figures/*_preview*.png
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz

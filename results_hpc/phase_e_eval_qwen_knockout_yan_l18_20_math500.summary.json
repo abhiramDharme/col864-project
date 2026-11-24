@@ -1,0 +1,18 @@
+{
+  "tag": "qwen_knockout_yan_l18_20",
+  "dataset": "math500",
+  "n_problems": 150,
+  "n_samples": 16,
+  "pass_1": 0.5558,
+  "pass_16": 0.8133,
+  "lenient_pass_1": 0.5587,
+  "loop_rate": 0.0154,
+  "code_rate": 0.7488,
+  "boxed_rate": 0.9329,
+  "premature_box_rate": 0.0037,
+  "code_acc": 0.5348,
+  "code_loop_rate": 0.0011,
+  "nl_acc": 0.6186,
+  "nl_loop_rate": 0.058,
+  "nl_noloop_acc": 0.6426
+}

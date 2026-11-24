@@ -1,0 +1,34 @@
+#!/bin/bash
+#PBS -N STDIN
+#PBS -P vision.cse.spons
+#PBS -q standard
+#PBS -l select=1:ncpus=4:mem=40GB:ngpus=1:centos=icelake
+#PBS -l walltime=06:00:00
+#PBS -j oe
+#PBS -o /scratch/cse/dual/cs5221139/col864_project/results/phase_h_cot_passk_pbs.out
+
+# Phase H: CoT-Pass@K (Wen et al., 2025) across all benchmarks, scales (1.5B-7B), and families.
+# Stage 1 (~15-20 min): Zero-regen 2-judge evaluation of all saved Phase D/E/F + math500_full N=2 rollouts.
+# Stage 2 (~85-100 min): Single-load-per-model vLLM regen (saving full ok texts) + 2-judge eval for 7B & OOD benchmarks.
+set -u
+ROOT=/scratch/cse/dual/cs5221139/col864_project
+PY=/scratch/cse/dual/cs5221139/envs/col864/bin/python
+LOG=$ROOT/results/phase_h_cot_passk.log
+cd "$ROOT"
+
+export HF_HOME=/scratch/cse/dual/cs5221139/hf_cache
+export HF_HUB_OFFLINE=1
+export TRANSFORMERS_OFFLINE=1
+export TOKENIZERS_PARALLELISM=false
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export CUDA_VISIBLE_DEVICES=0
+
+echo "PHASE_H_START $(date) host=$(hostname) job=${PBS_JOBID:-none}" >> "$LOG"
+nvidia-smi --query-gpu=index,name,memory.total,memory.free --format=csv >> "$LOG" 2>&1
+
+echo "===== $(date) PHASE_H stage2 =====" >> "$LOG"
+"$PY" -u scripts/phase_h_cot_passk.py stage2 "$ROOT" >> "$LOG" 2>&1
+RC=$?
+echo "RC $RC :: PHASE_H stage2 :: $(date)" >> "$LOG"
+echo "PHASE_H_DONE $(date)" >> "$LOG"
+exit "$RC"

@@ -1,0 +1,20 @@
+{
+  "tag": "qwen_transplant_attr1024",
+  "dataset": "math500",
+  "n_problems": 150,
+  "n_samples": 16,
+  "pass_1": 0.4258,
+  "pass_16": 0.8267,
+  "lenient_pass_1": 0.4292,
+  "lenient_v2_pass_1": 0.4313,
+  "lenient_v2_pass_16": 0.8333,
+  "loop_rate": 0.1917,
+  "code_rate": 0.5383,
+  "boxed_rate": 0.7438,
+  "premature_box_rate": 0.0075,
+  "code_acc": 0.5062,
+  "code_loop_rate": 0.0015,
+  "nl_acc": 0.3321,
+  "nl_loop_rate": 0.4134,
+  "nl_noloop_acc": 0.5385
+}

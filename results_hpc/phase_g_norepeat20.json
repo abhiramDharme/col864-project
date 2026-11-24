@@ -1,0 +1,44 @@
+{
+  "n_problems": 50,
+  "conditions": [
+    {
+      "label": "qwen_base_norepeat0",
+      "no_repeat_ngram_size": 0,
+      "n_rollouts": 200,
+      "pass_1": 0.34,
+      "single_final_pass_1": 0.355,
+      "loop_rate": 0.35,
+      "code_rate": 0.305,
+      "boxed_rate": 0.54,
+      "code_acc": 0.5246,
+      "nl_acc": 0.259,
+      "nl_loop_rate": 0.5036
+    },
+    {
+      "label": "qwen_base_norepeat20",
+      "no_repeat_ngram_size": 20,
+      "n_rollouts": 200,
+      "pass_1": 0.315,
+      "single_final_pass_1": 0.33,
+      "loop_rate": 0.02,
+      "code_rate": 0.27,
+      "boxed_rate": 0.55,
+      "code_acc": 0.4444,
+      "nl_acc": 0.2671,
+      "nl_loop_rate": 0.0274
+    },
+    {
+      "label": "qwen_base_norepeat15",
+      "no_repeat_ngram_size": 15,
+      "n_rollouts": 200,
+      "pass_1": 0.27,
+      "single_final_pass_1": 0.285,
+      "loop_rate": 0.0,
+      "code_rate": 0.325,
+      "boxed_rate": 0.535,
+      "code_acc": 0.4154,
+      "nl_acc": 0.2,
+      "nl_loop_rate": 0.0
+    }
+  ]
+}

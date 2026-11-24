@@ -1,0 +1,4646 @@
+{
+  "tag": "qwen200f_boxed_codeneutral",
+  "mech1_temporal": {
+    "phases": {
+      "tok_0_3": {
+        "kl": 0.18166,
+        "d_logp_rep": -0.46238,
+        "d_logp_eos": 0.20095,
+        "d_logp_box": 0.24331,
+        "d_margin": 0.82019
+      },
+      "pre_loop": {
+        "kl": 0.0046,
+        "d_logp_rep": -0.00358,
+        "d_logp_eos": 0.06779,
+        "d_logp_box": 0.10149,
+        "d_margin": 0.08446
+      },
+      "loop_boundary": {
+        "kl": 0.02655,
+        "d_logp_rep": -0.01314,
+        "d_logp_eos": 0.09736,
+        "d_logp_box": 0.0931,
+        "d_margin": 0.1487
+      },
+      "loop_rep1": {
+        "kl": 0.00172,
+        "d_logp_rep": -0.00049,
+        "d_logp_eos": 0.02807,
+        "d_logp_box": 0.03481,
+        "d_margin": 0.03088
+      },
+      "loop_rep2_plus": {
+        "kl": 0.00467,
+        "d_logp_rep": -0.00384,
+        "d_logp_eos": 0.07523,
+        "d_logp_box": 0.126,
+        "d_margin": 0.11006
+      }
+    },
+    "probe_summary": {
+      "n_probes": 94,
+      "margin_base": -9.78809,
+      "margin_rl": -9.49298,
+      "delta_margin": 0.29512,
+      "delta_logp_repeat_tok": -0.03007,
+      "delta_logp_exit_all": 0.26505,
+      "delta_logp_eos": 0.16313,
+      "delta_logp_box": 0.26478
+    }
+  },
+  "mech2_patch_loop": {
+    "task": "loop",
+    "n_items": 24,
+    "mean_base": -9.91913,
+    "mean_rl": -9.63081,
+    "total_gap": 0.28832,
+    "denoise_raw": {
+      "mlp": [
+        0.03371,
+        0.0389,
+        0.0427,
+        0.03999,
+        0.04576,
+        0.0376,
+        0.03154,
+        0.0544,
+        0.02795,
+        0.02009,
+        0.0242,
+        0.03196,
+        0.03555,
+        -0.00833,
+        0.07306,
+        0.04878,
+        -0.02632,
+        0.05424,
+        0.08823,
+        0.07521,
+        0.0241,
+        -0.00305,
+        -0.08925,
+        -0.00167,
+        0.19666,
+        -0.02689,
+        0.18179,
+        0.08098
+      ],
+      "attn": [
+        0.04069,
+        0.01195,
+        0.0157,
+        0.0063,
+        0.0138,
+        0.01958,
+        -0.00213,
+        0.01849,
+        0.04325,
+        0.0068,
+        0.02808,
+        0.034,
+        0.04324,
+        0.05636,
+        0.07683,
+        -0.04717,
+        0.06685,
+        0.04806,
+        -0.01923,
+        0.08602,
+        0.0054,
+        0.0236,
+        0.0223,
+        0.13674,
+        0.03091,
+        0.02005,
+        0.04593,
+        0.00138
+      ]
+    },
+    "denoise_frac": {
+      "mlp": [
+        0.1169,
+        0.1349,
+        0.1481,
+        0.1387,
+        0.1587,
+        0.1304,
+        0.1094,
+        0.1887,
+        0.0969,
+        0.0697,
+        0.0839,
+        0.1109,
+        0.1233,
+        -0.0289,
+        0.2534,
+        0.1692,
+        -0.0913,
+        0.1881,
+        0.306,
+        0.2608,
+        0.0836,
+        -0.0106,
+        -0.3096,
+        -0.0058,
+        0.6821,
+        -0.0933,
+        0.6305,
+        0.2809
+      ],
+      "attn": [
+        0.1411,
+        0.0415,
+        0.0545,
+        0.0219,
+        0.0479,
+        0.0679,
+        -0.0074,
+        0.0641,
+        0.15,
+        0.0236,
+        0.0974,
+        0.1179,
+        0.15,
+        0.1955,
+        0.2665,
+        -0.1636,
+        0.2319,
+        0.1667,
+        -0.0667,
+        0.2984,
+        0.0187,
+        0.0819,
+        0.0774,
+        0.4743,
+        0.1072,
+        0.0695,
+        0.1593,
+        0.0048
+      ]
+    },
+    "noise_raw": {
+      "mlp": [
+        0.0334,
+        0.04596,
+        0.04586,
+        0.02239,
+        0.04104,
+        0.04495,
+        0.03354,
+        0.04243,
+        0.04029,
+        0.00696,
+        0.02292,
+        0.04791,
+        0.03663,
+        -0.00523,
+        0.08195,
+        0.05444,
+        -0.03263,
+        0.05877,
+        0.07375,
+        0.07676,
+        0.0216,
+        -0.00065,
+        -0.08898,
+        0.00134,
+        0.19189,
+        -0.03418,
+        0.14192,
+        0.0831
+      ],
+      "attn": [
+        0.04783,
+        0.03926,
+        0.02743,
+        0.01296,
+        0.01461,
+        0.02047,
+        0.02579,
+        0.03435,
+        0.06304,
+        0.01509,
+        0.01605,
+        0.04791,
+        0.03665,
+        0.06618,
+        0.05148,
+        -0.02788,
+        0.05711,
+        0.03476,
+        -0.0283,
+        0.08983,
+        0.01296,
+        0.02207,
+        0.0332,
+        0.13639,
+        0.02311,
+        0.0243,
+        0.06746,
+        0.03113
+      ]
+    },
+    "noise_frac": {
+      "mlp": [
+        0.1158,
+        0.1594,
+        0.1591,
+        0.0776,
+        0.1423,
+        0.1559,
+        0.1163,
+        0.1472,
+        0.1397,
+        0.0242,
+        0.0795,
+        0.1662,
+        0.127,
+        -0.0181,
+        0.2843,
+        0.1888,
+        -0.1132,
+        0.2038,
+        0.2558,
+        0.2662,
+        0.0749,
+        -0.0023,
+        -0.3086,
+        0.0047,
+        0.6655,
+        -0.1186,
+        0.4922,
+        0.2882
+      ],
+      "attn": [
+        0.1659,
+        0.1362,
+        0.0951,
+        0.045,
+        0.0507,
+        0.071,
+        0.0894,
+        0.1191,
+        0.2187,
+        0.0523,
+        0.0557,
+        0.1662,
+        0.1271,
+        0.2295,
+        0.1786,
+        -0.0967,
+        0.1981,
+        0.1206,
+        -0.0982,
+        0.3116,
+        0.0449,
+        0.0765,
+        0.1152,
+        0.473,
+        0.0802,
+        0.0843,
+        0.234,
+        0.108
+      ]
+    },
+    "band_denoise_frac": {
+      "mlp": {
+        "L0_3": 0.3078,
+        "L4_11": 0.5423,
+        "L12_17": 0.487,
+        "L18_20_yan": 0.5259,
+        "L21_end": 0.3153,
+        "all_part": 0.9102
+      },
+      "attn": {
+        "L0_3": 0.2001,
+        "L4_11": 0.3808,
+        "L12_17": 0.508,
+        "L18_20_yan": 0.2443,
+        "L21_end": 0.8505,
+        "all_part": 0.9106
+      }
+    }
+  },
+  "mech2_patch_code": {
+    "task": "code",
+    "n_items": 32,
+    "mean_base": 16.95719,
+    "mean_rl": 17.0242,
+    "total_gap": 0.06701,
+    "denoise_raw": {
+      "mlp": [
+        -0.01789,
+        -0.05966,
+        -0.01262,
+        -0.00143,
+        -0.04588,
+        -0.05135,
+        -0.0559,
+        -0.09611,
+        -0.00357,
+        0.00345,
+        0.17015,
+        0.19963,
+        0.00935,
+        -0.07134,
+        0.00708,
+        0.21024,
+        -0.20969,
+        -0.01784,
+        0.1626,
+        0.08183,
+        -0.03508,
+        -0.01621,
+        0.01889,
+        0.02097,
+        -0.00225,
+        -0.03511,
+        -0.06154,
+        0.26246
+      ],
+      "attn": [
+        -0.08465,
+        -0.04515,
+        -0.03056,
+        -0.00165,
+        0.00521,
+        -0.037,
+        -0.02966,
+        -0.06399,
+        -0.0927,
+        -0.02127,
+        0.06834,
+        0.17471,
+        -0.0209,
+        0.00556,
+        -0.12366,
+        -0.02281,
+        -0.04943,
+        -0.03128,
+        -0.05471,
+        0.02371,
+        -0.10578,
+        0.05644,
+        -0.0107,
+        -0.0004,
+        0.02185,
+        -0.0402,
+        -0.04111,
+        -0.01742
+      ]
+    },
+    "denoise_frac": {
+      "mlp": [
+        -0.267,
+        -0.8903,
+        -0.1883,
+        -0.0214,
+        -0.6846,
+        -0.7663,
+        -0.8341,
+        -1.4343,
+        -0.0533,
+        0.0515,
+        2.5391,
+        2.9791,
+        0.1396,
+        -1.0646,
+        0.1057,
+        3.1372,
+        -3.1291,
+        -0.2662,
+        2.4264,
+        1.2212,
+        -0.5235,
+        -0.242,
+        0.2819,
+        0.3129,
+        -0.0336,
+        -0.5239,
+        -0.9184,
+        3.9166
+      ],
+      "attn": [
+        -1.2633,
+        -0.6738,
+        -0.4561,
+        -0.0247,
+        0.0778,
+        -0.5522,
+        -0.4427,
+        -0.9548,
+        -1.3833,
+        -0.3173,
+        1.0197,
+        2.6071,
+        -0.3119,
+        0.083,
+        -1.8454,
+        -0.3405,
+        -0.7377,
+        -0.4668,
+        -0.8164,
+        0.3538,
+        -1.5785,
+        0.8423,
+        -0.1597,
+        -0.006,
+        0.3261,
+        -0.5999,
+        -0.6134,
+        -0.26
+      ]
+    },
+    "noise_raw": {
+      "mlp": [
+        -0.04933,
+        -0.00667,
+        -0.0094,
+        0.01906,
+        -0.0443,
+        -0.01149,
+        -0.03494,
+        -0.07601,
+        -0.03045,
+        0.02887,
+        0.20703,
+        0.14922,
+        0.0453,
+        -0.02312,
+        0.07184,
+        0.21656,
+        -0.17941,
+        -0.00145,
+        0.18171,
+        0.09736,
+        -0.01664,
+        -0.02071,
+        -0.00255,
+        0.03153,
+        0.00944,
+        -0.0201,
+        -0.06507,
+        0.26855
+      ],
+      "attn": [
+        -0.03305,
+        -0.03708,
+        0.01096,
+        0.03811,
+        0.01226,
+        -0.01848,
+        0.01772,
+        -0.0532,
+        -0.04521,
+        -0.00561,
+        0.0673,
+        0.24606,
+        0.03848,
+        0.0511,
+        -0.07468,
+        -0.03534,
+        -0.06339,
+        -0.04149,
+        -0.01256,
+        0.04245,
+        -0.07434,
+        0.07063,
+        -0.01411,
+        -0.00253,
+        0.0036,
+        -0.02623,
+        -0.02548,
+        0.002
+      ]
+    },
+    "noise_frac": {
+      "mlp": [
+        -0.7362,
+        -0.0995,
+        -0.1403,
+        0.2844,
+        -0.661,
+        -0.1715,
+        -0.5214,
+        -1.1342,
+        -0.4544,
+        0.4308,
+        3.0894,
+        2.2267,
+        0.676,
+        -0.345,
+        1.0721,
+        3.2317,
+        -2.6772,
+        -0.0216,
+        2.7116,
+        1.4528,
+        -0.2484,
+        -0.3091,
+        -0.0381,
+        0.4705,
+        0.1409,
+        -0.2999,
+        -0.9711,
+        4.0074
+      ],
+      "attn": [
+        -0.4932,
+        -0.5533,
+        0.1635,
+        0.5687,
+        0.183,
+        -0.2757,
+        0.2644,
+        -0.7939,
+        -0.6747,
+        -0.0837,
+        1.0043,
+        3.6719,
+        0.5742,
+        0.7625,
+        -1.1145,
+        -0.5273,
+        -0.9459,
+        -0.6192,
+        -0.1875,
+        0.6335,
+        -1.1093,
+        1.054,
+        -0.2106,
+        -0.0377,
+        0.0537,
+        -0.3914,
+        -0.3802,
+        0.0299
+      ]
+    },
+    "band_denoise_frac": {
+      "mlp": {
+        "L0_3": -1.1359,
+        "L4_11": 0.7087,
+        "L12_17": 2.7675,
+        "L18_20_yan": 3.1934,
+        "L21_end": 1.8672,
+        "all_part": 1.1781
+      },
+      "attn": {
+        "L0_3": -0.2883,
+        "L4_11": 1.9237,
+        "L12_17": -0.068,
+        "L18_20_yan": -0.8365,
+        "L21_end": -0.5365,
+        "all_part": 1.5042
+      }
+    }
+  },
+  "mech4_attr_loop": {
+    "task": "loop",
+    "n_probes": 94,
+    "global_totals": {
+      "attr_sum": 0.34822,
+      "dla_total": 0.02221,
+      "dla_input_firing": 0.01922,
+      "dla_output_weight": 0.0029,
+      "dla_cross": 0.0001
+    },
+    "layer_summary": [
+      {
+        "layer": 0,
+        "mlp_width": 8960,
+        "attr_sum": -2e-05,
+        "attr_abs_sum": 0.00822,
+        "dla_total": -0.00011,
+        "dla_input": -9e-05,
+        "dla_output": -2e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.013
+      },
+      {
+        "layer": 1,
+        "mlp_width": 8960,
+        "attr_sum": -7e-05,
+        "attr_abs_sum": 0.00965,
+        "dla_total": -0.00022,
+        "dla_input": -0.00019,
+        "dla_output": -3e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.02059
+      },
+      {
+        "layer": 2,
+        "mlp_width": 8960,
+        "attr_sum": -0.00029,
+        "attr_abs_sum": 0.01606,
+        "dla_total": 0.0,
+        "dla_input": 3e-05,
+        "dla_output": -3e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.04232
+      },
+      {
+        "layer": 3,
+        "mlp_width": 8960,
+        "attr_sum": -0.00035,
+        "attr_abs_sum": 0.02197,
+        "dla_total": -0.0001,
+        "dla_input": -7e-05,
+        "dla_output": -3e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.0828
+      },
+      {
+        "layer": 4,
+        "mlp_width": 8960,
+        "attr_sum": 0.00047,
+        "attr_abs_sum": 0.03497,
+        "dla_total": -0.00046,
+        "dla_input": -0.00044,
+        "dla_output": -2e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.11452
+      },
+      {
+        "layer": 5,
+        "mlp_width": 8960,
+        "attr_sum": 0.00118,
+        "attr_abs_sum": 0.04029,
+        "dla_total": 0.00089,
+        "dla_input": 0.0009,
+        "dla_output": -2e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.20959
+      },
+      {
+        "layer": 6,
+        "mlp_width": 8960,
+        "attr_sum": -0.00293,
+        "attr_abs_sum": 0.0629,
+        "dla_total": 0.00182,
+        "dla_input": 0.00184,
+        "dla_output": -2e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.23178
+      },
+      {
+        "layer": 7,
+        "mlp_width": 8960,
+        "attr_sum": -0.00162,
+        "attr_abs_sum": 0.0679,
+        "dla_total": -6e-05,
+        "dla_input": -4e-05,
+        "dla_output": -2e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.23922
+      },
+      {
+        "layer": 8,
+        "mlp_width": 8960,
+        "attr_sum": -0.00277,
+        "attr_abs_sum": 0.089,
+        "dla_total": -0.00043,
+        "dla_input": -0.0004,
+        "dla_output": -2e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.29741
+      },
+      {
+        "layer": 9,
+        "mlp_width": 8960,
+        "attr_sum": -0.0032,
+        "attr_abs_sum": 0.10237,
+        "dla_total": -0.00174,
+        "dla_input": -0.00172,
+        "dla_output": -2e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.37778
+      },
+      {
+        "layer": 10,
+        "mlp_width": 8960,
+        "attr_sum": 0.00363,
+        "attr_abs_sum": 0.14028,
+        "dla_total": 0.00039,
+        "dla_input": 0.00039,
+        "dla_output": -0.0,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.49362
+      },
+      {
+        "layer": 11,
+        "mlp_width": 8960,
+        "attr_sum": 0.00068,
+        "attr_abs_sum": 0.19723,
+        "dla_total": 0.00234,
+        "dla_input": 0.00234,
+        "dla_output": 0.0,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.81985
+      },
+      {
+        "layer": 12,
+        "mlp_width": 8960,
+        "attr_sum": 0.00542,
+        "attr_abs_sum": 0.2669,
+        "dla_total": 0.00285,
+        "dla_input": 0.00283,
+        "dla_output": 2e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.73521
+      },
+      {
+        "layer": 13,
+        "mlp_width": 8960,
+        "attr_sum": -0.00764,
+        "attr_abs_sum": 0.28714,
+        "dla_total": -0.00427,
+        "dla_input": -0.00428,
+        "dla_output": 1e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.83625
+      },
+      {
+        "layer": 14,
+        "mlp_width": 8960,
+        "attr_sum": 0.00297,
+        "attr_abs_sum": 0.40291,
+        "dla_total": -0.00019,
+        "dla_input": -0.00019,
+        "dla_output": 1e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 1.12538
+      },
+      {
+        "layer": 15,
+        "mlp_width": 8960,
+        "attr_sum": 0.00395,
+        "attr_abs_sum": 0.44912,
+        "dla_total": 0.01039,
+        "dla_input": 0.01042,
+        "dla_output": -3e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 1.16467
+      },
+      {
+        "layer": 16,
+        "mlp_width": 8960,
+        "attr_sum": -0.01558,
+        "attr_abs_sum": 0.53648,
+        "dla_total": 0.00049,
+        "dla_input": 0.0005,
+        "dla_output": -1e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 1.27838
+      },
+      {
+        "layer": 17,
+        "mlp_width": 8960,
+        "attr_sum": 0.00036,
+        "attr_abs_sum": 0.63496,
+        "dla_total": -0.00097,
+        "dla_input": -0.00096,
+        "dla_output": -1e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 1.50454
+      },
+      {
+        "layer": 18,
+        "mlp_width": 8960,
+        "attr_sum": 0.02247,
+        "attr_abs_sum": 0.62981,
+        "dla_total": 0.00836,
+        "dla_input": 0.00835,
+        "dla_output": 1e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 1.58614
+      },
+      {
+        "layer": 19,
+        "mlp_width": 8960,
+        "attr_sum": 0.0281,
+        "attr_abs_sum": 0.80468,
+        "dla_total": -0.00382,
+        "dla_input": -0.00385,
+        "dla_output": 3e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 2.21184
+      },
+      {
+        "layer": 20,
+        "mlp_width": 8960,
+        "attr_sum": 0.01422,
+        "attr_abs_sum": 0.68764,
+        "dla_total": 0.02584,
+        "dla_input": 0.0258,
+        "dla_output": 4e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 2.02379
+      },
+      {
+        "layer": 21,
+        "mlp_width": 8960,
+        "attr_sum": 0.00144,
+        "attr_abs_sum": 0.75083,
+        "dla_total": 0.0063,
+        "dla_input": 0.00627,
+        "dla_output": 2e-05,
+        "dla_cross": 1e-05,
+        "mlp_shift_norm": 2.40699
+      },
+      {
+        "layer": 22,
+        "mlp_width": 8960,
+        "attr_sum": -0.03356,
+        "attr_abs_sum": 0.72083,
+        "dla_total": -0.00552,
+        "dla_input": -0.00545,
+        "dla_output": -8e-05,
+        "dla_cross": 1e-05,
+        "mlp_shift_norm": 2.21584
+      },
+      {
+        "layer": 23,
+        "mlp_width": 8960,
+        "attr_sum": 0.00041,
+        "attr_abs_sum": 0.74161,
+        "dla_total": -0.01344,
+        "dla_input": -0.01346,
+        "dla_output": 3e-05,
+        "dla_cross": -1e-05,
+        "mlp_shift_norm": 2.86668
+      },
+      {
+        "layer": 24,
+        "mlp_width": 8960,
+        "attr_sum": 0.21218,
+        "attr_abs_sum": 0.94097,
+        "dla_total": 0.04881,
+        "dla_input": 0.04871,
+        "dla_output": 0.00012,
+        "dla_cross": -2e-05,
+        "mlp_shift_norm": 7.45622
+      },
+      {
+        "layer": 25,
+        "mlp_width": 8960,
+        "attr_sum": -0.04014,
+        "attr_abs_sum": 0.93465,
+        "dla_total": -0.07791,
+        "dla_input": -0.07803,
+        "dla_output": 0.00012,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 3.62412
+      },
+      {
+        "layer": 26,
+        "mlp_width": 8960,
+        "attr_sum": 0.16226,
+        "attr_abs_sum": 1.14558,
+        "dla_total": -0.00497,
+        "dla_input": -0.00529,
+        "dla_output": 0.00034,
+        "dla_cross": -2e-05,
+        "mlp_shift_norm": 6.40008
+      },
+      {
+        "layer": 27,
+        "mlp_width": 8960,
+        "attr_sum": -0.00337,
+        "attr_abs_sum": 1.42643,
+        "dla_total": 0.02795,
+        "dla_input": 0.02531,
+        "dla_output": 0.00251,
+        "dla_cross": 0.00012,
+        "mlp_shift_norm": 21.04124
+      }
+    ],
+    "top25_neurons": [
+      {
+        "layer": 24,
+        "neuron": 3508,
+        "attr": 0.185004,
+        "dla_total": -0.022765,
+        "dla_input_firing": -0.02279,
+        "dla_output_weight": 3.6e-05,
+        "h_base": -20.3415,
+        "dh": 4.4787,
+        "down_delta_norm": 0.00018,
+        "promotes": [
+          "ieri",
+          ",:,:",
+          "aho",
+          " chang",
+          "API",
+          "\u5217\u8f66"
+        ],
+        "suppresses": [
+          "ll",
+          " intermittent",
+          " jl",
+          "\u8363\u8a89",
+          "ilo",
+          "uz"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 6519,
+        "attr": 0.069484,
+        "dla_total": 0.081689,
+        "dla_input_firing": 0.081637,
+        "dla_output_weight": 7.9e-05,
+        "h_base": 30.3579,
+        "dh": -5.6272,
+        "down_delta_norm": 0.00026,
+        "promotes": [
+          "\u2554",
+          " //[",
+          "\u200b\u200b",
+          " (_.",
+          "\uff1a\"",
+          " {/*"
+        ],
+        "suppresses": [
+          "Parsing",
+          "=value",
+          "Skipping",
+          "Invoke",
+          "sprintf",
+          "Suddenly"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 570,
+        "attr": 0.03307,
+        "dla_total": -0.004768,
+        "dla_input_firing": -0.004772,
+        "dla_output_weight": 6e-06,
+        "h_base": -2.5911,
+        "dh": 0.6456,
+        "down_delta_norm": 0.0002,
+        "promotes": [
+          " selectors",
+          "show",
+          "\u589e\u6dfb",
+          " show",
+          "\u5173",
+          "Swift"
+        ],
+        "suppresses": [
+          "/team",
+          "CUR",
+          " Jr",
+          "/her",
+          " reim",
+          "\u2014you"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 6359,
+        "attr": 0.030233,
+        "dla_total": -0.009077,
+        "dla_input_firing": -0.009077,
+        "dla_output_weight": -0.0,
+        "h_base": -0.9974,
+        "dh": 0.3835,
+        "down_delta_norm": 9e-05,
+        "promotes": [
+          " Tin",
+          "\u6216\u662f",
+          "\u4e5f\u5728",
+          " Stevenson",
+          "Models",
+          "\u5927\u5df4"
+        ],
+        "suppresses": [
+          "lic",
+          "ward",
+          "\ufffd\u6027",
+          " \u200b\u200b",
+          " TBD",
+          " gre"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 2491,
+        "attr": 0.025248,
+        "dla_total": 0.025312,
+        "dla_input_firing": 0.025252,
+        "dla_output_weight": 7.7e-05,
+        "h_base": 14.1718,
+        "dh": -2.5088,
+        "down_delta_norm": 0.00031,
+        "promotes": [
+          " (:",
+          "React",
+          "Wrap",
+          " Bek",
+          " Jud",
+          " Mai"
+        ],
+        "suppresses": [
+          "\ufffd",
+          "\ufffd",
+          "\u063c",
+          "\u0199",
+          "\ufffd",
+          "Laughs"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 6945,
+        "attr": 0.02394,
+        "dla_total": 0.020856,
+        "dla_input_firing": 0.020839,
+        "dla_output_weight": 7e-06,
+        "h_base": -11.577,
+        "dh": -1.193,
+        "down_delta_norm": 0.00025,
+        "promotes": [
+          "-na",
+          " Amelia",
+          "epam",
+          "mdb",
+          " Dzi",
+          "mnt"
+        ],
+        "suppresses": [
+          "value",
+          "number",
+          "initial",
+          "order",
+          "matrix",
+          "first"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 5227,
+        "attr": 0.019275,
+        "dla_total": -0.004886,
+        "dla_input_firing": -0.004884,
+        "dla_output_weight": -4e-06,
+        "h_base": -0.9416,
+        "dh": 0.7227,
+        "down_delta_norm": 0.00018,
+        "promotes": [
+          "Math",
+          "\u00a0",
+          "An",
+          "Sum",
+          " \ufffd",
+          " "
+        ],
+        "suppresses": [
+          " \"*\",",
+          " ${({",
+          " \"\\(",
+          " Suddenly",
+          "posable",
+          "stitutions"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 974,
+        "attr": 0.017176,
+        "dla_total": 0.000361,
+        "dla_input_firing": 0.000359,
+        "dla_output_weight": 3e-06,
+        "h_base": -1.9434,
+        "dh": 0.5277,
+        "down_delta_norm": 0.00019,
+        "promotes": [
+          "lor",
+          "neh",
+          " Hor",
+          "lee",
+          " Griffin",
+          " PIN"
+        ],
+        "suppresses": [
+          " Kennedy",
+          "EMS",
+          " quant",
+          " Keystone",
+          "PCM",
+          "-J"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 3684,
+        "attr": 0.015506,
+        "dla_total": 0.014472,
+        "dla_input_firing": 0.014412,
+        "dla_output_weight": 5.3e-05,
+        "h_base": -2.6827,
+        "dh": -0.4389,
+        "down_delta_norm": 0.00039,
+        "promotes": [
+          "D",
+          "J",
+          "Q",
+          "Z",
+          "Al",
+          "G"
+        ],
+        "suppresses": [
+          "Terminate",
+          "Cleanup",
+          "Signing",
+          "Verbose",
+          "Logging",
+          "Roles"
+        ]
+      },
+      {
+        "layer": 24,
+        "neuron": 314,
+        "attr": 0.015503,
+        "dla_total": 0.020193,
+        "dla_input_firing": 0.020191,
+        "dla_output_weight": 3e-06,
+        "h_base": 1.4978,
+        "dh": -0.3573,
+        "down_delta_norm": 0.00015,
+        "promotes": [
+          " pat",
+          " tele",
+          " statuses",
+          " Bed",
+          "[_",
+          "acious"
+        ],
+        "suppresses": [
+          " glove",
+          "-----------\n",
+          "striction",
+          "ism",
+          "uda",
+          "ognitive"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 1469,
+        "attr": 0.012853,
+        "dla_total": 0.010425,
+        "dla_input_firing": 0.010436,
+        "dla_output_weight": -1.3e-05,
+        "h_base": -5.6391,
+        "dh": -0.5562,
+        "down_delta_norm": 0.00021,
+        "promotes": [
+          " coer",
+          " alternatively",
+          "duct",
+          " Allen",
+          " syntax",
+          " McC"
+        ],
+        "suppresses": [
+          "corp",
+          "/body",
+          ".\u00a7",
+          "regist",
+          "\ud83d\ude09",
+          "/Game"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 4427,
+        "attr": 0.009788,
+        "dla_total": 0.004443,
+        "dla_input_firing": 0.004442,
+        "dla_output_weight": 2e-06,
+        "h_base": -0.7009,
+        "dh": 0.2772,
+        "down_delta_norm": 0.00015,
+        "promotes": [
+          "\ufffd\ufffd",
+          "avid",
+          "theless",
+          "quoi",
+          " enough",
+          " correct"
+        ],
+        "suppresses": [
+          " \")\"",
+          "...\",",
+          "?\",",
+          "\u00a0\n",
+          "\"f",
+          ":g"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 7234,
+        "attr": 0.009769,
+        "dla_total": 0.006754,
+        "dla_input_firing": 0.00675,
+        "dla_output_weight": 6e-06,
+        "h_base": -1.7291,
+        "dh": -1.1107,
+        "down_delta_norm": 0.00028,
+        "promotes": [
+          " px",
+          " yg",
+          " hg",
+          " mb",
+          " ceased",
+          " xu"
+        ],
+        "suppresses": [
+          "=\\'",
+          "Akt",
+          " Showcase",
+          "[]);\n",
+          "\"w",
+          " financial"
+        ]
+      },
+      {
+        "layer": 23,
+        "neuron": 3511,
+        "attr": 0.009753,
+        "dla_total": -0.002957,
+        "dla_input_firing": -0.00297,
+        "dla_output_weight": 1.7e-05,
+        "h_base": 7.819,
+        "dh": -0.9374,
+        "down_delta_norm": 0.0002,
+        "promotes": [
+          "artment",
+          "ymbol",
+          "imony",
+          "eson",
+          "...\n\n\n",
+          " hobbies"
+        ],
+        "suppresses": [
+          "-\\",
+          "1",
+          "-",
+          "-I",
+          "\u4e3b\u4e49",
+          "oy"
+        ]
+      },
+      {
+        "layer": 21,
+        "neuron": 2584,
+        "attr": 0.008867,
+        "dla_total": 0.007444,
+        "dla_input_firing": 0.007444,
+        "dla_output_weight": -0.0,
+        "h_base": -0.5581,
+        "dh": -0.1689,
+        "down_delta_norm": 0.00023,
+        "promotes": [
+          "roke",
+          "tran",
+          "\u53cd",
+          "LO",
+          " Exactly",
+          " Wass"
+        ],
+        "suppresses": [
+          "boxed",
+          " box",
+          " boxed",
+          "\\f",
+          " boxes",
+          " Box"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 3250,
+        "attr": 0.008366,
+        "dla_total": 0.006701,
+        "dla_input_firing": 0.006725,
+        "dla_output_weight": -2.3e-05,
+        "h_base": 8.5154,
+        "dh": 0.581,
+        "down_delta_norm": 0.00024,
+        "promotes": [
+          " fancy",
+          " humor",
+          " clever",
+          "-ish",
+          " famously",
+          " ugl"
+        ],
+        "suppresses": [
+          " recruiting",
+          " transmitted",
+          " transmission",
+          " Institutional",
+          " procurement",
+          " relocation"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 8080,
+        "attr": 0.006782,
+        "dla_total": 0.006897,
+        "dla_input_firing": 0.006862,
+        "dla_output_weight": 3.4e-05,
+        "h_base": 0.2006,
+        "dh": -0.0257,
+        "down_delta_norm": 0.00036,
+        "promotes": [
+          " It",
+          " To",
+          " We",
+          " You",
+          " If",
+          " For"
+        ],
+        "suppresses": [
+          "jian",
+          "ishi",
+          "rosse",
+          " relinqu",
+          "EventData",
+          "/lists"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 7632,
+        "attr": 0.006767,
+        "dla_total": -0.012345,
+        "dla_input_firing": -0.012345,
+        "dla_output_weight": -0.0,
+        "h_base": 2.228,
+        "dh": -0.4014,
+        "down_delta_norm": 0.00018,
+        "promotes": [
+          " align",
+          " known",
+          " odds",
+          " extremes",
+          "Impl",
+          " aspects"
+        ],
+        "suppresses": [
+          "\uff0c\u8bf7",
+          "\u8bf7",
+          " please",
+          "\u8bd5",
+          "\u8bf7\u4f60",
+          " Help"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 1138,
+        "attr": 0.006722,
+        "dla_total": -0.001699,
+        "dla_input_firing": -0.001699,
+        "dla_output_weight": -0.0,
+        "h_base": -0.0919,
+        "dh": 0.3139,
+        "down_delta_norm": 0.00013,
+        "promotes": [
+          " \n\t\n",
+          "\uff10",
+          " \ufffd",
+          "\uff13",
+          " \n\t\t\n",
+          "\n\t\n"
+        ],
+        "suppresses": [
+          "[^",
+          "\u00af\u00af\u00af\u00af",
+          "\u2010",
+          "\\_",
+          " [@",
+          "\\\\\\"
+        ]
+      },
+      {
+        "layer": 21,
+        "neuron": 5431,
+        "attr": 0.006662,
+        "dla_total": 0.007326,
+        "dla_input_firing": 0.007324,
+        "dla_output_weight": 1e-06,
+        "h_base": 0.6976,
+        "dh": 0.285,
+        "down_delta_norm": 0.00018,
+        "promotes": [
+          "units",
+          " heels",
+          "chem",
+          "lemn",
+          "IME",
+          "####\n"
+        ],
+        "suppresses": [
+          " \u2013",
+          " Picture",
+          " Sar",
+          " displayed",
+          "\u91cf",
+          " Act"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 703,
+        "attr": 0.006429,
+        "dla_total": 0.003891,
+        "dla_input_firing": 0.003894,
+        "dla_output_weight": -1e-05,
+        "h_base": -5.0774,
+        "dh": -0.9898,
+        "down_delta_norm": 0.00026,
+        "promotes": [
+          "Authentication",
+          " Lana",
+          " millennium",
+          " sings",
+          "Expense",
+          " distur"
+        ],
+        "suppresses": [
+          "-establish",
+          "scopes",
+          "preci",
+          "guarded",
+          "tures",
+          "charted"
+        ]
+      },
+      {
+        "layer": 24,
+        "neuron": 2243,
+        "attr": 0.006165,
+        "dla_total": 0.002619,
+        "dla_input_firing": 0.002618,
+        "dla_output_weight": 1e-06,
+        "h_base": -0.844,
+        "dh": 0.2236,
+        "down_delta_norm": 0.00016,
+        "promotes": [
+          "^(",
+          "_(",
+          "_$",
+          " exp",
+          "^[",
+          "$_"
+        ],
+        "suppresses": [
+          " \\",
+          "\\",
+          "-\\",
+          "(\\",
+          " \\%",
+          "/\\"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 8847,
+        "attr": 0.006112,
+        "dla_total": 0.001168,
+        "dla_input_firing": 0.001165,
+        "dla_output_weight": 3e-06,
+        "h_base": -2.2016,
+        "dh": 0.3124,
+        "down_delta_norm": 0.00018,
+        "promotes": [
+          " intuit",
+          " conserv",
+          " intuitive",
+          "-cons",
+          " visual",
+          "intro"
+        ],
+        "suppresses": [
+          " normally",
+          " round",
+          "\u6b64\u65f6",
+          " sometime",
+          "\u672c\u8eab",
+          " Sapphire"
+        ]
+      },
+      {
+        "layer": 23,
+        "neuron": 4549,
+        "attr": 0.00582,
+        "dla_total": 0.001058,
+        "dla_input_firing": 0.001058,
+        "dla_output_weight": 0.0,
+        "h_base": -0.3034,
+        "dh": 0.1857,
+        "down_delta_norm": 0.00017,
+        "promotes": [
+          " Engines",
+          " Mathematical",
+          ",',",
+          ".${",
+          "loth",
+          "successful"
+        ],
+        "suppresses": [
+          " Cain",
+          "\\L",
+          "-sized",
+          "irc",
+          " they",
+          " mx"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 3030,
+        "attr": 0.005736,
+        "dla_total": -0.000497,
+        "dla_input_firing": -0.000457,
+        "dla_output_weight": -4.1e-05,
+        "h_base": 11.8195,
+        "dh": 0.165,
+        "down_delta_norm": 0.00026,
+        "promotes": [
+          " lays",
+          " spawns",
+          "ally",
+          " disables",
+          "ely",
+          "\u9ca2"
+        ],
+        "suppresses": [
+          "...\n\n\n",
+          "\u2026\n\n",
+          ":\n\n\n\n",
+          "....\n\n",
+          "???\n\n",
+          ".${"
+        ]
+      }
+    ],
+    "top256_pos": [
+      [
+        24,
+        3508
+      ],
+      [
+        27,
+        6519
+      ],
+      [
+        26,
+        570
+      ],
+      [
+        26,
+        6359
+      ],
+      [
+        27,
+        2491
+      ],
+      [
+        27,
+        6945
+      ],
+      [
+        26,
+        5227
+      ],
+      [
+        26,
+        974
+      ],
+      [
+        27,
+        3684
+      ],
+      [
+        24,
+        314
+      ],
+      [
+        27,
+        1469
+      ],
+      [
+        26,
+        4427
+      ],
+      [
+        27,
+        7234
+      ],
+      [
+        23,
+        3511
+      ],
+      [
+        21,
+        2584
+      ],
+      [
+        27,
+        3250
+      ],
+      [
+        27,
+        8080
+      ],
+      [
+        26,
+        7632
+      ],
+      [
+        26,
+        1138
+      ],
+      [
+        21,
+        5431
+      ],
+      [
+        27,
+        703
+      ],
+      [
+        24,
+        2243
+      ],
+      [
+        26,
+        8847
+      ],
+      [
+        23,
+        4549
+      ],
+      [
+        26,
+        3030
+      ],
+      [
+        27,
+        6907
+      ],
+      [
+        20,
+        3550
+      ],
+      [
+        26,
+        418
+      ],
+      [
+        21,
+        3383
+      ],
+      [
+        25,
+        8128
+      ],
+      [
+        25,
+        3227
+      ],
+      [
+        27,
+        7536
+      ],
+      [
+        27,
+        1767
+      ],
+      [
+        19,
+        4454
+      ],
+      [
+        26,
+        696
+      ],
+      [
+        24,
+        2424
+      ],
+      [
+        27,
+        5528
+      ],
+      [
+        27,
+        5785
+      ],
+      [
+        27,
+        2978
+      ],
+      [
+        27,
+        5598
+      ],
+      [
+        27,
+        4857
+      ],
+      [
+        26,
+        6744
+      ],
+      [
+        20,
+        7853
+      ],
+      [
+        27,
+        1106
+      ],
+      [
+        23,
+        72
+      ],
+      [
+        26,
+        6025
+      ],
+      [
+        25,
+        7153
+      ],
+      [
+        26,
+        980
+      ],
+      [
+        25,
+        7295
+      ],
+      [
+        27,
+        6949
+      ],
+      [
+        17,
+        5786
+      ],
+      [
+        26,
+        1505
+      ],
+      [
+        27,
+        5354
+      ],
+      [
+        26,
+        2392
+      ],
+      [
+        27,
+        8159
+      ],
+      [
+        15,
+        4478
+      ],
+      [
+        26,
+        6291
+      ],
+      [
+        26,
+        2278
+      ],
+      [
+        27,
+        175
+      ],
+      [
+        25,
+        2516
+      ],
+      [
+        25,
+        353
+      ],
+      [
+        25,
+        8750
+      ],
+      [
+        26,
+        4979
+      ],
+      [
+        26,
+        7275
+      ],
+      [
+        24,
+        63
+      ],
+      [
+        27,
+        8709
+      ],
+      [
+        25,
+        4904
+      ],
+      [
+        24,
+        5789
+      ],
+      [
+        15,
+        5616
+      ],
+      [
+        22,
+        8660
+      ],
+      [
+        20,
+        6755
+      ],
+      [
+        26,
+        7608
+      ],
+      [
+        27,
+        260
+      ],
+      [
+        24,
+        5171
+      ],
+      [
+        25,
+        6591
+      ],
+      [
+        12,
+        3234
+      ],
+      [
+        23,
+        1685
+      ],
+      [
+        19,
+        683
+      ],
+      [
+        23,
+        8175
+      ],
+      [
+        27,
+        3241
+      ],
+      [
+        23,
+        7799
+      ],
+      [
+        24,
+        5998
+      ],
+      [
+        25,
+        511
+      ],
+      [
+        19,
+        987
+      ],
+      [
+        26,
+        4149
+      ],
+      [
+        25,
+        5135
+      ],
+      [
+        27,
+        5603
+      ],
+      [
+        20,
+        4463
+      ],
+      [
+        24,
+        3690
+      ],
+      [
+        27,
+        6965
+      ],
+      [
+        22,
+        548
+      ],
+      [
+        26,
+        927
+      ],
+      [
+        26,
+        3702
+      ],
+      [
+        19,
+        5880
+      ],
+      [
+        27,
+        2212
+      ],
+      [
+        26,
+        8441
+      ],
+      [
+        27,
+        4952
+      ],
+      [
+        21,
+        6602
+      ],
+      [
+        26,
+        8472
+      ],
+      [
+        27,
+        4189
+      ],
+      [
+        23,
+        8674
+      ],
+      [
+        22,
+        5096
+      ],
+      [
+        19,
+        7885
+      ],
+      [
+        20,
+        2415
+      ],
+      [
+        26,
+        1216
+      ],
+      [
+        26,
+        3826
+      ],
+      [
+        21,
+        7175
+      ],
+      [
+        27,
+        8101
+      ],
+      [
+        27,
+        8144
+      ],
+      [
+        26,
+        3188
+      ],
+      [
+        22,
+        4193
+      ],
+      [
+        22,
+        5435
+      ],
+      [
+        20,
+        8795
+      ],
+      [
+        22,
+        7867
+      ],
+      [
+        27,
+        6875
+      ],
+      [
+        26,
+        3852
+      ],
+      [
+        27,
+        6245
+      ],
+      [
+        19,
+        5606
+      ],
+      [
+        25,
+        3036
+      ],
+      [
+        27,
+        7293
+      ],
+      [
+        19,
+        1110
+      ],
+      [
+        24,
+        3994
+      ],
+      [
+        27,
+        4014
+      ],
+      [
+        27,
+        4717
+      ],
+      [
+        19,
+        640
+      ],
+      [
+        26,
+        6783
+      ],
+      [
+        24,
+        3041
+      ],
+      [
+        27,
+        5646
+      ],
+      [
+        27,
+        7781
+      ],
+      [
+        25,
+        8287
+      ],
+      [
+        20,
+        7140
+      ],
+      [
+        27,
+        7253
+      ],
+      [
+        26,
+        7010
+      ],
+      [
+        27,
+        4823
+      ],
+      [
+        27,
+        972
+      ],
+      [
+        17,
+        5777
+      ],
+      [
+        18,
+        4394
+      ],
+      [
+        27,
+        389
+      ],
+      [
+        27,
+        5641
+      ],
+      [
+        25,
+        4780
+      ],
+      [
+        19,
+        7645
+      ],
+      [
+        26,
+        3010
+      ],
+      [
+        27,
+        3791
+      ],
+      [
+        18,
+        8208
+      ],
+      [
+        26,
+        7508
+      ],
+      [
+        26,
+        1119
+      ],
+      [
+        17,
+        62
+      ],
+      [
+        20,
+        4274
+      ],
+      [
+        27,
+        3718
+      ],
+      [
+        26,
+        328
+      ],
+      [
+        25,
+        8859
+      ],
+      [
+        27,
+        1283
+      ],
+      [
+        17,
+        6082
+      ],
+      [
+        16,
+        2082
+      ],
+      [
+        24,
+        5224
+      ],
+      [
+        18,
+        2984
+      ],
+      [
+        25,
+        70
+      ],
+      [
+        27,
+        7133
+      ],
+      [
+        27,
+        3974
+      ],
+      [
+        20,
+        8947
+      ],
+      [
+        27,
+        722
+      ],
+      [
+        25,
+        3279
+      ],
+      [
+        19,
+        8900
+      ],
+      [
+        19,
+        7886
+      ],
+      [
+        27,
+        5161
+      ],
+      [
+        27,
+        2634
+      ],
+      [
+        22,
+        4617
+      ],
+      [
+        26,
+        4525
+      ],
+      [
+        26,
+        2104
+      ],
+      [
+        22,
+        7546
+      ],
+      [
+        20,
+        7026
+      ],
+      [
+        27,
+        6783
+      ],
+      [
+        27,
+        3051
+      ],
+      [
+        27,
+        4003
+      ],
+      [
+        25,
+        7898
+      ],
+      [
+        24,
+        1809
+      ],
+      [
+        27,
+        3455
+      ],
+      [
+        21,
+        846
+      ],
+      [
+        27,
+        7211
+      ],
+      [
+        27,
+        1102
+      ],
+      [
+        26,
+        6740
+      ],
+      [
+        27,
+        7173
+      ],
+      [
+        27,
+        2531
+      ],
+      [
+        26,
+        7707
+      ],
+      [
+        25,
+        8178
+      ],
+      [
+        22,
+        4927
+      ],
+      [
+        18,
+        7134
+      ],
+      [
+        27,
+        3033
+      ],
+      [
+        27,
+        4174
+      ],
+      [
+        21,
+        6278
+      ],
+      [
+        27,
+        5536
+      ],
+      [
+        20,
+        6302
+      ],
+      [
+        23,
+        5878
+      ],
+      [
+        27,
+        4983
+      ],
+      [
+        22,
+        5055
+      ],
+      [
+        26,
+        3009
+      ],
+      [
+        25,
+        75
+      ],
+      [
+        27,
+        1329
+      ],
+      [
+        26,
+        3257
+      ],
+      [
+        25,
+        4562
+      ],
+      [
+        21,
+        1192
+      ],
+      [
+        20,
+        2383
+      ],
+      [
+        19,
+        1466
+      ],
+      [
+        27,
+        6169
+      ],
+      [
+        26,
+        82
+      ],
+      [
+        24,
+        1954
+      ],
+      [
+        22,
+        4661
+      ],
+      [
+        11,
+        507
+      ],
+      [
+        19,
+        7830
+      ],
+      [
+        27,
+        2822
+      ],
+      [
+        19,
+        5579
+      ],
+      [
+        27,
+        4939
+      ],
+      [
+        24,
+        3872
+      ],
+      [
+        23,
+        5284
+      ],
+      [
+        26,
+        6779
+      ],
+      [
+        26,
+        6581
+      ],
+      [
+        20,
+        3201
+      ],
+      [
+        18,
+        3504
+      ],
+      [
+        23,
+        714
+      ],
+      [
+        19,
+        7507
+      ],
+      [
+        14,
+        6018
+      ],
+      [
+        26,
+        4222
+      ],
+      [
+        27,
+        3152
+      ],
+      [
+        21,
+        7905
+      ],
+      [
+        22,
+        1700
+      ],
+      [
+        27,
+        1360
+      ],
+      [
+        14,
+        4605
+      ],
+      [
+        18,
+        6526
+      ],
+      [
+        23,
+        6187
+      ],
+      [
+        23,
+        2683
+      ],
+      [
+        26,
+        8054
+      ],
+      [
+        18,
+        5457
+      ],
+      [
+        20,
+        5684
+      ],
+      [
+        26,
+        1820
+      ],
+      [
+        21,
+        7881
+      ],
+      [
+        23,
+        2360
+      ],
+      [
+        25,
+        6899
+      ],
+      [
+        26,
+        5397
+      ],
+      [
+        25,
+        8817
+      ],
+      [
+        22,
+        2480
+      ],
+      [
+        24,
+        3519
+      ],
+      [
+        18,
+        3053
+      ],
+      [
+        23,
+        3321
+      ],
+      [
+        19,
+        7747
+      ],
+      [
+        25,
+        4875
+      ],
+      [
+        27,
+        8541
+      ],
+      [
+        27,
+        8517
+      ],
+      [
+        25,
+        3445
+      ],
+      [
+        19,
+        522
+      ],
+      [
+        19,
+        5452
+      ],
+      [
+        27,
+        2317
+      ],
+      [
+        27,
+        619
+      ],
+      [
+        25,
+        7931
+      ],
+      [
+        26,
+        7512
+      ],
+      [
+        15,
+        2809
+      ],
+      [
+        19,
+        2749
+      ]
+    ]
+  },
+  "mech4_attr_code": {
+    "task": "code",
+    "n_probes": 32,
+    "global_totals": {
+      "attr_sum": 0.35611,
+      "dla_total": -0.20993,
+      "dla_input_firing": -0.20568,
+      "dla_output_weight": -0.00418,
+      "dla_cross": -7e-05
+    },
+    "layer_summary": [
+      {
+        "layer": 0,
+        "mlp_width": 8960,
+        "attr_sum": -0.00029,
+        "attr_abs_sum": 0.01307,
+        "dla_total": -4e-05,
+        "dla_input": -3e-05,
+        "dla_output": -1e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.01384
+      },
+      {
+        "layer": 1,
+        "mlp_width": 8960,
+        "attr_sum": 0.00012,
+        "attr_abs_sum": 0.00964,
+        "dla_total": 0.0002,
+        "dla_input": 0.0002,
+        "dla_output": 0.0,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.01722
+      },
+      {
+        "layer": 2,
+        "mlp_width": 8960,
+        "attr_sum": -0.00078,
+        "attr_abs_sum": 0.01904,
+        "dla_total": 0.00024,
+        "dla_input": 0.0002,
+        "dla_output": 3e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.03099
+      },
+      {
+        "layer": 3,
+        "mlp_width": 8960,
+        "attr_sum": 0.00014,
+        "attr_abs_sum": 0.03182,
+        "dla_total": 0.00034,
+        "dla_input": 0.00033,
+        "dla_output": 0.0,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.05068
+      },
+      {
+        "layer": 4,
+        "mlp_width": 8960,
+        "attr_sum": 9e-05,
+        "attr_abs_sum": 0.07857,
+        "dla_total": -0.00024,
+        "dla_input": -0.00023,
+        "dla_output": -1e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.07524
+      },
+      {
+        "layer": 5,
+        "mlp_width": 8960,
+        "attr_sum": -0.00256,
+        "attr_abs_sum": 0.05159,
+        "dla_total": 0.0006,
+        "dla_input": 0.0006,
+        "dla_output": -0.0,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.10203
+      },
+      {
+        "layer": 6,
+        "mlp_width": 8960,
+        "attr_sum": -0.0014,
+        "attr_abs_sum": 0.13321,
+        "dla_total": -0.0006,
+        "dla_input": -0.00062,
+        "dla_output": 3e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.1096
+      },
+      {
+        "layer": 7,
+        "mlp_width": 8960,
+        "attr_sum": 5e-05,
+        "attr_abs_sum": 0.12516,
+        "dla_total": 0.00101,
+        "dla_input": 0.00101,
+        "dla_output": 0.0,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.09703
+      },
+      {
+        "layer": 8,
+        "mlp_width": 8960,
+        "attr_sum": 0.00132,
+        "attr_abs_sum": 0.13609,
+        "dla_total": -0.00018,
+        "dla_input": -0.0002,
+        "dla_output": 1e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.10429
+      },
+      {
+        "layer": 9,
+        "mlp_width": 8960,
+        "attr_sum": 0.00349,
+        "attr_abs_sum": 0.14461,
+        "dla_total": 0.0015,
+        "dla_input": 0.0015,
+        "dla_output": -0.0,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.11042
+      },
+      {
+        "layer": 10,
+        "mlp_width": 8960,
+        "attr_sum": 0.01154,
+        "attr_abs_sum": 0.19198,
+        "dla_total": 0.00249,
+        "dla_input": 0.00247,
+        "dla_output": 2e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.16947
+      },
+      {
+        "layer": 11,
+        "mlp_width": 8960,
+        "attr_sum": 0.05538,
+        "attr_abs_sum": 0.35824,
+        "dla_total": 0.00131,
+        "dla_input": 0.00133,
+        "dla_output": -2e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.49002
+      },
+      {
+        "layer": 12,
+        "mlp_width": 8960,
+        "attr_sum": 0.02119,
+        "attr_abs_sum": 0.529,
+        "dla_total": 0.00082,
+        "dla_input": 0.00083,
+        "dla_output": -1e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.45883
+      },
+      {
+        "layer": 13,
+        "mlp_width": 8960,
+        "attr_sum": -0.0085,
+        "attr_abs_sum": 0.4699,
+        "dla_total": 0.00116,
+        "dla_input": 0.00115,
+        "dla_output": 0.0,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.32955
+      },
+      {
+        "layer": 14,
+        "mlp_width": 8960,
+        "attr_sum": 0.00085,
+        "attr_abs_sum": 0.57606,
+        "dla_total": 6e-05,
+        "dla_input": 5e-05,
+        "dla_output": 1e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.43005
+      },
+      {
+        "layer": 15,
+        "mlp_width": 8960,
+        "attr_sum": 0.0052,
+        "attr_abs_sum": 0.81156,
+        "dla_total": -0.00044,
+        "dla_input": -0.00041,
+        "dla_output": -3e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.44635
+      },
+      {
+        "layer": 16,
+        "mlp_width": 8960,
+        "attr_sum": -0.02055,
+        "attr_abs_sum": 0.79735,
+        "dla_total": -0.00694,
+        "dla_input": -0.00686,
+        "dla_output": -8e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 0.54546
+      },
+      {
+        "layer": 17,
+        "mlp_width": 8960,
+        "attr_sum": 0.00161,
+        "attr_abs_sum": 0.87051,
+        "dla_total": 0.0076,
+        "dla_input": 0.00762,
+        "dla_output": -2e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 0.69821
+      },
+      {
+        "layer": 18,
+        "mlp_width": 8960,
+        "attr_sum": 0.00982,
+        "attr_abs_sum": 0.79257,
+        "dla_total": -0.01528,
+        "dla_input": -0.01527,
+        "dla_output": -1e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 1.14362
+      },
+      {
+        "layer": 19,
+        "mlp_width": 8960,
+        "attr_sum": 0.05817,
+        "attr_abs_sum": 0.98839,
+        "dla_total": -0.00124,
+        "dla_input": -0.00125,
+        "dla_output": 1e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 1.20867
+      },
+      {
+        "layer": 20,
+        "mlp_width": 8960,
+        "attr_sum": -0.02262,
+        "attr_abs_sum": 1.0797,
+        "dla_total": -0.04391,
+        "dla_input": -0.04387,
+        "dla_output": -4e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 1.62785
+      },
+      {
+        "layer": 21,
+        "mlp_width": 8960,
+        "attr_sum": -0.00804,
+        "attr_abs_sum": 1.30999,
+        "dla_total": -0.04697,
+        "dla_input": -0.04709,
+        "dla_output": 0.00012,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 2.03844
+      },
+      {
+        "layer": 22,
+        "mlp_width": 8960,
+        "attr_sum": 0.01558,
+        "attr_abs_sum": 1.1972,
+        "dla_total": -0.11856,
+        "dla_input": -0.11852,
+        "dla_output": -3e-05,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 2.40669
+      },
+      {
+        "layer": 23,
+        "mlp_width": 8960,
+        "attr_sum": 0.02997,
+        "attr_abs_sum": 1.32762,
+        "dla_total": -0.0303,
+        "dla_input": -0.03019,
+        "dla_output": -0.0001,
+        "dla_cross": -0.0,
+        "mlp_shift_norm": 3.4485
+      },
+      {
+        "layer": 24,
+        "mlp_width": 8960,
+        "attr_sum": 0.00846,
+        "attr_abs_sum": 1.2311,
+        "dla_total": -0.05034,
+        "dla_input": -0.0503,
+        "dla_output": -4e-05,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 3.33628
+      },
+      {
+        "layer": 25,
+        "mlp_width": 8960,
+        "attr_sum": -0.02451,
+        "attr_abs_sum": 1.3201,
+        "dla_total": 0.01258,
+        "dla_input": 0.01273,
+        "dla_output": -0.00015,
+        "dla_cross": 0.0,
+        "mlp_shift_norm": 4.20495
+      },
+      {
+        "layer": 26,
+        "mlp_width": 8960,
+        "attr_sum": -0.0648,
+        "attr_abs_sum": 1.32605,
+        "dla_total": 0.07946,
+        "dla_input": 0.07988,
+        "dla_output": -0.00041,
+        "dla_cross": -1e-05,
+        "mlp_shift_norm": 5.05611
+      },
+      {
+        "layer": 27,
+        "mlp_width": 8960,
+        "attr_sum": 0.2872,
+        "attr_abs_sum": 1.38867,
+        "dla_total": -0.00425,
+        "dla_input": -0.00074,
+        "dla_output": -0.00345,
+        "dla_cross": -6e-05,
+        "mlp_shift_norm": 13.24004
+      }
+    ],
+    "top25_neurons": [
+      {
+        "layer": 21,
+        "neuron": 1323,
+        "attr": 0.071735,
+        "dla_total": -0.003824,
+        "dla_input_firing": -0.003811,
+        "dla_output_weight": -1.5e-05,
+        "h_base": 5.1282,
+        "dh": -0.5162,
+        "down_delta_norm": 0.00015,
+        "promotes": [
+          ",",
+          " (",
+          ".",
+          ":",
+          "\u00a0",
+          "\u2013"
+        ],
+        "suppresses": [
+          "!!!!\n\n",
+          "?\n\n\n\n",
+          "!\".",
+          "\u2697",
+          " NORTH",
+          "hood"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 4857,
+        "attr": 0.05008,
+        "dla_total": 9.5e-05,
+        "dla_input_firing": 0.000104,
+        "dla_output_weight": -6e-06,
+        "h_base": 2.5995,
+        "dh": 1.0548,
+        "down_delta_norm": 0.00036,
+        "promotes": [
+          "heet",
+          "iversity",
+          "\u0441\u043a\u0438\u0439",
+          "\u4e5f\u77e5\u9053",
+          "\u043e\u0441\u0442\u044c",
+          "asje"
+        ],
+        "suppresses": [
+          " Becky",
+          " walkthrough",
+          " vanished",
+          " (++",
+          " signer",
+          ")>="
+        ]
+      },
+      {
+        "layer": 19,
+        "neuron": 3938,
+        "attr": 0.046115,
+        "dla_total": -0.004256,
+        "dla_input_firing": -0.004259,
+        "dla_output_weight": 3e-06,
+        "h_base": -5.3096,
+        "dh": 0.4836,
+        "down_delta_norm": 0.00013,
+        "promotes": [
+          "\u756a",
+          "ton",
+          " Fah",
+          ".turn",
+          " tour",
+          "ug"
+        ],
+        "suppresses": [
+          " Kre",
+          "ores",
+          " bund",
+          "-xs",
+          "SCR",
+          " Bund"
+        ]
+      },
+      {
+        "layer": 12,
+        "neuron": 7326,
+        "attr": 0.033742,
+        "dla_total": -0.00077,
+        "dla_input_firing": -0.00077,
+        "dla_output_weight": 0.0,
+        "h_base": -0.1344,
+        "dh": 0.1863,
+        "down_delta_norm": 0.00015,
+        "promotes": [
+          "||(",
+          "hart",
+          " AHL",
+          " \u00f6ff",
+          " Hilton",
+          "-hole"
+        ],
+        "suppresses": [
+          "bay",
+          " threads",
+          "every",
+          "rog",
+          "ocus",
+          " IE"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 3626,
+        "attr": 0.033255,
+        "dla_total": 0.003067,
+        "dla_input_firing": 0.003174,
+        "dla_output_weight": -0.00011,
+        "h_base": 26.7383,
+        "dh": -0.5039,
+        "down_delta_norm": 0.00022,
+        "promotes": [
+          " ",
+          ",",
+          " (",
+          " a",
+          "(",
+          "1"
+        ],
+        "suppresses": [
+          " \ud83d\ude09\n\n",
+          "\u2014\n\n",
+          ",\u2014",
+          "\u201d\u2014",
+          " everytime",
+          "sitemap"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 7449,
+        "attr": 0.033253,
+        "dla_total": 0.033987,
+        "dla_input_firing": 0.033988,
+        "dla_output_weight": -0.0,
+        "h_base": -31.1033,
+        "dh": 0.2317,
+        "down_delta_norm": 0.00028,
+        "promotes": [
+          " ```",
+          "```",
+          " \"\"\"",
+          " \u00a0",
+          ".$$",
+          " '''"
+        ],
+        "suppresses": [
+          "$(",
+          "\\(",
+          "ews",
+          " offline",
+          "$\n",
+          "\u65e7"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 1448,
+        "attr": 0.031975,
+        "dla_total": 0.001912,
+        "dla_input_firing": 0.001913,
+        "dla_output_weight": 2e-06,
+        "h_base": -1.6106,
+        "dh": 1.3264,
+        "down_delta_norm": 0.00026,
+        "promotes": [
+          " ECC",
+          "TMP",
+          "xFF",
+          " legitimately",
+          "WSC",
+          "arity"
+        ],
+        "suppresses": [
+          " \u200b\u200b",
+          " gourmet",
+          "indsay",
+          " condominium",
+          " bustling",
+          "asmine"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 7531,
+        "attr": 0.027495,
+        "dla_total": 0.011485,
+        "dla_input_firing": 0.011476,
+        "dla_output_weight": 8e-06,
+        "h_base": -7.6888,
+        "dh": -0.8631,
+        "down_delta_norm": 0.0002,
+        "promotes": [
+          " \u201c",
+          "all",
+          "hd",
+          " supposedly",
+          "ya",
+          "its"
+        ],
+        "suppresses": [
+          "decorate",
+          "\u00e1bado",
+          "sending",
+          "erdings",
+          "decrypt",
+          "uggage"
+        ]
+      },
+      {
+        "layer": 17,
+        "neuron": 5061,
+        "attr": 0.0253,
+        "dla_total": 0.00079,
+        "dla_input_firing": 0.00079,
+        "dla_output_weight": 0.0,
+        "h_base": -0.0691,
+        "dh": 0.1142,
+        "down_delta_norm": 0.00017,
+        "promotes": [
+          "ropsych",
+          "-support",
+          "mixed",
+          "wild",
+          "||",
+          " Lloyd"
+        ],
+        "suppresses": [
+          " concentrations",
+          " gathers",
+          "ide",
+          "ado",
+          "ump",
+          " Marble"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 6092,
+        "attr": 0.022073,
+        "dla_total": -0.001376,
+        "dla_input_firing": -0.001339,
+        "dla_output_weight": -3.3e-05,
+        "h_base": 6.0679,
+        "dh": 0.9889,
+        "down_delta_norm": 0.00037,
+        "promotes": [
+          "\",\n\n",
+          "',\n\n",
+          "],\n\n",
+          "'\n\n\n\n",
+          "!,\n",
+          "\",\r\n"
+        ],
+        "suppresses": [
+          " tropical",
+          " Perl",
+          "\u901a",
+          " interle",
+          " saturation",
+          " trunc"
+        ]
+      },
+      {
+        "layer": 25,
+        "neuron": 3019,
+        "attr": 0.021232,
+        "dla_total": 0.00896,
+        "dla_input_firing": 0.008962,
+        "dla_output_weight": -2e-06,
+        "h_base": -3.3372,
+        "dh": 0.3563,
+        "down_delta_norm": 0.00014,
+        "promotes": [
+          "s",
+          "f",
+          "d",
+          "x",
+          "id",
+          " The"
+        ],
+        "suppresses": [
+          "partials",
+          " fkk",
+          "-fashion",
+          "ofilm",
+          "-invalid",
+          "crud"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 8322,
+        "attr": 0.016894,
+        "dla_total": 0.014782,
+        "dla_input_firing": 0.014776,
+        "dla_output_weight": 6e-06,
+        "h_base": 8.6124,
+        "dh": -0.5307,
+        "down_delta_norm": 0.00017,
+        "promotes": [
+          "Factors",
+          "Number",
+          "State",
+          "Pattern",
+          "Sub",
+          "Regular"
+        ],
+        "suppresses": [
+          " YY",
+          " Comparator",
+          " crawling",
+          "&R",
+          " Pentagon",
+          " KD"
+        ]
+      },
+      {
+        "layer": 23,
+        "neuron": 3511,
+        "attr": 0.016595,
+        "dla_total": -0.003783,
+        "dla_input_firing": -0.003783,
+        "dla_output_weight": -1e-06,
+        "h_base": 3.5521,
+        "dh": 0.9627,
+        "down_delta_norm": 0.0002,
+        "promotes": [
+          "artment",
+          "ymbol",
+          "imony",
+          "eson",
+          "...\n\n\n",
+          " hobbies"
+        ],
+        "suppresses": [
+          "-\\",
+          "1",
+          "-",
+          "-I",
+          "\u4e3b\u4e49",
+          "oy"
+        ]
+      },
+      {
+        "layer": 24,
+        "neuron": 3508,
+        "attr": 0.015923,
+        "dla_total": 0.000784,
+        "dla_input_firing": 0.000781,
+        "dla_output_weight": 2e-06,
+        "h_base": -2.5697,
+        "dh": -0.1973,
+        "down_delta_norm": 0.00018,
+        "promotes": [
+          "ieri",
+          ",:,:",
+          "aho",
+          " chang",
+          "API",
+          "\u5217\u8f66"
+        ],
+        "suppresses": [
+          "ll",
+          " intermittent",
+          " jl",
+          "\u8363\u8a89",
+          "ilo",
+          "uz"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 4707,
+        "attr": 0.015901,
+        "dla_total": -0.006503,
+        "dla_input_firing": -0.006459,
+        "dla_output_weight": -4.2e-05,
+        "h_base": -14.2239,
+        "dh": -0.7283,
+        "down_delta_norm": 0.0003,
+        "promotes": [
+          "--;",
+          "}px",
+          "__;\n",
+          ".;\n",
+          "Templates",
+          " Au\u00dferdem"
+        ],
+        "suppresses": [
+          " Smart",
+          " Provid",
+          " Kaplan",
+          " harness",
+          " boasts",
+          " cancell"
+        ]
+      },
+      {
+        "layer": 20,
+        "neuron": 1164,
+        "attr": 0.015524,
+        "dla_total": -0.000477,
+        "dla_input_firing": -0.000477,
+        "dla_output_weight": 0.0,
+        "h_base": -0.4936,
+        "dh": -0.1364,
+        "down_delta_norm": 0.00011,
+        "promotes": [
+          "ores",
+          "bearing",
+          "sk",
+          "bur",
+          ".xr",
+          "SIM"
+        ],
+        "suppresses": [
+          "ugg",
+          " Thi",
+          " tum",
+          "etro",
+          "ilan",
+          " attack"
+        ]
+      },
+      {
+        "layer": 20,
+        "neuron": 3478,
+        "attr": 0.015468,
+        "dla_total": -0.001619,
+        "dla_input_firing": -0.001619,
+        "dla_output_weight": 0.0,
+        "h_base": -0.7061,
+        "dh": 0.11,
+        "down_delta_norm": 0.00017,
+        "promotes": [
+          " Mag",
+          " marsh",
+          "ast",
+          "asil",
+          " weaken",
+          "urs"
+        ],
+        "suppresses": [
+          "<|endoftext|>",
+          " _",
+          " viewing",
+          " trous",
+          " Walton",
+          " Checkout"
+        ]
+      },
+      {
+        "layer": 22,
+        "neuron": 1686,
+        "attr": 0.014818,
+        "dla_total": -0.003904,
+        "dla_input_firing": -0.003914,
+        "dla_output_weight": 1.1e-05,
+        "h_base": -4.1658,
+        "dh": 0.2057,
+        "down_delta_norm": 0.00029,
+        "promotes": [
+          "emphasis",
+          "-material",
+          " Elliot",
+          "EMS",
+          "\u6d01",
+          " begging"
+        ],
+        "suppresses": [
+          " To",
+          "To",
+          "_to",
+          " to",
+          "-to",
+          "to"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 7010,
+        "attr": 0.013806,
+        "dla_total": 0.010478,
+        "dla_input_firing": 0.010476,
+        "dla_output_weight": 3e-06,
+        "h_base": -1.6316,
+        "dh": 0.1815,
+        "down_delta_norm": 0.00018,
+        "promotes": [
+          " Calculate",
+          " Given",
+          " According",
+          " Let",
+          " First",
+          "Parsing"
+        ],
+        "suppresses": [
+          "In",
+          "D",
+          "Al",
+          "S",
+          "St",
+          "Math"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 5364,
+        "attr": 0.013092,
+        "dla_total": 0.001694,
+        "dla_input_firing": 0.001694,
+        "dla_output_weight": -0.0,
+        "h_base": -0.386,
+        "dh": 0.5064,
+        "down_delta_norm": 0.00018,
+        "promotes": [
+          "}-{",
+          " Bid",
+          " &[",
+          "/rem",
+          " &(",
+          "oro"
+        ],
+        "suppresses": [
+          " either",
+          " nucleus",
+          " habitat",
+          "andas",
+          " digestive",
+          " continua"
+        ]
+      },
+      {
+        "layer": 26,
+        "neuron": 8498,
+        "attr": 0.012519,
+        "dla_total": -0.001146,
+        "dla_input_firing": -0.001136,
+        "dla_output_weight": -1e-05,
+        "h_base": -3.9193,
+        "dh": -0.5216,
+        "down_delta_norm": 0.00017,
+        "promotes": [
+          " ",
+          " S",
+          " \\",
+          " (",
+          " L",
+          " D"
+        ],
+        "suppresses": [
+          " ostensibly",
+          " recognised",
+          "alien",
+          "-Language",
+          " deactivate",
+          " <<-"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 8849,
+        "attr": 0.012391,
+        "dla_total": 0.004008,
+        "dla_input_firing": 0.004009,
+        "dla_output_weight": -1e-06,
+        "h_base": -2.0573,
+        "dh": -0.6849,
+        "down_delta_norm": 0.00021,
+        "promotes": [
+          " (\"/",
+          " ];\n",
+          " widening",
+          " perfor",
+          " wield",
+          " widened"
+        ],
+        "suppresses": [
+          " \\",
+          " vraiment",
+          " surtout",
+          "\u57fa\u672c\u60c5\u51b5",
+          " Unauthorized",
+          " notamment"
+        ]
+      },
+      {
+        "layer": 27,
+        "neuron": 3855,
+        "attr": 0.011929,
+        "dla_total": 0.002281,
+        "dla_input_firing": 0.00232,
+        "dla_output_weight": -4.1e-05,
+        "h_base": 9.5782,
+        "dh": -0.4267,
+        "down_delta_norm": 0.00029,
+        "promotes": [
+          "1",
+          "3",
+          "2",
+          "5",
+          "4",
+          "0"
+        ],
+        "suppresses": [
+          "-controller",
+          "-Language",
+          "-library",
+          ":Any",
+          "tracer",
+          "-license"
+        ]
+      },
+      {
+        "layer": 16,
+        "neuron": 2845,
+        "attr": 0.01167,
+        "dla_total": 9.8e-05,
+        "dla_input_firing": 9.7e-05,
+        "dla_output_weight": 1e-06,
+        "h_base": 0.5747,
+        "dh": -0.0413,
+        "down_delta_norm": 0.00018,
+        "promotes": [
+          " obstruct",
+          "quets",
+          " lining",
+          "nek",
+          "cake",
+          "PRINT"
+        ],
+        "suppresses": [
+          " sever",
+          " ...\"\n\n",
+          " pseud",
+          ").\n\n\n\n",
+          "\u5907\u7528",
+          " Flames"
+        ]
+      },
+      {
+        "layer": 21,
+        "neuron": 5983,
+        "attr": 0.011508,
+        "dla_total": -0.000588,
+        "dla_input_firing": -0.000589,
+        "dla_output_weight": 1e-06,
+        "h_base": 3.8209,
+        "dh": -0.1198,
+        "down_delta_norm": 0.00015,
+        "promotes": [
+          " final",
+          " definitive",
+          " Final",
+          " Ultimately",
+          "final",
+          "\u6700\u7ec8"
+        ],
+        "suppresses": [
+          "aten",
+          "rens",
+          " Kar",
+          "\u4efb",
+          " tubes",
+          " Tubes"
+        ]
+      }
+    ],
+    "top256_pos": [
+      [
+        21,
+        1323
+      ],
+      [
+        27,
+        4857
+      ],
+      [
+        19,
+        3938
+      ],
+      [
+        12,
+        7326
+      ],
+      [
+        26,
+        3626
+      ],
+      [
+        27,
+        7449
+      ],
+      [
+        27,
+        1448
+      ],
+      [
+        27,
+        7531
+      ],
+      [
+        17,
+        5061
+      ],
+      [
+        27,
+        6092
+      ],
+      [
+        25,
+        3019
+      ],
+      [
+        27,
+        8322
+      ],
+      [
+        23,
+        3511
+      ],
+      [
+        24,
+        3508
+      ],
+      [
+        27,
+        4707
+      ],
+      [
+        20,
+        1164
+      ],
+      [
+        20,
+        3478
+      ],
+      [
+        22,
+        1686
+      ],
+      [
+        26,
+        7010
+      ],
+      [
+        27,
+        5364
+      ],
+      [
+        26,
+        8498
+      ],
+      [
+        27,
+        8849
+      ],
+      [
+        27,
+        3855
+      ],
+      [
+        16,
+        2845
+      ],
+      [
+        21,
+        5983
+      ],
+      [
+        27,
+        4886
+      ],
+      [
+        27,
+        397
+      ],
+      [
+        27,
+        1102
+      ],
+      [
+        27,
+        4637
+      ],
+      [
+        21,
+        8854
+      ],
+      [
+        16,
+        5052
+      ],
+      [
+        11,
+        4546
+      ],
+      [
+        22,
+        5318
+      ],
+      [
+        15,
+        5538
+      ],
+      [
+        18,
+        5085
+      ],
+      [
+        23,
+        3111
+      ],
+      [
+        26,
+        4208
+      ],
+      [
+        25,
+        3866
+      ],
+      [
+        20,
+        4514
+      ],
+      [
+        26,
+        6506
+      ],
+      [
+        25,
+        8638
+      ],
+      [
+        21,
+        287
+      ],
+      [
+        23,
+        1942
+      ],
+      [
+        27,
+        3684
+      ],
+      [
+        25,
+        3445
+      ],
+      [
+        22,
+        5055
+      ],
+      [
+        26,
+        6842
+      ],
+      [
+        25,
+        5798
+      ],
+      [
+        27,
+        2015
+      ],
+      [
+        22,
+        2443
+      ],
+      [
+        27,
+        6519
+      ],
+      [
+        27,
+        4146
+      ],
+      [
+        24,
+        8577
+      ],
+      [
+        27,
+        666
+      ],
+      [
+        27,
+        3264
+      ],
+      [
+        27,
+        5084
+      ],
+      [
+        19,
+        6735
+      ],
+      [
+        25,
+        3564
+      ],
+      [
+        23,
+        2960
+      ],
+      [
+        20,
+        6057
+      ],
+      [
+        26,
+        5776
+      ],
+      [
+        19,
+        7693
+      ],
+      [
+        23,
+        3982
+      ],
+      [
+        24,
+        2596
+      ],
+      [
+        24,
+        1908
+      ],
+      [
+        22,
+        795
+      ],
+      [
+        27,
+        5191
+      ],
+      [
+        23,
+        3180
+      ],
+      [
+        26,
+        2495
+      ],
+      [
+        25,
+        8868
+      ],
+      [
+        17,
+        2676
+      ],
+      [
+        27,
+        3292
+      ],
+      [
+        22,
+        7735
+      ],
+      [
+        26,
+        5227
+      ],
+      [
+        26,
+        6632
+      ],
+      [
+        26,
+        8478
+      ],
+      [
+        23,
+        2417
+      ],
+      [
+        27,
+        7253
+      ],
+      [
+        21,
+        1356
+      ],
+      [
+        11,
+        2804
+      ],
+      [
+        27,
+        6945
+      ],
+      [
+        19,
+        2697
+      ],
+      [
+        17,
+        5823
+      ],
+      [
+        17,
+        1320
+      ],
+      [
+        18,
+        4320
+      ],
+      [
+        19,
+        7598
+      ],
+      [
+        20,
+        4876
+      ],
+      [
+        17,
+        7936
+      ],
+      [
+        25,
+        7856
+      ],
+      [
+        17,
+        1326
+      ],
+      [
+        20,
+        7411
+      ],
+      [
+        26,
+        5533
+      ],
+      [
+        18,
+        1181
+      ],
+      [
+        22,
+        8116
+      ],
+      [
+        27,
+        6111
+      ],
+      [
+        23,
+        364
+      ],
+      [
+        21,
+        2616
+      ],
+      [
+        11,
+        8734
+      ],
+      [
+        26,
+        6870
+      ],
+      [
+        27,
+        7825
+      ],
+      [
+        24,
+        646
+      ],
+      [
+        26,
+        3589
+      ],
+      [
+        16,
+        2141
+      ],
+      [
+        21,
+        751
+      ],
+      [
+        11,
+        753
+      ],
+      [
+        25,
+        8310
+      ],
+      [
+        20,
+        3464
+      ],
+      [
+        22,
+        1503
+      ],
+      [
+        25,
+        1844
+      ],
+      [
+        18,
+        8496
+      ],
+      [
+        25,
+        835
+      ],
+      [
+        27,
+        5240
+      ],
+      [
+        14,
+        647
+      ],
+      [
+        24,
+        3259
+      ],
+      [
+        27,
+        6587
+      ],
+      [
+        26,
+        6333
+      ],
+      [
+        25,
+        567
+      ],
+      [
+        27,
+        619
+      ],
+      [
+        23,
+        8436
+      ],
+      [
+        20,
+        5700
+      ],
+      [
+        27,
+        3974
+      ],
+      [
+        18,
+        8424
+      ],
+      [
+        22,
+        2231
+      ],
+      [
+        26,
+        2659
+      ],
+      [
+        27,
+        8101
+      ],
+      [
+        20,
+        6767
+      ],
+      [
+        27,
+        1108
+      ],
+      [
+        19,
+        6460
+      ],
+      [
+        22,
+        5435
+      ],
+      [
+        16,
+        7219
+      ],
+      [
+        27,
+        2178
+      ],
+      [
+        25,
+        5943
+      ],
+      [
+        26,
+        6359
+      ],
+      [
+        20,
+        344
+      ],
+      [
+        14,
+        4933
+      ],
+      [
+        26,
+        3030
+      ],
+      [
+        23,
+        1001
+      ],
+      [
+        25,
+        7189
+      ],
+      [
+        20,
+        5247
+      ],
+      [
+        24,
+        233
+      ],
+      [
+        27,
+        8808
+      ],
+      [
+        27,
+        6764
+      ],
+      [
+        27,
+        3504
+      ],
+      [
+        27,
+        6827
+      ],
+      [
+        20,
+        6746
+      ],
+      [
+        27,
+        2709
+      ],
+      [
+        15,
+        6520
+      ],
+      [
+        24,
+        1985
+      ],
+      [
+        24,
+        3290
+      ],
+      [
+        23,
+        5974
+      ],
+      [
+        19,
+        1753
+      ],
+      [
+        19,
+        1675
+      ],
+      [
+        11,
+        8499
+      ],
+      [
+        27,
+        6147
+      ],
+      [
+        27,
+        7398
+      ],
+      [
+        10,
+        1521
+      ],
+      [
+        24,
+        3041
+      ],
+      [
+        26,
+        2274
+      ],
+      [
+        26,
+        8940
+      ],
+      [
+        21,
+        4712
+      ],
+      [
+        21,
+        5894
+      ],
+      [
+        27,
+        4939
+      ],
+      [
+        24,
+        1769
+      ],
+      [
+        24,
+        2043
+      ],
+      [
+        23,
+        3175
+      ],
+      [
+        23,
+        84
+      ],
+      [
+        26,
+        6819
+      ],
+      [
+        24,
+        5419
+      ],
+      [
+        27,
+        1396
+      ],
+      [
+        27,
+        5030
+      ],
+      [
+        17,
+        6004
+      ],
+      [
+        25,
+        7070
+      ],
+      [
+        19,
+        6943
+      ],
+      [
+        27,
+        2526
+      ],
+      [
+        27,
+        7495
+      ],
+      [
+        26,
+        5183
+      ],
+      [
+        18,
+        3723
+      ],
+      [
+        23,
+        6885
+      ],
+      [
+        11,
+        7514
+      ],
+      [
+        25,
+        1269
+      ],
+      [
+        18,
+        6435
+      ],
+      [
+        19,
+        5328
+      ],
+      [
+        13,
+        7862
+      ],
+      [
+        26,
+        5700
+      ],
+      [
+        20,
+        1149
+      ],
+      [
+        22,
+        4399
+      ],
+      [
+        19,
+        3286
+      ],
+      [
+        26,
+        8441
+      ],
+      [
+        26,
+        2007
+      ],
+      [
+        27,
+        7883
+      ],
+      [
+        14,
+        258
+      ],
+      [
+        25,
+        75
+      ],
+      [
+        19,
+        4939
+      ],
+      [
+        20,
+        2968
+      ],
+      [
+        22,
+        7311
+      ],
+      [
+        22,
+        6702
+      ],
+      [
+        23,
+        7497
+      ],
+      [
+        25,
+        8278
+      ],
+      [
+        21,
+        8558
+      ],
+      [
+        17,
+        420
+      ],
+      [
+        25,
+        5096
+      ],
+      [
+        20,
+        7538
+      ],
+      [
+        26,
+        2004
+      ],
+      [
+        26,
+        3817
+      ],
+      [
+        22,
+        6933
+      ],
+      [
+        26,
+        5563
+      ],
+      [
+        19,
+        5204
+      ],
+      [
+        17,
+        4547
+      ],
+      [
+        20,
+        8636
+      ],
+      [
+        22,
+        1135
+      ],
+      [
+        23,
+        956
+      ],
+      [
+        24,
+        333
+      ],
+      [
+        27,
+        6682
+      ],
+      [
+        18,
+        7228
+      ],
+      [
+        20,
+        5706
+      ],
+      [
+        26,
+        885
+      ],
+      [
+        16,
+        7641
+      ],
+      [
+        26,
+        4779
+      ],
+      [
+        22,
+        384
+      ],
+      [
+        21,
+        1998
+      ],
+      [
+        25,
+        1429
+      ],
+      [
+        26,
+        2969
+      ],
+      [
+        24,
+        562
+      ],
+      [
+        23,
+        7309
+      ],
+      [
+        25,
+        7843
+      ],
+      [
+        19,
+        661
+      ],
+      [
+        25,
+        5882
+      ],
+      [
+        25,
+        4141
+      ],
+      [
+        19,
+        1168
+      ],
+      [
+        23,
+        2806
+      ],
+      [
+        25,
+        736
+      ],
+      [
+        22,
+        6317
+      ],
+      [
+        22,
+        5080
+      ],
+      [
+        24,
+        5587
+      ],
+      [
+        15,
+        5053
+      ],
+      [
+        25,
+        8004
+      ],
+      [
+        19,
+        4454
+      ],
+      [
+        19,
+        6225
+      ],
+      [
+        24,
+        5378
+      ],
+      [
+        27,
+        4760
+      ],
+      [
+        27,
+        6852
+      ],
+      [
+        24,
+        3210
+      ],
+      [
+        25,
+        3187
+      ],
+      [
+        27,
+        5641
+      ],
+      [
+        23,
+        7790
+      ],
+      [
+        23,
+        2932
+      ],
+      [
+        20,
+        3247
+      ],
+      [
+        24,
+        4346
+      ],
+      [
+        24,
+        241
+      ],
+      [
+        23,
+        5460
+      ],
+      [
+        24,
+        5265
+      ],
+      [
+        22,
+        8842
+      ],
+      [
+        23,
+        5923
+      ],
+      [
+        19,
+        3666
+      ],
+      [
+        19,
+        6740
+      ],
+      [
+        25,
+        8133
+      ]
+    ]
+  }
+}

@@ -1,0 +1,4258 @@
+{
+  "family": "qwen200f",
+  "overlaps_top256": {
+    "boxed_nocode__vs__boxed_only": 177,
+    "boxed_nocode__vs__edge_gold": 5,
+    "boxed_nocode__vs__edge_random": 8,
+    "boxed_only__vs__edge_gold": 9,
+    "boxed_only__vs__edge_random": 7,
+    "edge_gold__vs__edge_random": 6
+  },
+  "pairs": {
+    "edge_gold": {
+      "top256_layers": {
+        "1": [
+          5596,
+          3078,
+          7093,
+          4771,
+          8176,
+          8745,
+          6315,
+          3593,
+          2193,
+          3662,
+          6318,
+          764,
+          2897,
+          3661,
+          4607,
+          8684,
+          1217,
+          376,
+          2270,
+          7930,
+          1462,
+          3446,
+          4858,
+          8262,
+          364,
+          2241,
+          5397,
+          3492,
+          3416,
+          6998,
+          4591,
+          1583,
+          4991,
+          8483,
+          7691,
+          801,
+          8454,
+          3513,
+          8145,
+          3601,
+          1085,
+          4291,
+          1219,
+          311,
+          5842,
+          5609,
+          8410,
+          7203,
+          4900,
+          4192,
+          4942,
+          4666,
+          8395,
+          7148,
+          2850,
+          20,
+          4596,
+          1011,
+          2678,
+          1508,
+          70,
+          724,
+          6164,
+          4044,
+          6534,
+          5315,
+          426,
+          2209,
+          7285,
+          3043,
+          2945,
+          919,
+          4972,
+          4516,
+          3198,
+          5509,
+          8389,
+          5997,
+          8054,
+          1148,
+          7023,
+          3248,
+          5443,
+          1750,
+          754,
+          1154,
+          5655,
+          8231,
+          5738,
+          597,
+          3326,
+          862,
+          8403,
+          5599,
+          411,
+          7330,
+          7529,
+          938,
+          3810,
+          6443,
+          5299,
+          6989,
+          3990,
+          8955,
+          8077,
+          6709,
+          4908,
+          5675,
+          3941,
+          8576,
+          8527,
+          6556,
+          751,
+          692,
+          984,
+          3860,
+          4410,
+          4786,
+          6633,
+          8674,
+          6298,
+          1812,
+          1202,
+          1089,
+          8844,
+          1564,
+          6856,
+          1517,
+          3133,
+          2583,
+          8676,
+          3373,
+          7102,
+          1419,
+          6697,
+          2132,
+          7316,
+          2082,
+          6306,
+          678,
+          1091,
+          1299,
+          1762,
+          7455,
+          1595,
+          4570,
+          3007,
+          7483,
+          3355,
+          2344,
+          2378,
+          7403,
+          6530,
+          4414,
+          7925,
+          4484,
+          5075,
+          1429,
+          4489,
+          1472,
+          4263,
+          7110,
+          206,
+          445,
+          5311,
+          1269,
+          6245,
+          3058,
+          8650,
+          2572,
+          3728,
+          5135,
+          2029,
+          3325,
+          1787,
+          5784,
+          7817,
+          7577,
+          3634,
+          7369,
+          3181,
+          8450,
+          7560,
+          4264,
+          3675,
+          7801,
+          5978,
+          7165,
+          658,
+          8186,
+          6313
+        ],
+        "2": [
+          5714,
+          806,
+          7379,
+          2095,
+          2519,
+          5951,
+          2155,
+          5577,
+          2906,
+          653,
+          2842,
+          2252,
+          5905,
+          1783,
+          489,
+          890,
+          3503,
+          7884,
+          6412,
+          6519,
+          944
+        ],
+        "0": [
+          2358,
+          837,
+          2959,
+          1201,
+          2609,
+          991,
+          6059,
+          5510,
+          3694,
+          7396,
+          4539,
+          1130,
+          3375,
+          4469,
+          2871,
+          1483,
+          3015,
+          8001,
+          1595,
+          1840,
+          787
+        ],
+        "3": [
+          5912,
+          713,
+          5456,
+          3872,
+          4196,
+          2481,
+          1601,
+          8928
+        ],
+        "4": [
+          4270,
+          3370,
+          1199
+        ],
+        "14": [
+          2969,
+          1820,
+          3001
+        ],
+        "5": [
+          4946,
+          3863,
+          3678
+        ],
+        "11": [
+          1266
+        ],
+        "9": [
+          4717
+        ],
+        "12": [
+          5545,
+          934
+        ],
+        "20": [
+          2843
+        ],
+        "26": [
+          2908
+        ]
+      },
+      "layer_score_mass": {
+        "0": 10.614749908447266,
+        "1": 12.650848388671875,
+        "2": 11.029764175415039,
+        "3": 10.817191123962402,
+        "4": 10.499740600585938,
+        "5": 10.43276309967041,
+        "6": 10.017656326293945,
+        "7": 9.98345947265625,
+        "8": 9.82231616973877,
+        "9": 9.786031723022461,
+        "10": 9.5850830078125,
+        "11": 9.38906192779541,
+        "12": 9.359650611877441,
+        "13": 9.324264526367188,
+        "14": 9.144102096557617,
+        "15": 8.952203750610352,
+        "16": 8.851190567016602,
+        "17": 8.857390403747559,
+        "18": 8.823474884033203,
+        "19": 8.91338062286377,
+        "20": 8.72528076171875,
+        "21": 8.858328819274902,
+        "22": 8.869613647460938,
+        "23": 8.831418991088867,
+        "24": 8.83027458190918,
+        "25": 8.868391036987305,
+        "26": 8.864678382873535,
+        "27": 9.077919006347656
+      },
+      "logit_lens_sample": [
+        {
+          "layer": 1,
+          "neuron": 5596,
+          "score": 0.00038001767825335264,
+          "promotes": [
+            " Bean",
+            "Stra",
+            "ami",
+            "erg",
+            "LOAD",
+            "Bonus",
+            " Afterwards",
+            " Message"
+          ],
+          "suppresses": [
+            "\u690e",
+            "ivot",
+            " she",
+            " offended",
+            " poc",
+            " qw",
+            " Poverty",
+            " upstream"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 3078,
+          "score": 0.00043269022717140615,
+          "promotes": [
+            "stone",
+            " Succ",
+            " rock",
+            " stone",
+            "Jets",
+            "Descending",
+            " output",
+            " computer"
+          ],
+          "suppresses": [
+            "uate",
+            "leigh",
+            " representatives",
+            "ament",
+            "\u5706\u5f62",
+            "caller",
+            " Sue",
+            " Representatives"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 7093,
+          "score": 0.0003790275368373841,
+          "promotes": [
+            "rient",
+            ".next",
+            "eth",
+            "%m",
+            " threading",
+            "esi",
+            "resh",
+            " Way"
+          ],
+          "suppresses": [
+            "ik",
+            "\u5404\u81ea\u7684",
+            "\u8d2b\u56f0\u6751",
+            "Ideal",
+            " culinary",
+            "panel",
+            "\u4ed6\u7684",
+            "ikel"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 4771,
+          "score": 0.00036956396070308983,
+          "promotes": [
+            ".Parse",
+            " textbooks",
+            " averaging",
+            "@student",
+            " polar",
+            " publisher",
+            "atings",
+            "ali"
+          ],
+          "suppresses": [
+            "cout",
+            " Near",
+            " reloc",
+            " dart",
+            " plat",
+            " crit",
+            "CAD",
+            " Eu"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8176,
+          "score": 0.00033207429805770516,
+          "promotes": [
+            " ultimately",
+            " terminal",
+            " makeup",
+            "\u67af",
+            "zym",
+            "zza",
+            "catch",
+            "terminal"
+          ],
+          "suppresses": [
+            "\u4e0a\u4e0b",
+            "\ufeff\n",
+            "ky",
+            "\\-",
+            "\u635f\u5931",
+            "Operators",
+            " kW",
+            "ies"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8745,
+          "score": 0.0003042100870516151,
+          "promotes": [
+            " induces",
+            " amalg",
+            "\u5951",
+            " inducing",
+            " induce",
+            " boasts",
+            " inspires",
+            " embed"
+          ],
+          "suppresses": [
+            " flag",
+            "ise",
+            "ine",
+            "ase",
+            "ide",
+            " away",
+            "able",
+            "hol"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 5714,
+          "score": 0.0004154676862526685,
+          "promotes": [
+            "esson",
+            " Dere",
+            " Duch",
+            " coder",
+            "plen",
+            "pad",
+            "visit",
+            " Suit"
+          ],
+          "suppresses": [
+            " synthesized",
+            " opened",
+            " undergrad",
+            " looking",
+            " center",
+            " facilit",
+            " synthes",
+            " conducted"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 806,
+          "score": 0.0004149323794990778,
+          "promotes": [
+            " synthesized",
+            " synthes",
+            " opened",
+            " looking",
+            " undergrad",
+            " facilit",
+            " positively",
+            "\u987a\u7740"
+          ],
+          "suppresses": [
+            "esson",
+            " Dere",
+            " Duch",
+            "visit",
+            "plen",
+            "kode",
+            "pad",
+            " Suit"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 7379,
+          "score": 0.00031902873888611794,
+          "promotes": [
+            " Wald",
+            " C",
+            " sod",
+            "\u7eff\u5316",
+            "SP",
+            " Shannon",
+            " structural",
+            "cg"
+          ],
+          "suppresses": [
+            "GMT",
+            " {{{",
+            "&E",
+            " speeding",
+            "/Graphics",
+            "iaux",
+            " Ins",
+            "peat"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 2095,
+          "score": 0.00028011223184876144,
+          "promotes": [
+            " multim",
+            " Filip",
+            " Odd",
+            "ypical",
+            " expanding",
+            " surge",
+            " suitable",
+            " begun"
+          ],
+          "suppresses": [
+            "-medium",
+            "ders",
+            " subsequent",
+            "ler",
+            " perpet",
+            "\u4e0b\u6765\u7684",
+            "\u4ec5\u6709",
+            " subsequently"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 2519,
+          "score": 0.0003756736114155501,
+          "promotes": [
+            " waters",
+            " directly",
+            " built",
+            " ganze",
+            "DOM",
+            " bet",
+            " kla",
+            " kne"
+          ],
+          "suppresses": [
+            "foreach",
+            " multiples",
+            "ificant",
+            " barbecue",
+            "orte",
+            " Heights",
+            "pais",
+            " Pil"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 5951,
+          "score": 0.0003838747215922922,
+          "promotes": [
+            "-del",
+            "(exp",
+            " (\u00a3",
+            "ova",
+            "Slice",
+            "/movie",
+            "bers",
+            " Choi"
+          ],
+          "suppresses": [
+            " deactivate",
+            "VERT",
+            " relations",
+            " Bav",
+            " reproduced",
+            " Bakan",
+            "\u6284",
+            " constitution"
+          ]
+        },
+        {
+          "layer": 0,
+          "neuron": 2358,
+          "score": 0.00037673665792681277,
+          "promotes": [
+            " topp",
+            "igo",
+            " Promotion",
+            " leaning",
+            " Wants",
+            " Requests",
+            " Underground",
+            " luxe"
+          ],
+          "suppresses": [
+            "ac",
+            " reimb",
+            " Pir",
+            " clear",
+            "ure",
+            " m",
+            "cons",
+            "lez"
+          ]
+        },
+        {
+          "layer": 0,
+          "neuron": 837,
+          "score": 0.00039833225309848785,
+          "promotes": [
+            ")m",
+            "'){",
+            "smtp",
+            "Blocking",
+            "GRP",
+            "MPI",
+            " '-')",
+            " detr"
+          ],
+          "suppresses": [
+            "ivan",
+            "rightarrow",
+            " surely",
+            " optim",
+            "\u7684\u65b9\u5411",
+            " pros",
+            " orth",
+            "\u5ef6\u957f"
+          ]
+        },
+        {
+          "layer": 0,
+          "neuron": 2959,
+          "score": 0.0003327196463942528,
+          "promotes": [
+            "acs",
+            " handed",
+            " inaccessible",
+            "ast",
+            " unnecessary",
+            "Educ",
+            "ament",
+            "educ"
+          ],
+          "suppresses": [
+            " Lust",
+            " Liv",
+            "Context",
+            "/Form",
+            " pleaded",
+            " lit",
+            " flex",
+            "\ufffd\ufffd"
+          ]
+        },
+        {
+          "layer": 0,
+          "neuron": 1201,
+          "score": 0.00032100387034006417,
+          "promotes": [
+            " Bounty",
+            " Game",
+            "Materials",
+            " Dorm",
+            "\u5e74\u5f00\u59cb",
+            " Tos",
+            " Diego",
+            " Delay"
+          ],
+          "suppresses": [
+            " superst",
+            "\ufffd",
+            "\u4e0d\u5931",
+            " profoundly",
+            "allo",
+            "}{$",
+            "creative",
+            "(ad"
+          ]
+        },
+        {
+          "layer": 0,
+          "neuron": 2609,
+          "score": 0.00035613428917713463,
+          "promotes": [
+            " retard",
+            "eman",
+            " terminates",
+            " modulus",
+            " presumed",
+            "FLOAT",
+            " mock",
+            "\ufffd"
+          ],
+          "suppresses": [
+            "rial",
+            "ali",
+            " \u00bb\n\n",
+            " Pagination",
+            " NW",
+            "/articles",
+            "acci",
+            "(|"
+          ]
+        },
+        {
+          "layer": 0,
+          "neuron": 991,
+          "score": 0.0004068561247549951,
+          "promotes": [
+            " Mercer",
+            " Semantic",
+            " Dress",
+            " Koh",
+            " posed",
+            "enta",
+            "aset",
+            "Custom"
+          ],
+          "suppresses": [
+            "\u6765\u56de",
+            " likewise",
+            "uate",
+            "lik",
+            "utions",
+            "\u5b57\u6837",
+            " instantaneous",
+            "\u73ed\u7ea7"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 5912,
+          "score": 0.0004274237435311079,
+          "promotes": [
+            " magic",
+            "magic",
+            "utch",
+            " constant",
+            " populated",
+            " decom",
+            " asympt",
+            " Dur"
+          ],
+          "suppresses": [
+            " thereof",
+            " limb",
+            " politely",
+            "stops",
+            " quo",
+            " diligently",
+            " tol",
+            "-flex"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 713,
+          "score": 0.00020509763271547854,
+          "promotes": [
+            " Orig",
+            "ota",
+            " vide",
+            " noticeably",
+            " hunting",
+            " bor",
+            " Spr",
+            " inform"
+          ],
+          "suppresses": [
+            " reversible",
+            "/controllers",
+            " detr",
+            "\u80de",
+            " orthogonal",
+            "\u061f",
+            "etheless",
+            "\ufffd\ufffd"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 5456,
+          "score": 0.0003085495554842055,
+          "promotes": [
+            "vl",
+            " Yun",
+            "edy",
+            " DirectX",
+            "ed",
+            "aba",
+            " Nav",
+            "vo"
+          ],
+          "suppresses": [
+            " heav",
+            " apologise",
+            " framed",
+            " darken",
+            "ild",
+            "avigator",
+            " black",
+            " ourselves"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 3872,
+          "score": 0.000386073807021603,
+          "promotes": [
+            " criticize",
+            " clap",
+            " studs",
+            "\\-",
+            " Cert",
+            "ECT",
+            " dys",
+            "Entities"
+          ],
+          "suppresses": [
+            " family",
+            " retrieved",
+            "\u74dc",
+            " laure",
+            " acquired",
+            "multiple",
+            " tender",
+            " Kas"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 4196,
+          "score": 0.000267137453192845,
+          "promotes": [
+            "{\n",
+            " non",
+            " both",
+            " c",
+            " human",
+            " fall",
+            " m",
+            "assert"
+          ],
+          "suppresses": [
+            " Beds",
+            " popul",
+            " Tabs",
+            " Esper",
+            " simil",
+            " obligation",
+            " inserts",
+            " reprint"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 2481,
+          "score": 0.00020166956528555602,
+          "promotes": [
+            " advertised",
+            "emb",
+            "iqu",
+            " Steering",
+            " thicker",
+            "\u514d\u8d23",
+            " Factor",
+            ".github"
+          ],
+          "suppresses": [
+            "inspection",
+            " Son",
+            " clearing",
+            "free",
+            " visuals",
+            " w",
+            " defending",
+            "Ke"
+          ]
+        },
+        {
+          "layer": 4,
+          "neuron": 4270,
+          "score": 0.00026163842994719744,
+          "promotes": [
+            " TAG",
+            " Tel",
+            "ema",
+            " TLC",
+            "-fix",
+            "chalk",
+            "owards",
+            " biased"
+          ],
+          "suppresses": [
+            "FN",
+            "Architecture",
+            "CSI",
+            " depress",
+            " spotting",
+            " Dive",
+            "\u4e00\u53ea",
+            " naming"
+          ]
+        },
+        {
+          "layer": 4,
+          "neuron": 3370,
+          "score": 0.0003057904541492462,
+          "promotes": [
+            " converged",
+            " Br",
+            " dysfunction",
+            " Bradley",
+            " denominator",
+            " convergence",
+            "\u6536\u655b",
+            " denomin"
+          ],
+          "suppresses": [
+            "night",
+            "ko",
+            " Either",
+            "ircraft",
+            "onom",
+            "](\"",
+            "ament",
+            "\u6ce8\u5165"
+          ]
+        },
+        {
+          "layer": 4,
+          "neuron": 1199,
+          "score": 0.0003477118443697691,
+          "promotes": [
+            " cvs",
+            "kan",
+            "efd",
+            "alah",
+            "ynthesis",
+            ".maximum",
+            " safest",
+            "ket"
+          ],
+          "suppresses": [
+            " Base",
+            " Side",
+            " perverse",
+            "oard",
+            "faction",
+            "(Float",
+            " numerator",
+            "-side"
+          ]
+        },
+        {
+          "layer": 14,
+          "neuron": 2969,
+          "score": 0.0003083202464040369,
+          "promotes": [
+            " safely",
+            "/e",
+            " prioritize",
+            " dagger",
+            "(j",
+            " consec",
+            " fittings",
+            "RSS"
+          ],
+          "suppresses": [
+            " spiked",
+            " boosted",
+            " Identifier",
+            "Boost",
+            "Kid",
+            "inds",
+            "accum",
+            " selectors"
+          ]
+        },
+        {
+          "layer": 14,
+          "neuron": 1820,
+          "score": 0.00023857135965954512,
+          "promotes": [
+            " attenu",
+            " Lesson",
+            "\u503e\u5411",
+            " Jacqu",
+            " Gef",
+            "ums",
+            "ues",
+            "Cond"
+          ],
+          "suppresses": [
+            " speculated",
+            " Brilliant",
+            " vistas",
+            " zer",
+            "(pair",
+            " quoted",
+            " alternatively",
+            "auer"
+          ]
+        },
+        {
+          "layer": 14,
+          "neuron": 3001,
+          "score": 0.00020907768339384347,
+          "promotes": [
+            " Supporting",
+            "acman",
+            " trackers",
+            "ulf",
+            "\u4e8d",
+            " fors",
+            " Gund",
+            " Karl"
+          ],
+          "suppresses": [
+            " e",
+            " lamin",
+            " factor",
+            "\u9505",
+            " ebook",
+            " aliens",
+            " laying",
+            " over"
+          ]
+        },
+        {
+          "layer": 5,
+          "neuron": 4946,
+          "score": 0.0003968962701037526,
+          "promotes": [
+            " figures",
+            " Frequency",
+            " frequency",
+            " frequ",
+            "[](",
+            "tings",
+            " [](",
+            "writing"
+          ],
+          "suppresses": [
+            " Wan",
+            "\u5f15",
+            "\u4e3e",
+            "Round",
+            " palms",
+            "Expl",
+            "Choices",
+            " occasions"
+          ]
+        },
+        {
+          "layer": 5,
+          "neuron": 3863,
+          "score": 0.0003065017517656088,
+          "promotes": [
+            " continu",
+            " customized",
+            " infinitely",
+            "xmm",
+            "-none",
+            " custom",
+            ":mm",
+            "-fat"
+          ],
+          "suppresses": [
+            "iced",
+            "British",
+            " names",
+            " naming",
+            "2",
+            " defend",
+            "BAL",
+            "\u53e5"
+          ]
+        },
+        {
+          "layer": 5,
+          "neuron": 3678,
+          "score": 0.00019911100389435887,
+          "promotes": [
+            "etz",
+            " Rene",
+            "oui",
+            " sut",
+            " extr",
+            " Factors",
+            "(sec",
+            "-Christian"
+          ],
+          "suppresses": [
+            " field",
+            " satisfying",
+            " true",
+            " trimest",
+            " {(",
+            " substant",
+            " possesses",
+            " Jim"
+          ]
+        },
+        {
+          "layer": 11,
+          "neuron": 1266,
+          "score": 0.000341610488248989,
+          "promotes": [
+            " typeof",
+            " decltype",
+            " wag",
+            "nds",
+            " Tier",
+            "enheim",
+            " abducted",
+            "iah"
+          ],
+          "suppresses": [
+            " effect",
+            "\\n",
+            " programmed",
+            "-com",
+            " discrepancy",
+            " model",
+            "emb",
+            "-T"
+          ]
+        }
+      ]
+    },
+    "edge_random": {
+      "top256_layers": {
+        "2": [
+          5714,
+          806,
+          2192,
+          4091,
+          2071,
+          1603,
+          359,
+          8685,
+          6595,
+          5434,
+          4104,
+          5250,
+          4571,
+          7927,
+          7338,
+          2629,
+          1358,
+          8329,
+          6915,
+          1014,
+          6890,
+          1723,
+          3035,
+          7818,
+          6639,
+          6829,
+          5049,
+          4245,
+          3079,
+          8926,
+          4735,
+          8009,
+          2659,
+          1543,
+          6490,
+          6744,
+          5604,
+          7987,
+          2780,
+          1117,
+          8567,
+          4780,
+          7004,
+          5775,
+          8010,
+          2089,
+          6881,
+          4731,
+          2817,
+          5544,
+          6057,
+          5453,
+          3097,
+          2702,
+          5102,
+          921,
+          7217,
+          5895,
+          6954,
+          1505,
+          5726,
+          8271,
+          4222,
+          6559,
+          1011,
+          6822,
+          7791,
+          4063,
+          8635,
+          6230,
+          2555,
+          310,
+          6475,
+          1761,
+          7622,
+          7532,
+          1787,
+          8036,
+          5818,
+          3465,
+          4336,
+          4474,
+          1409,
+          5630,
+          5699,
+          7219,
+          356,
+          728,
+          8599,
+          1215,
+          3928
+        ],
+        "26": [
+          2908,
+          7035,
+          4295
+        ],
+        "1": [
+          8145,
+          6002,
+          6989,
+          4671,
+          6265,
+          4810,
+          5392,
+          5802,
+          5162,
+          1740,
+          8871,
+          8337,
+          1931,
+          8616,
+          2662,
+          7824,
+          7620,
+          3440,
+          8765,
+          4324,
+          6085,
+          3950,
+          5596,
+          5246,
+          3039,
+          6191,
+          1292,
+          7788,
+          8514,
+          8122,
+          8911,
+          4331,
+          8918,
+          4676,
+          2858,
+          2211,
+          5018,
+          5222,
+          8150,
+          3658,
+          1348,
+          5944
+        ],
+        "27": [
+          4857,
+          4763,
+          7808
+        ],
+        "4": [
+          2959,
+          1475,
+          4111,
+          2795,
+          2346,
+          7650,
+          2992,
+          8351,
+          5253,
+          2821,
+          5851,
+          2612,
+          2807
+        ],
+        "3": [
+          2965,
+          3072,
+          314,
+          4478,
+          301,
+          5192,
+          3410,
+          5611,
+          2309,
+          8352,
+          6338,
+          8682,
+          1602,
+          790,
+          8749,
+          1469,
+          5079,
+          6780,
+          7102,
+          2560,
+          4910,
+          5823,
+          8531,
+          793,
+          443,
+          5670,
+          7541,
+          5266,
+          153,
+          6758,
+          3671,
+          4140,
+          1927,
+          2019,
+          1134,
+          4310,
+          4747,
+          3275,
+          2576,
+          7466,
+          7643,
+          2795
+        ],
+        "7": [
+          6146,
+          4210,
+          2796,
+          1505,
+          289,
+          609,
+          8747,
+          3579,
+          5975,
+          817,
+          2880,
+          6690,
+          1628,
+          4212
+        ],
+        "20": [
+          2833,
+          3627
+        ],
+        "21": [
+          2108,
+          7386,
+          7113,
+          1516,
+          5428,
+          2874,
+          6329,
+          3407
+        ],
+        "6": [
+          5650,
+          194,
+          6840,
+          4252,
+          6832
+        ],
+        "19": [
+          7406,
+          8349,
+          2014,
+          8107,
+          4995
+        ],
+        "8": [
+          600,
+          2266
+        ],
+        "0": [
+          8199,
+          999,
+          2489,
+          4044,
+          5943,
+          2516,
+          6350,
+          8401,
+          3303,
+          2208,
+          8036,
+          8935,
+          8364,
+          5528
+        ],
+        "12": [
+          4455,
+          443
+        ],
+        "16": [
+          352,
+          7087
+        ],
+        "5": [
+          6445,
+          2174,
+          1084,
+          6692
+        ],
+        "14": [
+          1976
+        ],
+        "11": [
+          4216
+        ],
+        "17": [
+          4386
+        ],
+        "18": [
+          6903
+        ]
+      },
+      "layer_score_mass": {
+        "0": 7.86530876159668,
+        "1": 7.626286029815674,
+        "2": 8.11029052734375,
+        "3": 8.193962097167969,
+        "4": 8.167502403259277,
+        "5": 8.19678783416748,
+        "6": 8.20386791229248,
+        "7": 8.31753158569336,
+        "8": 8.202203750610352,
+        "9": 8.165159225463867,
+        "10": 8.13032341003418,
+        "11": 8.121390342712402,
+        "12": 8.128787994384766,
+        "13": 8.111620903015137,
+        "14": 8.095064163208008,
+        "15": 8.134931564331055,
+        "16": 8.101866722106934,
+        "17": 8.140679359436035,
+        "18": 8.155241012573242,
+        "19": 8.245004653930664,
+        "20": 8.158990859985352,
+        "21": 8.20738410949707,
+        "22": 8.182422637939453,
+        "23": 8.129975318908691,
+        "24": 8.126134872436523,
+        "25": 8.159883499145508,
+        "26": 8.12051010131836,
+        "27": 7.915505886077881
+      },
+      "logit_lens_sample": [
+        {
+          "layer": 2,
+          "neuron": 5714,
+          "score": 0.0003554781142156571,
+          "promotes": [
+            "..\"",
+            "\"g",
+            "-controller",
+            " freed",
+            " !\"",
+            " {\\\n",
+            "-ln",
+            "-vs"
+          ],
+          "suppresses": [
+            " equations",
+            "\u00a0",
+            " equation",
+            " Equ",
+            " sur",
+            " Lag",
+            "Equ",
+            ";"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 806,
+          "score": 0.0003567334497347474,
+          "promotes": [
+            " equations",
+            " equation",
+            " Lag",
+            " Equ",
+            ";",
+            "arch",
+            " equ",
+            " equally"
+          ],
+          "suppresses": [
+            " freed",
+            " {\\\n",
+            "-\"",
+            " dumpsters",
+            "..\"",
+            " yelled",
+            " !\"",
+            " almond"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 2192,
+          "score": 0.0001534156472189352,
+          "promotes": [
+            " diffuse",
+            "\u4e2d\u56fd\u961f",
+            "\f",
+            " limit",
+            " respectful",
+            "peng",
+            "ymbols",
+            "ought"
+          ],
+          "suppresses": [
+            " Miranda",
+            "voices",
+            " niche",
+            "*this",
+            "[state",
+            "\u5bb3",
+            "UMENT",
+            " seasoned"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 4091,
+          "score": 0.00019162107491865754,
+          "promotes": [
+            "pro",
+            " DES",
+            "Pro",
+            " Pro",
+            "lide",
+            "\u9001\u5230",
+            "Tor",
+            " Dish"
+          ],
+          "suppresses": [
+            "ted",
+            " mor",
+            " Occ",
+            "-building",
+            " erected",
+            "pte",
+            " off",
+            "manuel"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 2071,
+          "score": 0.0001204766595037654,
+          "promotes": [
+            "erness",
+            "rab",
+            "zee",
+            "heroes",
+            "-capital",
+            " Rename",
+            "-hero",
+            "-leading"
+          ],
+          "suppresses": [
+            ",",
+            "en",
+            " spatial",
+            "-",
+            " mut",
+            "+",
+            " blue",
+            "/"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 1603,
+          "score": 0.00016509655688423663,
+          "promotes": [
+            " fridge",
+            "ivy",
+            "aml",
+            "_logical",
+            "avo",
+            "Verbose",
+            "\u8d70\u5eca",
+            "qt"
+          ],
+          "suppresses": [
+            "ieties",
+            " selections",
+            " Memorial",
+            " excludes",
+            "ynamo",
+            "\u5c5e",
+            "hn",
+            "zel"
+          ]
+        },
+        {
+          "layer": 26,
+          "neuron": 2908,
+          "score": 0.0002978159755002707,
+          "promotes": [
+            " styles",
+            " style",
+            " dead",
+            " today",
+            " front",
+            " damp",
+            " forgotten",
+            "Layout"
+          ],
+          "suppresses": [
+            " Tristan",
+            "igned",
+            " repaired",
+            "Compose",
+            "sh",
+            "\u6838\u7b97",
+            "Offsets",
+            "_slice"
+          ]
+        },
+        {
+          "layer": 26,
+          "neuron": 7035,
+          "score": 0.00029947940493002534,
+          "promotes": [
+            "igned",
+            " meshes",
+            "flix",
+            " lunches",
+            " barber",
+            "?',\n",
+            "f",
+            "|m"
+          ],
+          "suppresses": [
+            " (",
+            " everywhere",
+            " overall",
+            " corridors",
+            " largely",
+            " counter",
+            " globally",
+            " nowhere"
+          ]
+        },
+        {
+          "layer": 26,
+          "neuron": 4295,
+          "score": 0.00016262878489214927,
+          "promotes": [
+            " |=",
+            " (",
+            " Cynthia",
+            " research",
+            " classifications",
+            " |",
+            "classification",
+            " h"
+          ],
+          "suppresses": [
+            " intervened",
+            "tons",
+            " Sommer",
+            " tendency",
+            "KS",
+            " dokument",
+            " Dub",
+            ")'),"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8145,
+          "score": 0.00034587705158628523,
+          "promotes": [
+            ":function",
+            " whatsapp",
+            " privat",
+            "amide",
+            "\"g",
+            ":)\n",
+            " localize",
+            " characterize"
+          ],
+          "suppresses": [
+            " equations",
+            " equ",
+            " Lag",
+            " equation",
+            " effect",
+            " reg",
+            " otherwise",
+            "\u00a0"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 6002,
+          "score": 0.00014989760529715568,
+          "promotes": [
+            "anz",
+            " potential",
+            "Separ",
+            "Ult",
+            " unlimited",
+            " Mutual",
+            " Potential",
+            "\u800c"
+          ],
+          "suppresses": [
+            " Bars",
+            " $?",
+            " Smoke",
+            "pane",
+            "(IS",
+            " accordingly",
+            "onen",
+            "apy"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 6989,
+          "score": 0.0003352488565724343,
+          "promotes": [
+            " lid",
+            "izer",
+            "\u00f1as",
+            "USES",
+            " Outer",
+            "lessons",
+            " amplify",
+            "venge"
+          ],
+          "suppresses": [
+            " math",
+            " equations",
+            " equation",
+            " Lag",
+            " maths",
+            " poles",
+            " frequency",
+            " Blogs"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 4671,
+          "score": 0.00014586483302991837,
+          "promotes": [
+            " really",
+            "-strip",
+            " miss",
+            "_flow",
+            "ENTITY",
+            " Seymour",
+            " Ding",
+            "egis"
+          ],
+          "suppresses": [
+            " comparative",
+            " rates",
+            " Latest",
+            " Granny",
+            " Equ",
+            "box",
+            "%/",
+            " equ"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 6265,
+          "score": 0.00016553163004573435,
+          "promotes": [
+            "\u76f8\u90bb",
+            " minute",
+            " Ne",
+            " members",
+            " cycle",
+            " per",
+            "-transfer",
+            "<|endoftext|>"
+          ],
+          "suppresses": [
+            "ensburg",
+            "%!",
+            "utes",
+            "olland",
+            " everything",
+            "illion",
+            " Banner",
+            "ula"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 4810,
+          "score": 0.0001566169667057693,
+          "promotes": [
+            "-commit",
+            " sewing",
+            " extinct",
+            " XD",
+            "Submitting",
+            " subsidiaries",
+            "shit",
+            "\u4e00\u4ee3"
+          ],
+          "suppresses": [
+            " clue",
+            " access",
+            " an",
+            ":\n\n",
+            ":\n",
+            " swing",
+            "\u518d\u52a0\u4e0a",
+            " to"
+          ]
+        },
+        {
+          "layer": 27,
+          "neuron": 4857,
+          "score": 0.0003605771344155073,
+          "promotes": [
+            " first",
+            " identity",
+            "1",
+            " plate",
+            " lay",
+            " lies",
+            " Identity",
+            "First"
+          ],
+          "suppresses": [
+            " \\(",
+            "\u2013\n\n",
+            " ).\n\n",
+            "\".\n\n\n\n",
+            ".\");\n\n",
+            " ),\n\n",
+            "\uff1a\n\n",
+            "\\("
+          ]
+        },
+        {
+          "layer": 27,
+          "neuron": 4763,
+          "score": 0.0002964525483548641,
+          "promotes": [
+            " \\(",
+            "\\(",
+            " $",
+            " $$",
+            "\\[",
+            " \\$",
+            " \\",
+            " ("
+          ],
+          "suppresses": [
+            " indexes",
+            "-testing",
+            ":date",
+            "*\r\n",
+            " slew",
+            "*out",
+            " ^.",
+            " catchy"
+          ]
+        },
+        {
+          "layer": 27,
+          "neuron": 7808,
+          "score": 0.0002809063298627734,
+          "promotes": [
+            "?'\n\n",
+            "gil",
+            " playa",
+            ".''\n\n",
+            "/moment",
+            " =\",",
+            " clen",
+            " N\u00f3"
+          ],
+          "suppresses": [
+            ",",
+            "\n",
+            " (",
+            ":",
+            ".",
+            "(",
+            " ",
+            "\u00a0"
+          ]
+        },
+        {
+          "layer": 4,
+          "neuron": 2959,
+          "score": 0.0001665519375819713,
+          "promotes": [
+            "\u70b9\u591a",
+            " step",
+            " difficulty",
+            " water",
+            "Rent",
+            "\u8840\u7ba1",
+            " layer",
+            " tier"
+          ],
+          "suppresses": [
+            " interchange",
+            " exchange",
+            "<?",
+            " candid",
+            "indle",
+            " Cruz",
+            "ouch",
+            "hill"
+          ]
+        },
+        {
+          "layer": 4,
+          "neuron": 1475,
+          "score": 0.0001758792350301519,
+          "promotes": [
+            "by",
+            " Play",
+            "mess",
+            "AE",
+            " best",
+            "\u5976\u5976",
+            "well",
+            " happen"
+          ],
+          "suppresses": [
+            "\"w",
+            "chet",
+            ")set",
+            "-platform",
+            ")!\n",
+            "-dem",
+            "-location",
+            "ifique"
+          ]
+        },
+        {
+          "layer": 4,
+          "neuron": 4111,
+          "score": 0.0001771138922777027,
+          "promotes": [
+            " Mick",
+            " Norton",
+            " Crossing",
+            " Suz",
+            " Included",
+            "umerator",
+            "\u53ea\u5269\u4e0b",
+            " Shannon"
+          ],
+          "suppresses": [
+            " gonna",
+            " localhost",
+            "=\");\n",
+            ":System",
+            " baj",
+            " occupy",
+            " tightly",
+            " PANEL"
+          ]
+        },
+        {
+          "layer": 4,
+          "neuron": 2795,
+          "score": 0.00016958250489551574,
+          "promotes": [
+            "}{$",
+            "loff",
+            "oscope",
+            "imated",
+            " Lod",
+            " regenerate",
+            "classified",
+            " Kre"
+          ],
+          "suppresses": [
+            "gt",
+            " gap",
+            " computational",
+            " much",
+            " Gauss",
+            "t",
+            " public",
+            " av"
+          ]
+        },
+        {
+          "layer": 4,
+          "neuron": 2346,
+          "score": 0.00019651014008559287,
+          "promotes": [
+            " entr",
+            "\",(",
+            "Scalars",
+            " shade",
+            " scholar",
+            "carry",
+            " Chatt",
+            " intellectually"
+          ],
+          "suppresses": [
+            "\u5f39",
+            "prob",
+            "\u8fd9\u6837",
+            " swallow",
+            "\u4e13\u8f91",
+            " incred",
+            " Lives",
+            " #\n\n"
+          ]
+        },
+        {
+          "layer": 4,
+          "neuron": 7650,
+          "score": 0.00018173156422562897,
+          "promotes": [
+            "far",
+            "lingen",
+            " Welfare",
+            " far",
+            "unless",
+            "\u6f02",
+            "pac",
+            " trope"
+          ],
+          "suppresses": [
+            "\u6240\u4ee5\u4ed6",
+            "idual",
+            " \ufffd",
+            "\u53e3",
+            "infer",
+            " electr",
+            " Gabri",
+            " Wa"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 2965,
+          "score": 0.00015867745969444513,
+          "promotes": [
+            "cko",
+            "increment",
+            "ongs",
+            "\u524d\u8fdb",
+            " Waiting",
+            "casting",
+            "\u504f\u4f4e",
+            "bih"
+          ],
+          "suppresses": [
+            " startup",
+            " Memphis",
+            " Express",
+            " ____",
+            " Expr",
+            " Venus",
+            "/or",
+            "utherford"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 3072,
+          "score": 0.00015952512330841273,
+          "promotes": [
+            " Zam",
+            " Lemon",
+            "Le",
+            " towns",
+            " labelled",
+            " Internal",
+            " Glenn",
+            " Le"
+          ],
+          "suppresses": [
+            "ivant",
+            " respects",
+            " operand",
+            " stencil",
+            "-guard",
+            " away",
+            "ilion",
+            "imei"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 314,
+          "score": 0.0001605279539944604,
+          "promotes": [
+            "\u4f46\u5b83",
+            " separately",
+            " alternatives",
+            "-playing",
+            "\u904d",
+            " play",
+            " plausible",
+            " accelerate"
+          ],
+          "suppresses": [
+            " Voll",
+            " Schro",
+            " Dro",
+            " Allocation",
+            "contrast",
+            "counter",
+            " _\n\n",
+            "iro"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 4478,
+          "score": 0.00019352741946931928,
+          "promotes": [
+            " distinctly",
+            " discre",
+            " slashed",
+            " ostr",
+            " genuinely",
+            " }\n\n\n\n",
+            " footing",
+            "cki"
+          ],
+          "suppresses": [
+            " decision",
+            " pop",
+            " pipeline",
+            " POP",
+            " rule",
+            " expected",
+            " rules",
+            "-rule"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 301,
+          "score": 0.00015142300981096923,
+          "promotes": [
+            " Middleton",
+            " remotely",
+            " overl",
+            "contents",
+            "DSL",
+            "\u5bf9\u63a5",
+            " Morris",
+            " placement"
+          ],
+          "suppresses": [
+            " Lambert",
+            " Aud",
+            " calend",
+            "\u65e5\u62a5",
+            " Arb",
+            " prod",
+            " sog",
+            " meanwhile"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 5192,
+          "score": 0.0001685891766101122,
+          "promotes": [
+            "cq",
+            " Abuse",
+            "c",
+            "ives",
+            " disclose",
+            "-rating",
+            "reports",
+            "esc"
+          ],
+          "suppresses": [
+            "  \n  \n",
+            "immers",
+            "smart",
+            " trunk",
+            " uninitialized",
+            ".Options",
+            "authorized",
+            "ogene"
+          ]
+        },
+        {
+          "layer": 7,
+          "neuron": 6146,
+          "score": 0.00020357959147077054,
+          "promotes": [
+            "acular",
+            " cutter",
+            "_calls",
+            " RSVP",
+            "ceph",
+            " enthusiast",
+            "~=",
+            "/moment"
+          ],
+          "suppresses": [
+            " gre",
+            "Sm",
+            "ame",
+            " Subcommittee",
+            "\u4e00\u4e2a\u5c0f",
+            " Internet",
+            " Thunder",
+            "aller"
+          ]
+        },
+        {
+          "layer": 7,
+          "neuron": 4210,
+          "score": 0.00022693932987749577,
+          "promotes": [
+            " elsewhere",
+            "\u6700\u540e\u4e00\u4e2a",
+            "exam",
+            " Dep",
+            " clock",
+            " Sham",
+            "\u767e\u5206\u4e4b",
+            " Independent"
+          ],
+          "suppresses": [
+            "roe",
+            " nucleus",
+            "imer",
+            " younger",
+            "ford",
+            "evin",
+            "-na",
+            " mong"
+          ]
+        },
+        {
+          "layer": 7,
+          "neuron": 2796,
+          "score": 0.00020820133795496076,
+          "promotes": [
+            "otope",
+            " Estimates",
+            "estimate",
+            "iste",
+            "estimated",
+            " fle",
+            "dds",
+            "}}},\n"
+          ],
+          "suppresses": [
+            "\u00a0",
+            " purposes",
+            " sid",
+            " early",
+            " checks",
+            " Shr",
+            " checking",
+            " fullest"
+          ]
+        },
+        {
+          "layer": 7,
+          "neuron": 1505,
+          "score": 0.0001872717693913728,
+          "promotes": [
+            " fists",
+            " cancell",
+            " Donate",
+            " \"))",
+            "Fallback",
+            "MARK",
+            " Hak",
+            "[]\""
+          ],
+          "suppresses": [
+            " increase",
+            " increases",
+            " figur",
+            "\u7efc\u5408",
+            " P",
+            " wavelengths",
+            " simultaneous",
+            " ratios"
+          ]
+        },
+        {
+          "layer": 7,
+          "neuron": 289,
+          "score": 0.00021178919996600598,
+          "promotes": [
+            " presentation",
+            "representation",
+            "classification",
+            " maj",
+            " Colleg",
+            " oblig",
+            "iners",
+            " Bolton"
+          ],
+          "suppresses": [
+            " exchange",
+            " double",
+            "Exchange",
+            " recursively",
+            "isky",
+            " bootstrap",
+            ".Double",
+            "aru"
+          ]
+        },
+        {
+          "layer": 7,
+          "neuron": 609,
+          "score": 0.00019634132331702858,
+          "promotes": [
+            " Dixon",
+            " intimid",
+            " Bundle",
+            " Sachs",
+            " inher",
+            " Deal",
+            "-pack",
+            " uncertainty"
+          ],
+          "suppresses": [
+            " snake",
+            " uphill",
+            "/input",
+            " rarely",
+            " Balanced",
+            "icode",
+            " Whit",
+            " desires"
+          ]
+        }
+      ]
+    },
+    "boxed_only": {
+      "top256_layers": {
+        "2": [
+          5737,
+          788,
+          978,
+          5778,
+          853,
+          985,
+          5672,
+          5651,
+          916,
+          979,
+          5754,
+          5774,
+          5765,
+          934,
+          1010,
+          5806,
+          959,
+          5850,
+          928,
+          5792,
+          992,
+          923,
+          5659,
+          5731,
+          5773,
+          5829,
+          804,
+          981,
+          5697,
+          5648,
+          838,
+          836,
+          980,
+          883,
+          994,
+          5852,
+          5663,
+          5836,
+          5684,
+          790,
+          5798,
+          776,
+          5696,
+          5736,
+          5770,
+          846,
+          973,
+          5874,
+          854,
+          840,
+          818,
+          949,
+          795,
+          5677,
+          5800,
+          5761,
+          5775,
+          5652,
+          1019,
+          963,
+          5675,
+          828,
+          926,
+          5848,
+          5819,
+          5743,
+          797,
+          5879,
+          816,
+          961,
+          996,
+          958,
+          5725,
+          5884,
+          857,
+          783,
+          5719,
+          976,
+          5861,
+          5646,
+          5655,
+          932,
+          944,
+          977,
+          813,
+          5649,
+          904,
+          912,
+          5664,
+          819,
+          880,
+          5645,
+          5824,
+          5745,
+          962,
+          786,
+          807,
+          5803,
+          5788,
+          990,
+          5837,
+          5869,
+          5636,
+          5727,
+          5878,
+          5882,
+          5749,
+          823,
+          875,
+          874,
+          805,
+          947,
+          5855,
+          5724,
+          5739,
+          5851,
+          899,
+          5870,
+          5833,
+          878,
+          862,
+          929,
+          5808,
+          894,
+          5723,
+          810,
+          5751,
+          5676,
+          5640,
+          5660,
+          935,
+          971,
+          5804,
+          993,
+          5647,
+          5714,
+          5764,
+          5784,
+          5653,
+          941,
+          5732,
+          5669,
+          1012,
+          5760,
+          1009,
+          933,
+          806,
+          937,
+          921,
+          975,
+          815,
+          834,
+          5789,
+          5748,
+          5818,
+          897,
+          5866,
+          5846,
+          784,
+          831,
+          1007,
+          5741,
+          833,
+          1004,
+          5681,
+          825,
+          5815,
+          5841,
+          915,
+          848,
+          5699,
+          5671,
+          5832,
+          5705,
+          789,
+          867,
+          778,
+          1003,
+          5766,
+          773,
+          952,
+          5637,
+          986,
+          5750,
+          922,
+          843,
+          5657,
+          872,
+          969,
+          5716,
+          5742,
+          999,
+          5821,
+          5685,
+          5822,
+          5708,
+          5871,
+          5744,
+          5654,
+          780,
+          951,
+          808,
+          785,
+          5642,
+          5673,
+          827,
+          5746,
+          930,
+          901,
+          946,
+          997,
+          900,
+          5791,
+          5717,
+          5844,
+          966,
+          965,
+          972,
+          1023,
+          890,
+          5857,
+          5689,
+          3240,
+          5701,
+          769,
+          967,
+          5854,
+          5881,
+          893,
+          782,
+          770,
+          8267
+        ],
+        "1": [
+          8177,
+          8029,
+          8089,
+          8182,
+          7994,
+          8071,
+          8067,
+          7946,
+          8154,
+          1375,
+          4852,
+          7942,
+          1750,
+          1419,
+          8145,
+          3716,
+          6930,
+          7037,
+          7099,
+          4623,
+          7077,
+          2270,
+          6945
+        ],
+        "0": [
+          837
+        ]
+      },
+      "layer_score_mass": {
+        "0": 10.663972854614258,
+        "1": 11.8306303024292,
+        "2": 12.625969886779785,
+        "3": 10.62618350982666,
+        "4": 10.496459007263184,
+        "5": 10.244865417480469,
+        "6": 9.809115409851074,
+        "7": 9.710578918457031,
+        "8": 9.466376304626465,
+        "9": 9.455248832702637,
+        "10": 9.111381530761719,
+        "11": 8.803135871887207,
+        "12": 8.714035987854004,
+        "13": 8.674867630004883,
+        "14": 8.44091796875,
+        "15": 8.334938049316406,
+        "16": 8.254874229431152,
+        "17": 8.290878295898438,
+        "18": 8.298799514770508,
+        "19": 8.32369613647461,
+        "20": 8.221756935119629,
+        "21": 8.284037590026855,
+        "22": 8.323362350463867,
+        "23": 8.23300838470459,
+        "24": 8.264444351196289,
+        "25": 8.237344741821289,
+        "26": 8.151544570922852,
+        "27": 8.448518753051758
+      },
+      "logit_lens_sample": [
+        {
+          "layer": 2,
+          "neuron": 5737,
+          "score": 0.00809671450406313,
+          "promotes": [
+            " SELECT",
+            " jelly",
+            "ersistent",
+            " Templates",
+            " stroll",
+            "logg",
+            " management",
+            " manufacture"
+          ],
+          "suppresses": [
+            "-best",
+            " presume",
+            "ery",
+            " Kath",
+            "elf",
+            "\u65e5\u51cc\u6668",
+            " Hut",
+            " shar"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 788,
+          "score": 0.0075453887693583965,
+          "promotes": [
+            "\u6307\u6570",
+            " Barbara",
+            "pad",
+            " head",
+            " Banner",
+            " Utilities",
+            " Ku",
+            " reflect"
+          ],
+          "suppresses": [
+            "els",
+            " Sto",
+            "dbl",
+            "aci",
+            "uzzle",
+            "idia",
+            " porter",
+            "IDES"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 978,
+          "score": 0.008524518460035324,
+          "promotes": [
+            "ople",
+            "ettes",
+            " transit",
+            "alesce",
+            " deluxe",
+            "lew",
+            "ather",
+            "ki"
+          ],
+          "suppresses": [
+            " Pods",
+            " bes",
+            "oner",
+            " uphill",
+            " hills",
+            " %%",
+            " spells",
+            "\u5199\u7740"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 5778,
+          "score": 0.006576850078999996,
+          "promotes": [
+            " accepts",
+            "ails",
+            "/she",
+            ">\n\n\n\n",
+            "ount",
+            " attachment",
+            " aff",
+            " buzzing"
+          ],
+          "suppresses": [
+            " reass",
+            "omatic",
+            "metic",
+            " leth",
+            " Casc",
+            " doubles",
+            "edom",
+            " standpoint"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 853,
+          "score": 0.005923738703131676,
+          "promotes": [
+            ")::",
+            "urt",
+            "rollo",
+            " lined",
+            "-about",
+            "-spot",
+            "icho",
+            "ich"
+          ],
+          "suppresses": [
+            " Guatemala",
+            " appealed",
+            " appeals",
+            "ou",
+            " residue",
+            "anth",
+            " convinc",
+            " Impress"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 985,
+          "score": 0.006470315624028444,
+          "promotes": [
+            " approximate",
+            ".inverse",
+            "fl",
+            " meaningful",
+            " Isle",
+            "\u9080\u8bf7",
+            " inverse",
+            " measured"
+          ],
+          "suppresses": [
+            "enko",
+            " stil",
+            "-Bar",
+            "\u00e9s",
+            "\u677f",
+            "\u307b\u3069",
+            "bet",
+            " GB"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8177,
+          "score": 0.003640549723058939,
+          "promotes": [
+            " Mask",
+            "dens",
+            " prior",
+            " Rub",
+            " Leslie",
+            "-table",
+            " (#",
+            "\u6210\u957f"
+          ],
+          "suppresses": [
+            " minor",
+            " aff",
+            "lc",
+            "room",
+            "apo",
+            "-aff",
+            "Mark",
+            " endangered"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8029,
+          "score": 0.001259100274182856,
+          "promotes": [
+            " Succ",
+            " panel",
+            "Regressor",
+            " spree",
+            " Serial",
+            " PGA",
+            "-bed",
+            " Panel"
+          ],
+          "suppresses": [
+            " Pont",
+            "zych",
+            "iesel",
+            " Hide",
+            " Tyson",
+            "Tac",
+            "Towards",
+            " fathers"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8089,
+          "score": 0.0034613327588886023,
+          "promotes": [
+            " Table",
+            " lev",
+            " table",
+            " Chart",
+            "-table",
+            "table",
+            "out",
+            "unlock"
+          ],
+          "suppresses": [
+            "asonic",
+            "licative",
+            "room",
+            " support",
+            "=all",
+            "etas",
+            " endangered",
+            " homo"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8182,
+          "score": 0.003545373445376754,
+          "promotes": [
+            "room",
+            "rooms",
+            "lc",
+            " minor",
+            " stirred",
+            "\u0432\u043b",
+            "eter",
+            "})}\n"
+          ],
+          "suppresses": [
+            "/basic",
+            " Rub",
+            "\u56fe\u5f62",
+            " Robin",
+            " Convers",
+            " (#",
+            "illion",
+            " Leslie"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 7994,
+          "score": 0.003439726307988167,
+          "promotes": [
+            " Attach",
+            " Table",
+            " table",
+            "dens",
+            " Convers",
+            " Robin",
+            "attach",
+            " isol"
+          ],
+          "suppresses": [
+            " homo",
+            " scare",
+            "/modal",
+            " Home",
+            " endangered",
+            " minor",
+            "rooms",
+            " kla"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8071,
+          "score": 0.0033919410780072212,
+          "promotes": [
+            " homo",
+            " minor",
+            " Home",
+            " endangered",
+            " Nest",
+            "lc",
+            " scare",
+            "room"
+          ],
+          "suppresses": [
+            " Robin",
+            " sever",
+            "Cancel",
+            "oba",
+            " isol",
+            " cancel",
+            "dens",
+            " box"
+          ]
+        },
+        {
+          "layer": 0,
+          "neuron": 837,
+          "score": 0.0002868305309675634,
+          "promotes": [
+            "zin",
+            " Arbeit",
+            " carp",
+            "kin",
+            "uren",
+            " distr",
+            "ctal",
+            ")m"
+          ],
+          "suppresses": [
+            " Independ",
+            " accum",
+            " independent",
+            " preferences",
+            " accumulated",
+            " pros",
+            " Independent",
+            " Across"
+          ]
+        }
+      ]
+    },
+    "boxed_nocode": {
+      "top256_layers": {
+        "2": [
+          5672,
+          5778,
+          985,
+          978,
+          5737,
+          5798,
+          5651,
+          904,
+          5648,
+          5806,
+          5852,
+          788,
+          5774,
+          981,
+          5882,
+          5765,
+          934,
+          5848,
+          5677,
+          5754,
+          992,
+          923,
+          853,
+          5869,
+          5878,
+          928,
+          5675,
+          5684,
+          5736,
+          973,
+          5745,
+          5649,
+          994,
+          959,
+          5731,
+          5696,
+          963,
+          976,
+          5727,
+          5725,
+          857,
+          5829,
+          961,
+          916,
+          971,
+          5663,
+          846,
+          5743,
+          836,
+          838,
+          979,
+          804,
+          962,
+          5652,
+          996,
+          5770,
+          5741,
+          5775,
+          5689,
+          5749,
+          828,
+          840,
+          5884,
+          807,
+          5874,
+          854,
+          1010,
+          5819,
+          5824,
+          816,
+          5870,
+          815,
+          1019,
+          808,
+          5800,
+          5879,
+          790,
+          862,
+          5748,
+          880,
+          5821,
+          993,
+          5647,
+          941,
+          5875,
+          5784,
+          5833,
+          5836,
+          5803,
+          5719,
+          5732,
+          5773,
+          5792,
+          5636,
+          5646,
+          980,
+          5676,
+          5673,
+          5653,
+          977,
+          926,
+          5659,
+          818,
+          5723,
+          947,
+          783,
+          776,
+          949,
+          874,
+          786,
+          894,
+          5705,
+          912,
+          937,
+          5808,
+          770,
+          795,
+          867,
+          5855,
+          810,
+          5708,
+          5761,
+          5788,
+          1004,
+          5804,
+          5640,
+          975,
+          935,
+          848,
+          3102,
+          5818,
+          5791,
+          5850,
+          5871,
+          5714,
+          841,
+          5832,
+          900,
+          915,
+          805,
+          990,
+          5851,
+          5751,
+          819,
+          806,
+          986,
+          797,
+          1018,
+          5764,
+          1003,
+          944,
+          958,
+          5642,
+          784,
+          7166,
+          780,
+          5713,
+          932,
+          1883,
+          5655,
+          5822,
+          5691,
+          5699,
+          921,
+          5632,
+          5837,
+          5697,
+          813,
+          878,
+          5739,
+          5811,
+          823,
+          5654,
+          5815,
+          5724,
+          4558,
+          349,
+          5846,
+          1009,
+          929,
+          969,
+          5681,
+          5835,
+          5766,
+          843,
+          1012
+        ],
+        "1": [
+          8029,
+          8145,
+          8177,
+          8089,
+          6989
+        ],
+        "9": [
+          8861,
+          419,
+          6013,
+          8699,
+          2569,
+          843,
+          3277,
+          5296,
+          1114,
+          5080,
+          7724,
+          5159
+        ],
+        "10": [
+          1521,
+          7187,
+          3958,
+          7622,
+          7241,
+          3716
+        ],
+        "5": [
+          3480,
+          7495,
+          1019,
+          5511
+        ],
+        "3": [
+          2769,
+          2524,
+          747,
+          7685
+        ],
+        "18": [
+          3236,
+          3508
+        ],
+        "8": [
+          5081,
+          7572,
+          6675,
+          330,
+          7573,
+          450,
+          3209,
+          1365,
+          1731,
+          222,
+          8026
+        ],
+        "7": [
+          1350,
+          6169,
+          3385,
+          1301,
+          7162,
+          933,
+          2233
+        ],
+        "6": [
+          3250,
+          2475,
+          3898,
+          8868,
+          738,
+          2381,
+          4836,
+          5448,
+          6139
+        ],
+        "4": [
+          2232,
+          6732,
+          7182,
+          5483,
+          5287
+        ],
+        "27": [
+          8318
+        ],
+        "14": [
+          5121
+        ],
+        "0": [
+          7375
+        ],
+        "16": [
+          8886
+        ],
+        "15": [
+          8330
+        ]
+      },
+      "layer_score_mass": {
+        "0": 9.481693267822266,
+        "1": 10.292359352111816,
+        "2": 11.155987739562988,
+        "3": 10.248066902160645,
+        "4": 10.592960357666016,
+        "5": 10.39273738861084,
+        "6": 10.535429000854492,
+        "7": 10.6166353225708,
+        "8": 10.502699851989746,
+        "9": 10.604957580566406,
+        "10": 9.618294715881348,
+        "11": 8.697525978088379,
+        "12": 8.701774597167969,
+        "13": 8.724409103393555,
+        "14": 8.526832580566406,
+        "15": 8.400311470031738,
+        "16": 8.263903617858887,
+        "17": 8.297250747680664,
+        "18": 8.286142349243164,
+        "19": 8.287130355834961,
+        "20": 8.205267906188965,
+        "21": 8.290587425231934,
+        "22": 8.395305633544922,
+        "23": 8.387686729431152,
+        "24": 8.398965835571289,
+        "25": 8.329657554626465,
+        "26": 8.207941055297852,
+        "27": 8.460161209106445
+      },
+      "logit_lens_sample": [
+        {
+          "layer": 2,
+          "neuron": 5672,
+          "score": 0.0049663204699754715,
+          "promotes": [
+            " '--",
+            "\u534a\u6708",
+            "Camp",
+            " Configure",
+            "enses",
+            " ERR",
+            " Grace",
+            " Acad"
+          ],
+          "suppresses": [
+            "harga",
+            "bes",
+            "aching",
+            " buck",
+            " Beans",
+            "odem",
+            "ache",
+            "OPEN"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 5778,
+          "score": 0.004466060549020767,
+          "promotes": [
+            " addressing",
+            " matched",
+            " Twilight",
+            "\u50cf",
+            " excuse",
+            " commissions",
+            " Solution",
+            " envelope"
+          ],
+          "suppresses": [
+            "_ios",
+            " [\u2026]\n\n",
+            " Linden",
+            "ansom",
+            "cant",
+            "Gun",
+            "\u65f6\u95f4\u4e3a",
+            "\u6700\u540e\u4e00\u4e2a"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 985,
+          "score": 0.004808610770851374,
+          "promotes": [
+            " Er",
+            " en",
+            "\u59d4",
+            " styl",
+            " trays",
+            "hel",
+            "Tot",
+            " `%"
+          ],
+          "suppresses": [
+            " blink",
+            " roar",
+            "-record",
+            " Module",
+            "imar",
+            " herd",
+            " Ramos",
+            "ivar"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 978,
+          "score": 0.004681134130805731,
+          "promotes": [
+            " {?}",
+            " bri",
+            " Gir",
+            " secretly",
+            " Lam",
+            " fundamentals",
+            " Hoover",
+            "bash"
+          ],
+          "suppresses": [
+            "istance",
+            "urs",
+            " Lot",
+            " \ufffd",
+            "ners",
+            " Ton",
+            " Joh",
+            " Voice"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 5737,
+          "score": 0.004159619100391865,
+          "promotes": [
+            "\\n",
+            "\u9888",
+            " mand",
+            "\u6240",
+            " twin",
+            " consec",
+            "br",
+            "reg"
+          ],
+          "suppresses": [
+            " Attr",
+            "$log",
+            "Become",
+            "$category",
+            " Sick",
+            "culture",
+            "\ud83d\ude09",
+            "\u210b"
+          ]
+        },
+        {
+          "layer": 2,
+          "neuron": 5798,
+          "score": 0.004044812638312578,
+          "promotes": [
+            " dep",
+            " Son",
+            " technology",
+            " progression",
+            " Tort",
+            "_paper",
+            " step",
+            " depart"
+          ],
+          "suppresses": [
+            "-word",
+            "Authority",
+            " Spot",
+            "fos",
+            " _$",
+            " Reno",
+            " }},\n",
+            " Pills"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8029,
+          "score": 0.0026528637390583754,
+          "promotes": [
+            " pardon",
+            "),\"",
+            " Kush",
+            "stead",
+            ");$",
+            "\u1d3a",
+            "QS",
+            " libero"
+          ],
+          "suppresses": [
+            " mix",
+            " followed",
+            "ws",
+            " draining",
+            "walker",
+            " Sierra",
+            "(es",
+            " Peters"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8145,
+          "score": 0.0004495639295782894,
+          "promotes": [
+            " captured",
+            " combination",
+            " scattered",
+            "loor",
+            " alike",
+            "(version",
+            " sweetheart",
+            " fondo"
+          ],
+          "suppresses": [
+            "gne",
+            "ument",
+            "onen",
+            "uries",
+            "\u540e\u4ee3",
+            "\u00e8le",
+            "HELP",
+            " Gur"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8177,
+          "score": 0.002768411999568343,
+          "promotes": [
+            "root",
+            "Li",
+            " Wah",
+            "-cons",
+            " legitimately",
+            " scarcity",
+            " scientific",
+            "sampling"
+          ],
+          "suppresses": [
+            " Translate",
+            " quantity",
+            " ref",
+            " turn",
+            "oves",
+            " rule",
+            " sank",
+            " Seeking"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 8089,
+          "score": 0.0025853593833744526,
+          "promotes": [
+            "root",
+            "runner",
+            "agma",
+            "edata",
+            " legitimately",
+            "adm",
+            "alue",
+            "-cons"
+          ],
+          "suppresses": [
+            " turn",
+            " job",
+            " MASS",
+            " ex",
+            " ensued",
+            " sank",
+            " __",
+            "pan"
+          ]
+        },
+        {
+          "layer": 1,
+          "neuron": 6989,
+          "score": 0.0004514672327786684,
+          "promotes": [
+            " accomplish",
+            " daytime",
+            " blended",
+            " MAC",
+            " captured",
+            "ar",
+            "\u00a2",
+            " Guys"
+          ],
+          "suppresses": [
+            "earing",
+            "ationale",
+            "IENT",
+            "uned",
+            "birth",
+            "indices",
+            "Ear",
+            "|)\n"
+          ]
+        },
+        {
+          "layer": 9,
+          "neuron": 8861,
+          "score": 0.0005995910614728928,
+          "promotes": [
+            " its",
+            " -",
+            " elbow",
+            " Its",
+            "ES",
+            " other",
+            "configured",
+            " free"
+          ],
+          "suppresses": [
+            " spilled",
+            "(Array",
+            "-Day",
+            "},'",
+            "DMI",
+            " dared",
+            "l\u00e4",
+            ")value"
+          ]
+        },
+        {
+          "layer": 9,
+          "neuron": 419,
+          "score": 0.0005991132347844541,
+          "promotes": [
+            " additional",
+            " individual",
+            "\u54c1\u5fb7",
+            "adds",
+            " evidence",
+            " periods",
+            " additionally",
+            " fool"
+          ],
+          "suppresses": [
+            "\u53ef\u4ee5\u76f4\u63a5",
+            "reet",
+            "aight",
+            "free",
+            " hardness",
+            " highlighted",
+            "MEM",
+            "\u62bd\u8c61"
+          ]
+        },
+        {
+          "layer": 9,
+          "neuron": 6013,
+          "score": 0.0004021211061626673,
+          "promotes": [
+            "retty",
+            " Daytona",
+            " testified",
+            "\u4e0e\u6b64",
+            "ouch",
+            " Dou",
+            " Denis",
+            " certify"
+          ],
+          "suppresses": [
+            " under",
+            " interchange",
+            " intersection",
+            "Under",
+            " research",
+            " univers",
+            "uth",
+            " seeking"
+          ]
+        },
+        {
+          "layer": 9,
+          "neuron": 8699,
+          "score": 0.00029687362257391214,
+          "promotes": [
+            "oko",
+            "\u4e13",
+            "ont",
+            "element",
+            " Present",
+            "uld",
+            "ia",
+            " differentiated"
+          ],
+          "suppresses": [
+            " Spirits",
+            "-Isl",
+            " brass",
+            " spirits",
+            "-\r\n",
+            "ystone",
+            "paragus",
+            "zt"
+          ]
+        },
+        {
+          "layer": 9,
+          "neuron": 2569,
+          "score": 0.00048203300684690475,
+          "promotes": [
+            "ignment",
+            " Frequency",
+            " FRE",
+            "Frequency",
+            " frequency",
+            "raction",
+            "ift",
+            " Geoffrey"
+          ],
+          "suppresses": [
+            " pack",
+            "\u6211\u4eec\u5c06",
+            " Firm",
+            " chop",
+            " result",
+            " Co",
+            " captions",
+            "irm"
+          ]
+        },
+        {
+          "layer": 9,
+          "neuron": 843,
+          "score": 0.0003955521679017693,
+          "promotes": [
+            "iber",
+            " epub",
+            "port",
+            " RVA",
+            "--[",
+            " Agent",
+            "-era",
+            "eral"
+          ],
+          "suppresses": [
+            "\u0648\u0644",
+            "\u6574\u4e2a",
+            "-moving",
+            " conduct",
+            " Riv",
+            " te",
+            " Conduct",
+            "mo"
+          ]
+        },
+        {
+          "layer": 10,
+          "neuron": 1521,
+          "score": 0.00038075470365583897,
+          "promotes": [
+            " then",
+            "um",
+            " Fast",
+            " rig",
+            " and",
+            " Sign",
+            " inter",
+            " simpl"
+          ],
+          "suppresses": [
+            "ighth",
+            "eker",
+            "}$/",
+            " everytime",
+            " Polo",
+            " startIndex",
+            " drifted",
+            " exposing"
+          ]
+        },
+        {
+          "layer": 10,
+          "neuron": 7187,
+          "score": 0.00043452021782286465,
+          "promotes": [
+            "ady",
+            " ahead",
+            " poll",
+            "^K",
+            "ulg",
+            "uh",
+            " front",
+            "upp"
+          ],
+          "suppresses": [
+            " Bav",
+            "Young",
+            " Young",
+            " underage",
+            " Zhou",
+            " Rio",
+            "/sl",
+            " scal"
+          ]
+        },
+        {
+          "layer": 10,
+          "neuron": 3958,
+          "score": 0.00028552484582178295,
+          "promotes": [
+            " Rey",
+            " stems",
+            " Juice",
+            "\u51e0\u6b65",
+            "\u758f",
+            " last",
+            "efore",
+            "tempt"
+          ],
+          "suppresses": [
+            " unordered",
+            " Anything",
+            "\u540c\u671f",
+            ".cc",
+            "worth",
+            " dile",
+            " eligibility",
+            "\u62bd\u68c0"
+          ]
+        },
+        {
+          "layer": 10,
+          "neuron": 7622,
+          "score": 0.00032202646252699196,
+          "promotes": [
+            "alli",
+            "}`).",
+            "amin",
+            " Tasks",
+            "ner",
+            " part",
+            "engage",
+            " greatly"
+          ],
+          "suppresses": [
+            "aya",
+            " Leah",
+            "oux",
+            " |_",
+            " creditors",
+            "\u8205\u8205",
+            "rzy",
+            " iterators"
+          ]
+        },
+        {
+          "layer": 10,
+          "neuron": 7241,
+          "score": 0.0003479837905615568,
+          "promotes": [
+            "anks",
+            " Regents",
+            " Stafford",
+            " classifications",
+            "ong",
+            " terminator",
+            " Beds",
+            "arch"
+          ],
+          "suppresses": [
+            " Stuttgart",
+            ".\u201d\n\n\n\n",
+            "ddy",
+            "Cpp",
+            " ignition",
+            " flashed",
+            "\u589e\u91cf",
+            " shuts"
+          ]
+        },
+        {
+          "layer": 10,
+          "neuron": 3716,
+          "score": 0.00030990250525064766,
+          "promotes": [
+            "cem",
+            "rit",
+            " GRAT",
+            " garant",
+            "alers",
+            "thur",
+            "iesel",
+            "ensa"
+          ],
+          "suppresses": [
+            " Yus",
+            " either",
+            "icy",
+            ";",
+            " anywhere",
+            "\u4e2a\u6708",
+            ".",
+            " contr"
+          ]
+        },
+        {
+          "layer": 5,
+          "neuron": 3480,
+          "score": 0.0004911843570880592,
+          "promotes": [
+            "`;",
+            "er",
+            " subt",
+            "\u6cbf",
+            "-lasting",
+            " Call",
+            "Bar",
+            " Bar"
+          ],
+          "suppresses": [
+            " wholesalers",
+            "ura",
+            "\u8e4a",
+            "mens",
+            " rout",
+            "/design",
+            "ECH",
+            " blaze"
+          ]
+        },
+        {
+          "layer": 5,
+          "neuron": 7495,
+          "score": 0.00044456537580117583,
+          "promotes": [
+            "ICE",
+            "$v",
+            "},${",
+            "[K",
+            "\u65d7",
+            "igators",
+            " sw",
+            " swift"
+          ],
+          "suppresses": [
+            " Late",
+            " appropriate",
+            " Pert",
+            " acceptable",
+            "oyo",
+            "\u4ee3",
+            " description",
+            " argument"
+          ]
+        },
+        {
+          "layer": 5,
+          "neuron": 1019,
+          "score": 0.00044339755550026894,
+          "promotes": [
+            "\u7532",
+            " rule",
+            " Rule",
+            " binary",
+            " should",
+            "\n",
+            "/",
+            " ("
+          ],
+          "suppresses": [
+            " verse",
+            " aft",
+            "-seat",
+            " mcc",
+            "CCR",
+            "****\n",
+            "yaw",
+            " *["
+          ]
+        },
+        {
+          "layer": 5,
+          "neuron": 5511,
+          "score": 0.00064716866472736,
+          "promotes": [
+            " Hook",
+            ".analytics",
+            "\u6b63\u503c",
+            "avy",
+            "lish",
+            " Fry",
+            "oret",
+            " novelty"
+          ],
+          "suppresses": [
+            " consulted",
+            " consult",
+            " Merlin",
+            " confl",
+            " navig",
+            "arium",
+            "php",
+            " would"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 2769,
+          "score": 0.0005451110191643238,
+          "promotes": [
+            "-format",
+            " commas",
+            "quires",
+            " billed",
+            "adem",
+            " quadr",
+            ".\"\\",
+            " depress"
+          ],
+          "suppresses": [
+            " agree",
+            " Cap",
+            "Today",
+            "\u62a5",
+            " compliant",
+            "ICT",
+            " }}\n",
+            " Snow"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 2524,
+          "score": 0.0005726673407480121,
+          "promotes": [
+            "ich",
+            " unrelated",
+            " spills",
+            " closely",
+            " reinterpret",
+            " ind",
+            " aggressive",
+            "ather"
+          ],
+          "suppresses": [
+            "above",
+            " synth",
+            "zure",
+            " concess",
+            "\u6b63\u503c",
+            "zone",
+            "edia",
+            "-la"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 747,
+          "score": 0.0003450226504355669,
+          "promotes": [
+            " _|",
+            "SHOT",
+            " professionally",
+            "equip",
+            "oord",
+            "\u204e",
+            " WARRANTIES",
+            "ocracy"
+          ],
+          "suppresses": [
+            " Desc",
+            " ag",
+            "depth",
+            " clashes",
+            " Gang",
+            " topped",
+            "arn",
+            " lowered"
+          ]
+        },
+        {
+          "layer": 3,
+          "neuron": 7685,
+          "score": 0.0004381964972708374,
+          "promotes": [
+            " unc",
+            " NET",
+            " fleet",
+            " Pon",
+            " Meh",
+            "-lg",
+            " Fits",
+            " Mini"
+          ],
+          "suppresses": [
+            "bio",
+            " anthrop",
+            "\u4e0a\u5e74",
+            "rop",
+            "BI",
+            "money",
+            " BIO",
+            " AMA"
+          ]
+        },
+        {
+          "layer": 18,
+          "neuron": 3236,
+          "score": 0.00029899843502789736,
+          "promotes": [
+            "-inc",
+            "Instantiate",
+            "\"#",
+            ">[]",
+            " enumerated",
+            "lse",
+            " suspend",
+            " homem"
+          ],
+          "suppresses": [
+            " proceeding",
+            " calculations",
+            " repeating",
+            "-hit",
+            "ward",
+            " dealers",
+            " attempts",
+            "ipa"
+          ]
+        },
+        {
+          "layer": 18,
+          "neuron": 3508,
+          "score": 0.00032582832500338554,
+          "promotes": [
+            "\\\\/",
+            " aud",
+            " troub",
+            " allergic",
+            "DSL",
+            "yah",
+            "gov",
+            " patrol"
+          ],
+          "suppresses": [
+            " r",
+            "lege",
+            "\u4ece\u4e2d",
+            " firm",
+            " micro",
+            " Mass",
+            " Geometry",
+            "paring"
+          ]
+        },
+        {
+          "layer": 8,
+          "neuron": 5081,
+          "score": 0.00046735923388041556,
+          "promotes": [
+            " diagn",
+            "istingu",
+            " Burb",
+            " brains",
+            " Seat",
+            "shortcut",
+            " IDENT",
+            " pt"
+          ],
+          "suppresses": [
+            ".cf",
+            "assa",
+            " questions",
+            " factor",
+            " squir",
+            "acio",
+            "card",
+            " Links"
+          ]
+        },
+        {
+          "layer": 8,
+          "neuron": 7572,
+          "score": 0.0005212731775827706,
+          "promotes": [
+            "*)_",
+            " wedge",
+            "-assets",
+            "atto",
+            "\u5288",
+            "\u53d7\u707e",
+            " wed",
+            " \u200b\u200b"
+          ],
+          "suppresses": [
+            "len",
+            "-Jul",
+            " stitch",
+            "-dominated",
+            "ubber",
+            " Entire",
+            "pe",
+            " Pe"
+          ]
+        },
+        {
+          "layer": 8,
+          "neuron": 6675,
+          "score": 0.00047120064846239984,
+          "promotes": [
+            "Abr",
+            "\u4e0d\u5f53",
+            "Slots",
+            "oux",
+            "icone",
+            "\u6321\u4f4f",
+            " skillet",
+            " butterfly"
+          ],
+          "suppresses": [
+            "ais",
+            "ulin",
+            "\u81ea\u53d1",
+            " garbage",
+            "\u4ef7",
+            "object",
+            "-int",
+            "ussian"
+          ]
+        }
+      ]
+    }
+  }
+}

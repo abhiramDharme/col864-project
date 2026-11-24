@@ -1,0 +1,18 @@
+{
+  "tag": "qwen_edge_gold",
+  "dataset": "math500",
+  "n_problems": 150,
+  "n_samples": 16,
+  "pass_1": 0.5625,
+  "pass_16": 0.8267,
+  "lenient_pass_1": 0.5658,
+  "loop_rate": 0.0104,
+  "code_rate": 0.76,
+  "boxed_rate": 0.9283,
+  "premature_box_rate": 0.0029,
+  "code_acc": 0.5367,
+  "code_loop_rate": 0.0027,
+  "nl_acc": 0.6441,
+  "nl_loop_rate": 0.0347,
+  "nl_noloop_acc": 0.6583
+}

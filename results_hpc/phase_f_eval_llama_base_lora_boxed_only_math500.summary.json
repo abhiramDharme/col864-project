@@ -1,0 +1,20 @@
+{
+  "tag": "llama_base_lora_boxed_only",
+  "dataset": "math500",
+  "n_problems": 150,
+  "n_samples": 16,
+  "pass_1": 0.0375,
+  "pass_16": 0.32,
+  "lenient_pass_1": 0.0437,
+  "lenient_v2_pass_1": 0.0462,
+  "lenient_v2_pass_16": 0.3467,
+  "loop_rate": 0.11,
+  "code_rate": 0.0004,
+  "boxed_rate": 0.8721,
+  "premature_box_rate": 0.1625,
+  "code_acc": 0.0,
+  "code_loop_rate": 0.0,
+  "nl_acc": 0.0375,
+  "nl_loop_rate": 0.11,
+  "nl_noloop_acc": 0.0393
+}

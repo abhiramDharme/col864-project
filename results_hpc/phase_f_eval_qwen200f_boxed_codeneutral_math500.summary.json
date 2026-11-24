@@ -1,0 +1,20 @@
+{
+  "tag": "qwen200f_boxed_codeneutral",
+  "dataset": "math500",
+  "n_problems": 150,
+  "n_samples": 16,
+  "pass_1": 0.5525,
+  "pass_16": 0.82,
+  "lenient_pass_1": 0.5554,
+  "lenient_v2_pass_1": 0.5571,
+  "lenient_v2_pass_16": 0.8267,
+  "loop_rate": 0.0175,
+  "code_rate": 0.6467,
+  "boxed_rate": 0.9221,
+  "premature_box_rate": 0.0079,
+  "code_acc": 0.5238,
+  "code_loop_rate": 0.0,
+  "nl_acc": 0.605,
+  "nl_loop_rate": 0.0495,
+  "nl_noloop_acc": 0.629
+}
