@@ -1,0 +1,1 @@
+Verbatim copies of ruixin31/Spurious_Rewards code/ttrl/verifier/qwen/{math_grade,math_normalize}.py (import path edited only). Reviewed 2026-11-21.

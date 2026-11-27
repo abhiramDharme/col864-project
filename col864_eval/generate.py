@@ -8,6 +8,8 @@ generation cap is 3072 new tokens.
 
 from __future__ import annotations
 
+import os
+
 import json
 from pathlib import Path
 
@@ -44,8 +46,11 @@ def grade_samples(completions: list[str], gold: str) -> list[dict]:
 
 def cuda_dtype_name() -> str:
     """bfloat16 needs compute capability 8+. Free Colab is a T4 (7.5) and rejects it."""
+    import os
     import torch
 
+    if os.environ.get("COL864_DTYPE"):  # opt-in override, e.g. float32 (Amendment 2, R2)
+        return os.environ["COL864_DTYPE"]
     if torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8:
         return "bfloat16"
     return "float16"
@@ -59,7 +64,7 @@ def load_vllm(model: str, seed: int, gpu_memory_utilization: float = 0.85):
         seed=seed,
         trust_remote_code=True,
         dtype=cuda_dtype_name(),
-        max_model_len=4096,
+        max_model_len=4096,  # Qwen2.5-Math max_position_embeddings
         gpu_memory_utilization=gpu_memory_utilization,
     )
 

@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N col864_arm_long
+#PBS -P COL864.cs5221150.course
+#PBS -q standard
+#PBS -l select=1:ncpus=10:ngpus=1:mem=100gb
+#PBS -l walltime=12:00:00
+#PBS -j oe
+# Usage: qsub -v ARM=grpo_edge_random_v2,SEED=2,RSEED=2[,SUFFIX=_x,MAXSTEPS=400,NUMITER=2,EPSILON=0.02,MASKTRUNC=1,GACC=8,GENB=256,STEPS_ONLY=1] -N <name> scripts/pragya_arm.pbs
+set -eo pipefail
+cd "${PBS_O_WORKDIR:-$PWD}"  # submit with qsub from the repo root
+mkdir -p logs
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate col864
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
+# Several jobs can share a node; accelerate otherwise pins MASTER_PORT=29500 and vLLM's colocated
+# torch.distributed init collides (EADDRINUSE). Pick a free port per job.
+export MASTER_ADDR=127.0.0.1
+# Random port that is free right now (binding port 0 handed several nodes the same port, 49717).
+pick_port() { python -c "
+import random, socket
+for _ in range(200):
+    p = random.randint(20000, 60999); s = socket.socket()
+    try:
+        s.bind(('127.0.0.1', p)); s.close(); print(p); break
+    except OSError:
+        s.close()"; }
+SUFFIX=${SUFFIX:-_pragya}
+TAG="${ARM}_s${SEED}${SUFFIX}"
+echo "JOB $PBS_JOBID host=$(hostname) tag=$TAG start=$(date -Is)"
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv
+python -c "import torch,trl,vllm,transformers;print('versions torch',torch.__version__,'cuda',torch.version.cuda,'trl',trl.__version__,'vllm',vllm.__version__,'transformers',transformers.__version__)"
+t0=$(date +%s)
+FINAL="ckpts/$TAG/step_$(printf %04d "${MAXSTEPS:-200}")/DONE"
+for attempt in 1 2 3; do
+  export MASTER_PORT=$(pick_port); echo "MASTER_PORT=$MASTER_PORT attempt=$attempt"
+  set +e
+  python scripts/phase_bc_nov3.py . train-single "$ARM" --seed "$SEED" --reward-seed "$RSEED" --suffix "$SUFFIX" --max-steps "${MAXSTEPS:-200}" --num-iterations "${NUMITER:-1}" --epsilon "${EPSILON:-0.2}" ${MASKTRUNC:+--mask-truncated} --grad-accum "${GACC:-1}" ${GENB:+--gen-batch "$GENB"}
+  rc=$?; set -e
+  [ $rc -eq 0 ] && break
+  # A crash after the final checkpoint (vLLM teardown segfault) leaves complete weights: go on to eval.
+  if [ -f "$FINAL" ] && [ -f "$TAG/model.safetensors" ]; then echo "TRAIN_RC_${rc}_AFTER_FINAL_CKPT"; break; fi
+  # Otherwise retry (port collisions at vLLM init); training resumes from the latest checkpoint.
+  echo "TRAIN_RC_${rc}_RETRY attempt=$attempt"; [ $attempt -eq 3 ] && exit $rc
+done
+t1=$(date +%s); echo "TIME_TRAIN_S $((t1-t0))"
+if [ -z "$STEPS_ONLY" ]; then
+  python scripts/phase_bc_nov3.py . eval150-fast "./$TAG" "$TAG" "${TAG}_150.jsonl"
+  t2=$(date +%s); echo "TIME_EVAL_S $((t2-t1))"
+fi
+echo "JOB_DONE $(date -Is)"

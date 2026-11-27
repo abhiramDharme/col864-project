@@ -1,0 +1,655 @@
+% Draft, 2026-11-21. Standalone article class so it compiles anywhere; port sections into
+% paper/icml2027/paper.tex. Numbers come from PROJECT_TRACKER.md Sections 6.8-6.15 and the results/*.json
+% files named in comments. \pending{...} marks analyses that are still running.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs,amsmath,amssymb,hyperref,xcolor,multirow}
+\newcommand{\pending}[1]{\textcolor{red}{[PENDING: #1]}}
+\newcommand{\tmpl}[1]{\texttt{#1}}
+
+\title{Most of a Spurious-Reward Gain Is Learning the Prompt:\\
+Template-Specific and Transferable Parts of RLVR Gains in Qwen2.5-Math}
+\author{COL864 project draft}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Reinforcement learning with verifiable rewards (RLVR) on Qwen2.5-Math has been reported to help even when the
+reward is random, incorrect, or only checks the answer format.
+We re-evaluate the released 7B checkpoints of \citet{shao2025spurious} under five prompt templates and split each
+checkpoint's gain into a part that appears only under the template it was trained with and a part that
+transfers to other templates.
+For all six reward types the template-specific part is about $+0.15$ to $+0.17$ on \textsc{MATH-500}; it is
+already complete after 50 training steps and then stays flat.
+The rewards differ only in the transferable part, which follows how informative the reward is:
+random $+0.03$ to $+0.05$, format $+0.07$ to $+0.10$, and ground truth, majority vote and incorrect labels
+$+0.12$ to $+0.15$.
+Compared against the base model given its own best template, random reward gains $+0.055$ on
+\textsc{MATH-500} and $+0.025$ on MATH-Perturb Hard, where it is level with format reward.
+The share of each gain that transfers is almost identical on \textsc{MATH-500}, MATH-Perturb Simple and
+MATH-Perturb Hard (random $0.25$--$0.30$, format $0.39$--$0.40$, ground truth $0.47$--$0.49$).
+At 1.5B, coin-flip rewards produce a zero-mean random walk along response termination across 32 seeds, and
+at least 90\% of our true-reward gain is specific to the chat template (86\% with Shao et al.'s training code):
+without a template our deployed (bf16) models gain nothing, and even the full-precision update adds only $+0.016$--$0.017$.
+Token-level KL between trained and base models on identical text shows that at 1.5B \emph{every} GRPO update,
+true-reward and coin-flip alike, is context-dependent: the deployed weights change the next-token distribution
+35--76$\times$ more under the training template than without one, the switch is the system turn inside the
+chat markers, and the reward sets only how large the update is. The much larger 7B updates reach every format,
+and the random-reward update there is no more context-dependent than noise of the same size.
+Measuring this required avoiding a bf16 arithmetic floor (about $1.4\times10^{-4}$ nats per token) that hides
+small KLs between a model and its light fine-tune.
+Training with the template drawn per problem, including no template, still leaves the no-template score
+unchanged. Per problem, the gain under the training template tracks what that template cost the base model
+(Spearman $+0.47$ to $+0.81$ at 1.5B, $+0.53$ to $+0.64$ at 7B): RL largely closes the gap between the
+training template and the base model's other good prompts.
+In a pre-registered test, Shao et al.'s own training code at 1.5B gives 1.5B-like updates (random-reward KL
+ratios 12 and 18, against a threshold of 7.3 and 1.3 for their 7B checkpoint), so where the update acts depends on
+model size, not on the recipe. Their code does produce small random-reward gains at 1.5B ($+0.02$ and $+0.09$,
+two seeds), all of them under the training template.
+\end{abstract}
+
+%=====================================================================================================
+\section{Introduction}
+
+\citet{shao2025spurious} report that GRPO on \texttt{Qwen2.5-Math-7B} raises \textsc{MATH-500} accuracy by
+21 points with a \emph{random} reward, close to the 29 points of the ground-truth reward, while the same
+recipe barely helps other model families.
+\citet{chandak2025incorrect} argue that many such gains are measured against an under-prompted base model:
+Qwen2.5-Math-7B scores around 64\% on \textsc{MATH-500} with a standard harness, against the 49\% used as the
+starting point.
+Correcting only the base number leaves open the question raised in their discussion: does a better
+harness add a flat amount to every model, or only to the model before training?
+
+We answer this directly by evaluating the released checkpoints, not just the base model, under several
+templates.
+The question becomes: of the gain a checkpoint shows under its training template, how much survives under
+other templates, and how does that depend on the reward?
+Our contributions:
+\begin{enumerate}
+\item A \textbf{two-part split} of the gains of 11 released 7B checkpoints (six reward types, three training
+  steps) into a template-specific part and a transferable part, measured under five templates
+  (Section~\ref{sec:7b}). The template-specific part is the same size for every reward; only the transferable
+  part depends on the reward.
+\item \textbf{Best-prompted baselines}: compared with the base model under its own best template (chosen on
+  held-out problems), every RLVR gain shrinks by about half, and random reward ends level with format reward
+  on perturbed problems (Section~\ref{sec:best}).
+\item \textbf{Replication on perturbed problems}: the transfer ratios are stable across \textsc{MATH-500} and
+  both MATH-Perturb splits (Section~\ref{sec:perturb}).
+\item \textbf{1.5B results with many seeds} (Section~\ref{sec:1p5b}): coin-flip gains are a zero-mean walk along
+  termination; code-style reasoning fails a randomized test as the mechanism; and at least 90\% of our
+  true-reward gain is specific to the chat template.
+\item \textbf{Context-dependence of the update} (Section~\ref{sec:context}): forward passes on identical text
+  show that at 1.5B every update, whatever the reward, acts mainly in the training context, controlled against
+  norm-matched random updates, with a component ablation and a mixed-template training test; Shao et al.'s own
+  code at 1.5B behaves like our 1.5B runs, not like their 7B checkpoints (pre-registered).
+\item \textbf{A measurement pitfall} (Section~\ref{sec:precision}): KL between a model and a light fine-tune has
+  a floor in bf16 arithmetic, which changed two of our own conclusions until removed.
+\end{enumerate}
+All analyses were pre-registered before the corresponding results existed (files in \texttt{results/prereg\_*.md}).
+
+%=====================================================================================================
+\section{Setup}
+\label{sec:setup}
+
+\paragraph{Models.}
+\texttt{Qwen2.5-Math-7B} and the released checkpoints of \citet{shao2025spurious}
+(\texttt{stellalisy/rethink\_rlvr\_reproduce-*}): random reward at steps 100 and 150; format, ground truth at
+steps 50, 100, 150; majority vote and incorrect labels at step 150.
+All were trained with lr $5\times10^{-7}$, no KL penalty, 64 prompts $\times$ 16 samples per step and 8 updates per
+rollout batch, under the Qwen default template (\tmpl{qwen25-math-cot}).
+At 1.5B we train \texttt{Qwen2.5-Math-1.5B} ourselves with GRPO (TRL; 200 steps, 8 samples per prompt, lr
+$10^{-6}$, KL $0.01$, 1{,}024 completion tokens) on 221 \textsc{MATH} training prompts, with up to 32 seeds per arm.
+
+\paragraph{Templates.}
+\tmpl{none} (raw problem text, as in \citealp{wu2025reasoning}); \tmpl{qwen-boxed} (``ours'', the SimpleRL-Zoo
+template, our protocol since before any 7B result); \tmpl{qwen25-math-cot} (Shao et al.'s training and
+evaluation template; the instruction is the system prompt); \tmpl{sober} (the query template of
+\citealp{hochlehnert2025sober}, which keeps Qwen's default system prompt); and \tmpl{fs4} (the Qwen2.5-Math
+evaluation repository's 4-shot chain-of-thought format).
+
+\paragraph{Evaluation.}
+64 samples per problem, temperature 0.7, top-$p$ 0.95, 3{,}072 new tokens. Answers are read from the last
+\verb|\boxed{}|, falling back to the text after the last ``answer is'' (needed for \tmpl{none} and \tmpl{fs4});
+a hand check of 60 samples found no answer taken from an invented follow-up problem. Pass@1 is the mean
+per-problem fraction correct. Sampling runs in bf16 (vLLM); our 1.5B checkpoints are stored in fp32, so the
+evaluated 1.5B models are their bf16 roundings (Section~\ref{sec:precision}).
+7B: full \textsc{MATH-500} and MATH-Perturb Simple and Hard
+\citep{huang2025mathperturb} (279 problems each). 1.5B: a 150-problem level-stratified subset of
+\textsc{MATH-500}.
+
+\paragraph{Measures.}
+For checkpoint $m$ and template $t$, the gain is $G_t(m) = \mathrm{pass@1}_t(m) - \mathrm{pass@1}_t(\mathrm{Base})$.
+The \emph{transfer ratio} is $T_t(m) = G_t(m)/G_{\mathrm{train}}(m)$, and the \emph{template-specific part} is
+$G_{\mathrm{train}}(m)$ minus the mean of $G_t(m)$ over the four other templates; the remainder is the
+\emph{transferable part}.
+The \emph{best-template gain} lets each model use its own best template: the template is chosen on a random
+half of the problems and scored on the other half (1{,}000 splits; bootstrap over problems with a fresh split
+per resample).
+
+\subsection{Precision: what we measure, and a bf16 floor}
+\label{sec:precision}
+% results/bf16_survival.txt; results/gating_kl.json (sizes 1p5b, 1p5b_bf16w, 1p5b_fp32); results/gating_controls.json
+\paragraph{Primary conditions.} Accuracy is always that of the deployed model: bf16 weights sampled with vLLM in
+bf16, the same engine and precision that generated the training rollouts. Every KL quantity (the KL test, its
+random-update control C1 and the component ablation C3) uses the deployed bf16 weights in fp32 arithmetic
+(\emph{bf16w}). Numbers in bf16 arithmetic and for the unrounded fp32 update are in Appendix~\ref{app:precision}.
+
+\paragraph{The floor.} Teacher-forced KL computed in bf16 arithmetic has a floor of about $1.4\times10^{-4}$ nats
+per token at 1.5B. A Gaussian update with the norm of a trained update gives $1.38$--$1.41\times10^{-4}$ in bf16
+whatever its norm, but $1.5$--$2.7\times10^{-7}$, proportional to its norm, in fp32; the deployed weights of our
+runs, evaluated in fp32, give $0.5$--$5\times10^{-5}$ without a template, where bf16 arithmetic reported
+$1.5$--$2.1\times10^{-4}$. The floor comes from bf16 arithmetic, not from the rounded weights.
+At 7B the same signature appears for the scale-1 random update ($2.8$--$3.1\times10^{-4}$ in every format), while
+the trained checkpoints' KLs ($0.017$--$0.06$) are far above it. Anyone comparing a model with a lightly
+fine-tuned copy in bf16 will hit this floor. It changed two of our conclusions: in bf16 the coin-flip update
+looked spread evenly across formats (ratio 3) and mixed-template training looked as if it lowered the ratio
+(to 4--6); both were the floor (Section~\ref{sec:context}).
+
+\paragraph{Rounding the update.} A 200-step GRPO update changes weights by about $1.6\times10^{-4}$ relative
+(Frobenius), far below bf16 resolution ($2^{-8}$ relative). Rounding to bf16 keeps 42--47\% of its norm and a
+cosine of 0.32--0.35 with the fp32 update, and changes only 5--6\% of weights; a norm-matched Gaussian update
+rounds identically. The deployed models therefore carry a reduced version of the learned update: the unrounded
+update gains a fifth to a third more under the training template (Appendix~\ref{app:precision}). This is a case of
+the training--inference precision mismatch studied for RL fine-tuning
+\citep{yao2025offpolicy,qi2025fp16}; in our TRL runs the per-token log-probability gap between the vLLM
+sampler and the trainer averaged 0.0046 (92 runs; mean importance ratio 0.956), the same order as the per-token
+KL of the entire deployed update under its training template ($2.7\times10^{-3}$).
+
+%=====================================================================================================
+\section{A two-part split of 7B gains}
+\label{sec:7b}
+
+% results/template_sweep.json
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+Model & \tmpl{ours} & \tmpl{qwen25-math-cot} (train) & \tmpl{none} & \tmpl{sober} & \tmpl{fs4} \\
+\midrule
+Base & 0.505 & 0.408 & \textbf{0.565} & 0.503 & 0.461 \\
+\midrule
+random, step 100 & 0.523 & 0.587 & 0.584 & 0.572 & 0.480 \\
+random, step 150 & 0.536 & 0.610 & 0.587 & 0.621 & 0.500 \\
+format, step 50 & 0.590 & 0.638 & 0.591 & 0.649 & 0.471 \\
+format, step 100 & 0.621 & 0.663 & 0.607 & 0.668 & 0.487 \\
+format, step 150 & 0.644 & 0.658 & 0.612 & 0.661 & 0.509 \\
+incorrect labels, 150 & 0.701 & 0.700 & 0.629 & 0.690 & 0.524 \\
+majority vote, 150 & 0.714 & 0.712 & 0.638 & 0.706 & 0.531 \\
+ground truth, step 50 & 0.692 & 0.691 & 0.620 & 0.687 & 0.495 \\
+ground truth, step 100 & 0.715 & 0.715 & 0.643 & 0.708 & 0.513 \\
+ground truth, step 150 & 0.720 & 0.719 & 0.652 & 0.712 & 0.529 \\
+\bottomrule
+\end{tabular}
+\caption{Pass@1 on \textsc{MATH-500} (7B, 64 samples) under five templates. The base model is strongest with no
+template at all, and weakest under the template every checkpoint was trained with.}
+\label{tab:7b}
+\end{table}
+
+Table~\ref{tab:7b} gives pass@1 for all 11 models under all five templates.
+Two facts stand out. First, the base model's score depends strongly on the template: 0.408 under the training
+template against 0.565 with no template. The training template is the base model's \emph{worst} zero-shot
+format, so every checkpoint starts from a low point there.
+Second, under the training template random reward gains $+0.20$, but under \tmpl{ours} only $+0.031$ and
+without a template $+0.022$ $[+0.013, +0.030]$.
+
+\paragraph{The template-specific part is the same for every reward.}
+Subtracting the mean off-template gain from the training-template gain gives the template-specific part:
+format $+0.163/+0.167/+0.152$ and ground truth $+0.168/+0.171/+0.166$ at steps 50/100/150, random
+$\approx +0.147$ and $+0.149$ at steps 100 and 150. It is complete by step 50 and does not grow afterwards.
+What differs between rewards is the transferable part: random $+0.03$--$0.05$, format $+0.07$--$0.10$, ground
+truth, majority vote and incorrect labels $+0.12$--$0.15$.
+The ``+21 points from random reward'' is therefore mostly the template adaptation that every reward
+produces, plus a small transferable remainder that is the smallest of any reward.
+
+\paragraph{Transfer ratios.}
+Averaged over the four off-training templates, random keeps 26\% of its training-template gain, format 39\%,
+and ground truth 47\% (majority and incorrect about 45\%). The pre-registered comparisons hold:
+random $-$ ground truth $= -0.21$ $[-0.23, -0.18]$ and random $-$ format $= -0.13$ $[-0.16, -0.11]$; ground
+truth gains on all five templates; random's gain is null or below format's on 4/4 off-training templates.
+Two details matter for interpretation. Even ground truth transfers poorly to the formats without a chat
+template (\tmpl{none} 0.28, \tmpl{fs4} 0.22), so ``a real gain shows up under any prompt'' holds only among chat
+templates. And random reward's transfer depends on keeping the training system prompt: it keeps 58\% under
+\tmpl{sober}, which shares it, and 15\% under \tmpl{ours}, which replaces it.
+
+\paragraph{Consistency with Shao et al.'s own prompt ablation.}
+\citet[Fig.~19]{shao2025spurious} train random reward separately under five prompts, each evaluated with its
+own training prompt. Read from their published panels, random reward ends near 0.66--0.72 whatever the
+prompt, while the base model starts anywhere from 0.49 to 0.69; ground truth ends near 0.78 everywhere.
+The random gain is thus roughly a shared level minus where the prompt starts the base model, which is the
+template-specific part we measure.
+
+\paragraph{Self-consistency rewards.}
+The ``incorrect'' labels are the base model's own majority-vote answers on the 39\% of training problems where
+that answer is wrong (\texttt{relabel\_data\_based\_on\_mv\_labels.py}); with Shao et al.'s grader the training
+reward pays a correct answer on only 0.4\% of them. Both majority-vote and incorrect-label rewards therefore pay
+for reproducing the base model's modal answer, and they transfer as well as ground truth.
+Splitting each checkpoint's gain by whether the base model's majority answer (64 samples) is right or wrong on
+that problem shows why: under the training template, 93--96\% of \emph{every} checkpoint's gain comes from
+problems where the base majority is already right, ground truth included. Ground truth contributes $+0.021$ on
+problems where the base majority is wrong, against $+0.018$ for majority vote (difference $-0.003$
+$[-0.007, +0.001]$) and $+0.016$ for incorrect labels. On \textsc{MATH-500} at 7B, ground-truth RLVR is itself
+mostly sharpening toward the base model's modal answer, which is right on about 77\% of problems, so a reward
+that pays for agreeing with that answer can match it.
+
+%=====================================================================================================
+\section{Best-prompted baselines}
+\label{sec:best}
+
+% results/template_sweep*.json, split-half
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Checkpoint & Gain under training template & Best-template gain & 95\% CI \\
+\midrule
+random, step 100 & +0.178 & +0.017 & [+0.003, +0.040] \\
+random, step 150 & +0.202 & +0.055 & [+0.030, +0.077] \\
+format, step 150 & +0.250 & +0.094 & \\
+incorrect labels, 150 & +0.292 & +0.134 & \\
+majority vote, 150 & +0.303 & +0.147 & \\
+ground truth, step 150 & +0.311 & +0.153 & \\
+\bottomrule
+\end{tabular}
+\caption{Each model on its own best template against the base model on its best template (selected on half of
+\textsc{MATH-500}, scored on the other half). The base model's best template is \tmpl{none} (0.565).}
+\label{tab:best}
+\end{table}
+
+Table~\ref{tab:best} compares each checkpoint on its best template with the base model on its best template.
+Every gain shrinks by about half. The random-reward gain does not vanish, but about a quarter of it remains,
+and it is the smallest of any reward.
+
+%=====================================================================================================
+\section{Perturbed problems}
+\label{sec:perturb}
+
+% results/template_sweep_mph.json, template_sweep_mps.json
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+& \textsc{MATH-500} & MATH-P Simple & MATH-P Hard \\
+\midrule
+Base pass@1, best template (\tmpl{none}) & 0.565 & 0.494 & 0.282 \\
+Best-template gain: random / format / ground truth & +0.055 / +0.094 / +0.153 & +0.044 / +0.074 / +0.132 & +0.025 / +0.027 / +0.084 \\
+Mean transfer ratio: random / format / ground truth & 0.26 / 0.39 / 0.47 & 0.25 / 0.39 / 0.49 & 0.30 / 0.40 / 0.49 \\
+\bottomrule
+\end{tabular}
+\caption{7B checkpoints at step 150 on \textsc{MATH-500} and MATH-Perturb (279 problems per split, all level 5).}
+\label{tab:perturb}
+\end{table}
+
+MATH-Perturb modifies \textsc{MATH} problems so that memorized answers no longer apply
+\citep{huang2025mathperturb}. Table~\ref{tab:perturb} shows that gains shrink as problems get harder, but the
+share of each gain that transfers across templates is almost unchanged. The pre-registered prediction holds:
+ground truth gains under every template on MATH-P Hard (smallest $+0.034$ $[+0.026, +0.042]$, under \tmpl{fs4}),
+and random's best-template gain there ($+0.025$) is below its \textsc{MATH-500} value. On the hardest split,
+random and format rewards are level against a best-prompted base model.
+
+%=====================================================================================================
+\section{The 1.5B picture}
+\label{sec:1p5b}
+
+\paragraph{Coin-flip reward is a zero-mean walk along termination.}
+Across 32 seeds, coin-flip GRPO changes pass@1 by $+0.011$ on average (SD 0.053, 95\% $t$-interval
+$[-0.008, +0.030]$), against $+0.142$ for the true reward. Individual seeds range from $-0.09$ to $+0.09$.
+The direction of a seed is almost entirely explained by termination: across seeds, the gain correlates with
+the change in response length ($r=-0.98$), the rate of hitting the 3{,}072-token cap ($r=-0.99$), and the rate of
+giving exactly one boxed answer ($r=+0.99$). A termination-only reward (zero for capped completions, a coin flip
+otherwise) recovers 78\% of the true-reward gain ($+0.111\pm0.006$, 4 seeds). PPO clipping cannot explain the
+gains: with one update per batch it never fires, and a pre-registered test that forced it to fire on 1\% of
+tokens gave no detectable gain.
+
+\paragraph{Code-style reasoning fails the randomized test.}
+\citet{shao2025spurious} propose that spurious rewards work by eliciting code-style reasoning.
+The 32 coin-flip seeds act as a randomized experiment on behaviour: code rate correlates with gain
+($r=+0.82$), but once the answer rate is controlled for, the partial correlation is $-0.07$ (Pearson).
+At 7B, two-thirds of the random checkpoint's rise in code rate disappears when only answered samples are counted,
+it is zero under greedy decoding, and the remainder is identical under format reward.
+
+\paragraph{Shao et al.'s template does not unlock coin-flip gains at 1.5B.}
+Under \tmpl{qwen25-math-cot}, 1.5B Base is weak (0.286 against 0.422 under \tmpl{ours}, cap rate 34.7\%), leaving
+the most room for repair. Sixteen coin-flip seeds trained with that template gain $+0.004$ $[-0.016, +0.023]$
+under it, while two true-reward seeds trained the same way gain $+0.227$. The room is there, our recipe can fill
+it, and coin flips do not.
+% results/template_1p5b.json, shao15_* evals
+\paragraph{Shao et al.'s own code at 1.5B.}
+Trained with Shao et al.'s code and settings (OpenRLHF, \tmpl{cot}, 150 steps), random reward gains
+$+0.018$ $[+0.008, +0.029]$ and $+0.091$ $[+0.071, +0.112]$ under the training template (two seeds), against
+$+0.004$ for our sixteen coin-flip seeds under the same template; one ground-truth seed gains $+0.341$.
+Their recipe therefore does extract some random-reward gain at 1.5B, with large variance between seeds, and all
+of it is template-specific: without a template the random seeds gain $+0.001$ each, and under \tmpl{fs4}
+$-0.005$ and $+0.004$. The update is also about twice as large as ours (relative weight change
+$2.9\times10^{-4}$ vs.\ $1.5\times10^{-4}$); Section~\ref{sec:context} shows where it acts.
+
+\paragraph{At least 90\% of our true-reward gain is template-specific.}
+1.5B Base scores 0.525 with no template, its best format. No deployed GRPO model changes it there: true-reward
+runs gain $+0.001$ to $+0.004$ under \tmpl{none} and \tmpl{fs4}, whether trained with \tmpl{ours} or with Shao's
+template. The unrounded fp32 update gains $+0.016$--$0.017$ without a template, 6--9\% of its gain under the
+training template (Appendix~\ref{app:precision}). With Shao et al.'s code the one ground-truth seed keeps more:
+$+0.048$ without a template and $+0.044$ under \tmpl{fs4}, 13--14\% of its $+0.341$ under \tmpl{cot}.
+This is not a grading artifact: lenient and boxed-only grading agree within 0.002, and answer rate,
+cap rate, length and code rate all match Base. Against Base's best template, our true-reward model
+(0.564 under \tmpl{ours}) gains about $+0.04$. Most of the measured RLVR gain at 1.5B is the model learning to
+behave under a chat format.
+
+%=====================================================================================================
+\section{Per problem, RL closes the template's gap}
+\label{sec:gap}
+
+% results/template_cost.json; scripts/template_cost.py
+If the template-specific part of a gain is the model learning to behave under its training template, it should
+be largest on the problems where that template costs the base model most. We measure the cost per problem as
+the base model's accuracy without a template minus its accuracy under the training template, and split the
+base model's 64 samples in halves so that cost and gain do not share sampling noise.
+At 1.5B the true-reward gain under the training template correlates with this cost (Spearman $+0.52$
+$[+0.38, +0.64]$ for \tmpl{ours}-trained runs, $+0.81$ $[+0.73, +0.86]$ for Shao-template-trained runs).
+Binned by cost, the \tmpl{ours}-trained gain rises from $+0.04$ where the template costs nothing to $+0.28$
+where it costs 0.36, and the Shao-template-trained gain reaches $+0.56$ where the cost is 0.68. After training,
+per-problem accuracy under the training template sits on the base model's no-template accuracy (slope
+0.90--0.97, intercept $+0.04$--$0.06$, $r = 0.95$); the mean distance between the two falls from 0.25 to
+0.08 for Shao-template-trained runs, and does not fall for coin-flip runs. At 7B the template-specific part of
+every checkpoint's gain correlates with the same cost (Spearman $+0.53$ for random to $+0.64$ for majority
+vote, all CIs above $+0.44$).
+\pending{Figure: mean gain by template-cost quintile, 1.5B and 7B.}
+
+The pre-registered specificity test holds (base accuracy without a template predicts the gain better than
+few-shot accuracy, with base accuracy under the training template held fixed). The no-template format is not
+special, though: in an exploratory comparison, base accuracy under \tmpl{sober} or \tmpl{ours} predicts the gain
+as well or better for Shao-template-trained 1.5B runs and for all 7B checkpoints (instrumental-variable
+coefficients 0.75--1.1 after correcting for measurement error in the control; split-half reliability
+0.90--0.93). The measured statement is therefore that, per problem, RL lifts the training template toward
+what the base model already does on that problem under its other good prompts. At 1.5B, where the base
+model's best format is no template, that is the no-template level.
+
+%=====================================================================================================
+\section{Where does the update act?}
+\label{sec:context}
+
+% results/gating_kl.json
+We score identical token sequences with the trained and base models: the base model's response to each
+problem under \tmpl{ours}, preceded by the problem in each of six formats. Per-token
+$\mathrm{KL}(\text{trained}\,\|\,\text{Base})$ on the response tokens then measures how much the update changes
+the next-token distribution in each context, with the text held fixed.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{llcc}
+\toprule
+Size & Pair & Trained with & KL ratio, train template / \tmpl{none} \\
+\midrule
+\multirow{9}{*}{1.5B} & true reward, seed 0 & \tmpl{ours} & 76 [63, 93] \\
+& true reward, seed 2 & \tmpl{ours} & 79 [62, 104] \\
+& true reward, seed 17 & \tmpl{cot} & 65 [49, 89] \\
+& coin flip, seed 2 & \tmpl{ours} & 35 [27, 46] \\
+& coin flip, seed 17 & \tmpl{cot} & 45 [37, 55] \\
+& true reward, mixed templates, seeds 17--20 & mixed & 54, 35, 54, 31 \\
+& Shao et al.'s code: random, seed 1 & \tmpl{cot} & 12 [10, 15] \\
+& Shao et al.'s code: random, seed 2 & \tmpl{cot} & 18 [14, 22] \\
+& Shao et al.'s code: ground truth, seed 1 & \tmpl{cot} & 22 [17, 28] \\
+\midrule
+\multirow{3}{*}{7B} & random, step 150 & \tmpl{cot} & 1.3 [1.2, 1.5] \\
+& format, step 150 & \tmpl{cot} & 3.2 [2.4, 4.1] \\
+& ground truth, step 150 & \tmpl{cot} & 2.4 [2.0, 3.0] \\
+\bottomrule
+\end{tabular}
+\caption{Ratio of mean per-token KL(trained $\|$ Base) under the training template to that with no template, on
+identical text (150 problems; paired bootstrap 95\% CI; \tmpl{cot} = \tmpl{qwen25-math-cot}). Deployed bf16
+weights in fp32 arithmetic (Section~\ref{sec:precision}); other precisions in Table~\ref{tab:kl-prec}.}
+\label{tab:kl}
+\end{table}
+
+At 1.5B every update is concentrated in the training context, whatever the reward (Table~\ref{tab:kl}).
+True-reward updates change the next-token distribution 65--76$\times$ more under the training template than
+without one, with the other chat templates in between; coin-flip updates 35--45$\times$. The reward sets the
+update's size, not where it acts: under its training template a coin-flip update has about a seventh of the
+true-reward update's KL ($3.8\times10^{-4}$ vs.\ $2.7\times10^{-3}$). Hidden states of the trained and base model
+separate from about layer 12 onwards in the training format, and stay close at every layer without a template.
+This matches the behavioural result that the 1.5B update leaves the no-template mode almost unchanged.
+
+At 7B the picture differs. Shao et al.'s updates are 10--100$\times$ larger in KL in every format, and reach the
+no-template context too\footnote{% results/final_layer_check_7b.json
+At 7B the last decoder layer changes the hidden state by 64--77\% of its norm (before the final norm; 16--23\% one
+layer earlier), almost equally for random and ground-truth reward and with or without the template. This is not
+an artifact of the few ``massive'' activation dimensions (removing the 16 largest leaves 62--77\% after the final
+norm). The change moves mostly the logits of improbable tokens: centred logits change by 59--76\% while the KL is
+0.02--0.05 nats per token. At 1.5B the corresponding change is at most 5\%.}: the random checkpoint changes the no-template distribution almost as much as the
+training-template one (ratio 1.3), yet its no-template score moves by only $+0.022$. The pre-registered link
+between KL ratio and transfer ratio across templates fails (Spearman $+0.07$ over 12 points). So at 7B,
+low transfer of the random gain is not explained by where the update acts, but by what it does there.
+% results/random7b_none.json
+Without a template it sharpens: per-problem answer entropy falls from 1.61 to 1.38 bits and agreement with the
+base model's majority answer rises from 0.65 to 0.67, while length (717 vs.\ 707 tokens), truncation (3.3\% vs.\
+3.1\%) and code use are unchanged. The fraction of problems whose majority answer is right does not improve
+(0.778 vs.\ 0.756). Ground truth does the same more strongly (1.00 bits, majority accuracy 0.782). The change
+that random reward makes under its training template, cutting truncation from 17.7\% to 5.7\%, does not
+appear without one.
+
+\paragraph{Recipe or model size?}
+% results/r1_rule.json, results/export_check.json; Amendment 5 R1
+The 7B checkpoints differ from our 1.5B runs in both size and training code. We therefore trained
+Qwen2.5-Math-1.5B with Shao et al.'s code (Section~\ref{sec:1p5b}) and pre-registered, before computing any of
+these KLs, a threshold at the geometric midpoint of the 7B random checkpoint (1.33) and our two 1.5B coin-flip
+runs (39.8): $T=\sqrt{1.33\times39.8}=7.3$. A random-reward seed counts as 7B-like if its ratio's 95\% CI lies
+below $T$, and as 1.5B-like if it lies above. Both seeds are 1.5B-like: 12.3 $[10.3, 14.9]$ and 17.6 $[14.3, 22.0]$
+(ground truth 21.8 $[16.7, 27.6]$). The exported checkpoints hold the trained weights (no tensor equals Base), the
+update is well above the near-null guard, C1 passes (the learned update exceeds a KL-matched random one
+7--14$\times$), and the component ablation shows the same switch (markers alone 40--41\% of the KL, system prose
+4--14\%). Where the update acts therefore follows model size, not the training code. Shao et al.'s code does
+move the model further than ours: the training-template KL is 4--6$\times$ our coin flip's under the same template
+($0.8$--$1.4\times10^{-3}$ vs.\ $2.2\times10^{-4}$) and the no-template KL about 15$\times$ ($6.5$--$8.1\times10^{-5}$
+vs.\ $4.9\times10^{-6}$), so its ratios lie between ours and 7B's, about 0.65--0.76 of the way from 7B to ours
+on a log scale. In fp32 the random seeds give the same ratios (12.7, 17.4); the ground-truth seed does not (7.2
+$[5.7, 8.9]$; Table~\ref{tab:kl-prec}).
+
+\paragraph{Controls.}
+Two alternative explanations are ruled out at 1.5B.
+First, the base model is not simply more certain without a template: its per-token entropy on the fixed text
+is 0.214 without a template and 0.213 under \tmpl{ours}.
+Second, the ratio is not a property of how sensitive the base model is in each format: a Gaussian update with the
+same Frobenius norm as the learned one in every weight tensor, rounded to bf16 in the same way, only mildly
+favours chat formats, also when scaled up until its KL matches the trained model's.
+The random update's ratio is 2.2--2.3 at scale 1 and 1.6--1.9 when scaled until its KL matches the trained
+model's, and the learned update exceeds it 29--46$\times$ for true reward and 16--21$\times$ for coin flip
+(Table~\ref{tab:c1-prec}; in fp32 the margins are 9--20$\times$ and 9--11$\times$).
+At 7B the control changes the reading: a random perturbation with the same KL as the random-reward checkpoint is
+\emph{more} concentrated in chat formats (ratio 3.0) than the checkpoint itself (1.3; checkpoint $\div$ random
+0.45 $[0.35, 0.58]$), and ground truth exceeds its matched random update by only 2.0$\times$ $[1.5, 2.8]$.
+At scale 1 the random update's KL is $0.6$--$1.3\times10^{-6}$, four orders of magnitude below the
+checkpoints', so only the KL-matched comparison is informative (in bf16 arithmetic the scale-1 numbers sat at
+the floor).
+
+\paragraph{What switches the update on.}
+Adding template components one at a time to the same text shows that the switch is the training system prompt
+\emph{inside} the chat markers. The system text as plain prose recovers 1--3\% of the KL, and the chat markers alone
+recover 14--32\%; together they recover 73\% of it for the true-reward model trained with the boxed instruction
+in the user turn (the instruction adds the rest) and all of it for the coin-flip model and the model trained
+under \tmpl{cot}. The content of the system prompt matters: a model trained under one system prompt shows about a
+third of its KL under another. This matches the 7B transfer pattern, where random reward kept 58\% of its gain
+under \tmpl{sober}, which shares the training system prompt, and 15\% under \tmpl{ours}, which replaces it.
+The trained and base hidden states separate from about layer 12, about three times as much at the final layer
+when markers and system prompt are both present as when the markers are absent. (In bf16 arithmetic the
+combinations without markers sat at the floor; all numbers here are bf16w.) At 7B the same switch appears, on top of
+an update that acts everywhere: with neither component the KL is already 0.022--0.023 (vs.\ 0.031 and 0.058 under
+the full template), the system prompt without markers adds nothing, and the markers alone add 42--45\% of the
+remaining increase.
+
+\paragraph{Does training without a template switch it on there?}
+If the null without a template only reflects which context the update was learned in, training on that context
+should remove it. We trained four true-reward runs (seeds 17--20) with the template drawn per problem from
+\{\tmpl{ours}, none, \tmpl{fs4}\} (about a third each; 221 problems, 200 steps). Under \tmpl{ours} they gain
+$+0.104$ $[+0.100, +0.107]$; under \tmpl{fs4}, $+0.024$; with no template, $+0.000$ $[-0.004, +0.005]$
+(pre-registered M1: not supported). Nor does the KL ratio fall (M2, $<3$: not supported).
+It is 31--54 for the four seeds, against 76--79 for single-template training under \tmpl{ours}: lower,
+because the mixed update is smaller under \tmpl{ours}, but ten times the M2 threshold. The no-template KL is
+\emph{lower} than after single-template training ($0.9$--$2.4\times10^{-5}$ vs.\ $2.7$--$3.5\times10^{-5}$),
+although a third of the training prompts had no template (fp32 agrees; Table~\ref{tab:kl-prec}).
+The few-shot third of training does register (on its own few-shot text the KL is $1.7$--$4.4\times10^{-4}$, vs.\
+$1.1$--$2.4\times10^{-5}$ after single-template training), so the update follows the contexts that are trained,
+except the bare one. (In bf16 arithmetic the ratio appeared to fall to 4--6; that was the floor.)
+Diagnostic D1 (Amendment 5) asks whether the bare format simply received little gradient. We reran seed 17
+logging the gradient norm at every step; with one prompt group per optimizer step, each step's norm is one
+template's contribution. The rerun reproduces the original (gain $+0.110$ under \tmpl{ours}, $-0.001$ without a
+template, $+0.020$ under \tmpl{fs4}). Bare-format steps were 41\% of the run but carried 17\% of the summed squared
+gradient norm, a weight of $w=0.42$ relative to their share of steps, against 0.64 for \tmpl{ours} and 1.99 for
+\tmpl{fs4}. Their groups had the highest mean reward (0.46, vs.\ 0.32 and 0.18), 27\% had identical rewards (17\%
+and 51\%), and even groups with mixed rewards gave smaller gradients (mean norm 0.68, vs.\ 0.82 and 1.68).
+By the pre-registered rule ($w<0.5$) this is the data explanation: the bare format gets less gradient per step.
+That reading is incomplete, though (exploratory): summed over the run, bare-format steps carried as much squared
+gradient as \tmpl{ours} steps (17\% each), yet \tmpl{ours} gained $+0.11$ and the bare format nothing. Less
+gradient per step contributes, but it does not account for the whole null; few-shot steps, which dominate the
+gradient, gained $+0.02$.
+
+One exploratory observation (not pre-registered) suggests why. The base model is strongest without a template
+(pass@1 0.525 vs.\ 0.422 under \tmpl{ours}), and no 1.5B run ends much above that level under any template:
+0.564 for true reward under \tmpl{ours}, 0.513--0.526 for the Shao-template and mixed runs. A GRPO group of 8
+also carries less signal without a template (44\% of groups would have identical rewards vs.\ 29\% under
+\tmpl{ours}), but not none. At this scale and budget, true-reward training mostly lifts chat formats to the
+level the base model already reaches without a template, problem by problem (Section~\ref{sec:gap}).
+
+%=====================================================================================================
+\section{Related work}
+
+\citet{shao2025spurious} introduce spurious rewards and release the 7B checkpoints analysed here.
+\citet{chandak2025incorrect} show the base numbers used in several RL papers are under-reported; they could not
+re-evaluate RL checkpoints, which is what we add.
+\citet{lyu2026sameanswer} show that about 82\% of reported \emph{out-of-domain multiple-choice} gains of released
+RLVR models come from the answer extractor; on in-domain boxed math they find the format effect close to zero,
+so our template split is a different effect (the input format, not the answer extractor).
+\citet{chen2026rethinking} find that RL trained on the train or the test split of a benchmark scores alike, and
+propose difficulty, distribution and counterfactual stress tests; they use correctness rewards only and do not
+vary the template.
+\citet{hochlehnert2025sober} show reasoning benchmarks are sensitive to evaluation choices; we use their query
+template. \citet{wu2025reasoning} report random-reward gains without a template and probe contamination;
+\citet{yue2025limit} evaluate RLVR at large $k$.
+
+%=====================================================================================================
+\section{Limitations}
+\label{sec:limits}
+Our 1.5B accuracies describe the deployed bf16 roundings of fp32 checkpoints, which keep a cosine of only 0.35
+with the learned update (Section~\ref{sec:precision}); the unrounded update is somewhat stronger under its
+training template and gains slightly without one (Appendix~\ref{app:precision}). The 7B checkpoints are released
+in bf16.
+All models are Qwen2.5-Math. Qwen2.5-1.5B (general) passes the pre-registered gate (Base pass@1 0.45 without a
+template, 0.30 few-shot, 0.05 under \tmpl{ours}, where 80\% of samples run to the length cap; 282 training problems
+at 1--3/8). % results/q2_analysis.json
+Trained with our recipe under \tmpl{ours} (4 true-reward, 4 coin-flip seeds), it shows the same accuracy
+pattern without math pretraining, in exaggerated form (pre-registered O1, O3--O5 all hold). True reward gains
+$+0.390$ $[+0.349, +0.431]$ under \tmpl{ours}, mostly by learning to stop (length-capped samples fall from 80\%
+to 3--7\%), and ends at 0.40--0.48, level with Base without a template (0.45); without a template it gains
+$+0.011$ and under \tmpl{fs4} $+0.007$ (transfer ratio 0.03). The per-problem gain tracks the template's cost
+(Spearman $+0.90$ $[+0.86, +0.93]$). Coin flips move the cap rate up or down by seed (0.39--0.96) and gain
+$+0.066$ $[-0.044, +0.176]$. Both updates are context-dependent (O2, O2b: 4 of 4 seeds each): in bf16w the
+KL ratio is 83--104 for true reward and 33--175 for coin flips, a norm-matched random update gives 1.4--2.0, and
+the system turn inside the chat markers again switches the update on (92--96\% of the KL; markers alone 12--13\%,
+system prose 0--1\%). None of this needs math-specific pretraining. We planned a second family (OLMo-2-1B, with its own chat tags), but its base model
+reaches at most 0.044 pass@1 on our 150 problems under any of four formats, and its training pool has 111
+problems in the 1--3/8 band, both below our pre-registered gate (0.15 and 150), so it was not trained.
+We tested one explanation for why the update stays in the training context at 1.5B but not at 7B: that Base 1.5B already represents the response under the training template far from how it represents it without one. It is not supported (pre-registered). On the same Base-generated text, the mean cosine distance between Base's hidden states under \tmpl{cot} and under no template is larger at 7B (0.0167) than at 1.5B (0.0079; difference $-0.009$ $[-0.014, -0.005]$; relative $L_2$ agrees), yet the 7B update reaches the no-template context and the 1.5B update does not. Within each model, formats that Base represents closer to the training template do receive a larger share of the KL (Spearman $+0.90$ at 1.5B, 7B and Qwen2.5-1.5B over five formats), but this mostly separates chat formats from \tmpl{none} and \tmpl{fs4}. % results/base_repr.json, results/prereg_base_repr.md
+Each 7B reward is a single released checkpoint, so no seed variance is available at 7B. Five templates are not
+exhaustive; the best-template comparison uses a held-out split to limit selection bias, but a better template
+could exist. The 1.5B evaluation uses 150 problems. The fallback answer extraction for \tmpl{none} and \tmpl{fs4}
+was checked by hand on 60 samples only. Our earlier layer-14 crosscoder used activations whose prompt format was
+not recorded; given Section~\ref{sec:context}, any model-diffing analysis must collect activations in the training
+format, and it is not reported here.
+
+\appendix
+\section{Results in other precisions}
+\label{app:precision}
+% results/gating_kl.json, results/gating_controls.json, results/*_fp32_*_150.jsonl
+Three conditions: bf16 weights in bf16 arithmetic (what we first measured), bf16 weights in fp32 arithmetic
+(bf16w, the primary condition) and the unrounded fp32 update in fp32. At 7B the released weights are bf16, so
+only the first two exist.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\toprule
+Pair & Trained with & bf16 weights, bf16 arith. & bf16w & fp32 \\
+\midrule
+1.5B true reward, seed 0 & \tmpl{ours} & 15.0 [12.5, 17.5] & 76 [63, 93] & 17.9 [13.8, 22.3] \\
+1.5B true reward, seed 2 & \tmpl{ours} & 12.4 [10.5, 14.5] & 79 [62, 104] & -- \\
+1.5B true reward, seed 17 & \tmpl{cot} & 18.6 [15.2, 22.7] & 65 [49, 89] & 31.0 [23.8, 39.6] \\
+1.5B coin flip, seed 2 & \tmpl{ours} & 3.0 [2.6, 3.5] & 35 [27, 46] & 15.9 [13.4, 19.0] \\
+1.5B coin flip, seed 17 & \tmpl{cot} & 2.6 [2.3, 3.1] & 45 [37, 55] & 24.7 [19.9, 30.3] \\
+1.5B mixed, seed 17 & mixed & 4.7 & 54 [44, 67] & 23.4 [18.4, 29.1] \\
+1.5B mixed, seed 18 & mixed & 5.1 & 35 [27, 43] & 15.3 [11.1, 19.7] \\
+1.5B mixed, seed 19 & mixed & -- & 54 [43, 65] & -- \\
+1.5B mixed, seed 20 & mixed & -- & 31 [23, 40] & -- \\
+1.5B Shao code, random s1 & \tmpl{cot} & -- & 12.3 [10.3, 14.9] & 12.7 [10.7, 15.2] \\
+1.5B Shao code, random s2 & \tmpl{cot} & -- & 17.6 [14.3, 22.0] & 17.4 [14.4, 20.6] \\
+1.5B Shao code, ground truth & \tmpl{cot} & -- & 21.8 [16.7, 27.6] & 7.2 [5.7, 8.9] \\
+7B random & \tmpl{cot} & 1.3 [1.2, 1.5] & 1.3 [1.2, 1.5] & -- \\
+7B format & \tmpl{cot} & 3.1 [2.4, 3.9] & 3.2 [2.4, 4.1] & -- \\
+7B ground truth & \tmpl{cot} & 2.4 [1.9, 2.9] & 2.4 [2.0, 3.0] & -- \\
+\bottomrule
+\end{tabular}
+\caption{KL ratio (training template / no template, fixed text) in each precision. The bf16-arithmetic column
+is limited by the floor at 1.5B, where the deployed weights' no-template KL is far below it. At 7B the
+KL is two orders of magnitude above the floor and the two columns agree within 3\%. The fp32 update is
+larger and acts somewhat more widely than its bf16 rounding.}
+\label{tab:kl-prec}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Run, template & bf16 gain (deployed) & fp32 gain \\
+\midrule
+true reward s0, \tmpl{ours} & $+0.143$ $[+0.120, +0.167]$ & $+0.194$ $[+0.164, +0.224]$ \\
+true reward s0, none & $+0.003$ $[-0.003, +0.009]$ & $+0.017$ $[+0.011, +0.024]$ \\
+true reward s17, \tmpl{cot} & $+0.235$ $[+0.194, +0.275]$ & $+0.280$ $[+0.233, +0.328]$ \\
+true reward s17, none & $+0.000$ $[-0.006, +0.007]$ & $+0.016$ $[+0.007, +0.024]$ \\
+\bottomrule
+\end{tabular}
+\caption{1.5B accuracy gains (150 problems, 64 samples, paired bootstrap). The fp32 model is sampled with vLLM in
+fp32; Base is evaluated in the same precision.}
+\label{tab:acc-prec}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+& random ratio & \multicolumn{3}{c}{trained $\div$ random} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-5}
+Pair & bf16w & bf16w & fp32 & bf16 \\
+\midrule
+true reward, seed 0 & 2.19 / 1.66 & 34.9 / 46.1 & 9.8 / 12.1 & 16.3 / 9.2 \\
+true reward, seed 17 & 2.28 / 1.85 & 28.7 / 35.5 & 15.5 / 20.2 & 19.9 / 10.2 \\
+coin flip, seed 2 & 2.21 / 1.63 & 15.8 / 21.3 & 9.1 / 10.9 & 3.2 / 2.6 \\
+\bottomrule
+\end{tabular}
+\caption{Control C1 at 1.5B: norm-matched Gaussian update, at scale 1 / at the scale where its KL is within
+2$\times$ of the trained model's ($\times$128 for true reward, $\times$64 for coin flip). In fp32 the random
+ratios are 1.75--2.00 at scale 1 and 1.46--1.53 KL-matched. All bf16w comparisons pass (lower 95\% bound
+$\geq 12$).}
+\label{tab:c1-prec}
+\end{table}
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{99}
+\bibitem[Shao et~al.(2025)]{shao2025spurious} R.~Shao, S.~S.~Li, R.~Xin, S.~Geng, et~al. Spurious rewards: Rethinking training signals in RLVR. arXiv:2506.10947, 2025.
+\bibitem[Chandak et~al.(2025)]{chandak2025incorrect} N.~Chandak, S.~Goel, A.~Prabhu. Incorrect baseline evaluations call into question recent LLM-RL claims. LessWrong, 2025. \url{https://www.lesswrong.com/posts/p8rcMDRwEGeFAzCQS/incorrect-baseline-evaluations-call-into-question-recent-llm}
+\bibitem[Lyu(2026)]{lyu2026sameanswer} Z.~Lyu. Same answer, new box: How much of RLVR's out-of-domain gain is answer format? arXiv:2610.20639, 2026.
+\bibitem[Chen et~al.(2026)]{chen2026rethinking} Z.~Chen et~al. Rethinking RL evaluation: Can benchmarks truly reveal failures of RL methods? Findings of ACL, 2026. arXiv:2510.10541.
+\bibitem[Hochlehnert et~al.(2025)]{hochlehnert2025sober} A.~Hochlehnert et~al. A sober look at progress in language model reasoning: Pitfalls and paths to reproducibility. arXiv:2504.07086, 2025.
+\bibitem[Huang et~al.(2025)]{huang2025mathperturb} K.~Huang et~al. MATH-Perturb: Benchmarking LLMs' math reasoning abilities against hard perturbations. ICML, 2025. arXiv:2502.06453.
+\bibitem[Wu et~al.(2025)]{wu2025reasoning} M.~Wu et~al. Reasoning or memorization: Unreliable results of reinforcement learning due to data contamination. arXiv:2507.10532, 2025.
+\bibitem[Qi et~al.(2025)]{qi2025fp16} P.~Qi, Z.~Liu, X.~Zhou, T.~Pang, C.~Du, W.~S.~Lee, M.~Lin. Defeating the training-inference mismatch via FP16. arXiv:2510.26788, 2025.
+\bibitem[Yao et~al.(2025)]{yao2025offpolicy} F.~Yao, L.~Liu, D.~Zhang, C.~Dong, J.~Shang, J.~Gao. Your efficient RL framework secretly brings you off-policy RL training. Blog post, 2025. \url{https://fengyao.notion.site/off-policy-rl}; see also ``On the rollout-training mismatch in modern RL systems'', NeurIPS 2025.
+\bibitem[Yue et~al.(2025)]{yue2025limit} Y.~Yue et~al. Does reinforcement learning really incentivize reasoning capacity in LLMs beyond the base model? NeurIPS, 2025. arXiv:2504.13837.
+\end{thebibliography}
+\end{document}

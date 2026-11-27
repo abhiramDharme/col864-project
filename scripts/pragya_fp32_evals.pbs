@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -N c864_fp32
+#PBS -P COL864.cs5221150.course
+#PBS -q standard
+#PBS -l select=1:ncpus=10:ngpus=1:mem=100gb
+#PBS -l walltime=08:00:00
+#PBS -j oe
+# Amendment 2, R2: 1.5B accuracy in fp32 (Base and two true-reward runs, training template and none).
+set -eo pipefail
+cd "${PBS_O_WORKDIR:-$PWD}"  # submit with qsub from the repo root
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate col864
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
+export MASTER_ADDR=127.0.0.1 MASTER_PORT=$((20000 + RANDOM % 30000)) COL864_DTYPE=float32
+echo "JOB $PBS_JOBID host=$(hostname) start=$(date -Is)"
+# model|tag|template
+for spec in \
+  "Qwen/Qwen2.5-Math-1.5B|base15_fp32_ours|qwen-boxed" \
+  "Qwen/Qwen2.5-Math-1.5B|base15_fp32_none|none" \
+  "Qwen/Qwen2.5-Math-1.5B|base15_fp32_shaotmpl|qwen25-math-cot" \
+  "./grpo_edge_v2_s0_pragya|grpo_edge_v2_s0_pragya_fp32_ours|qwen-boxed" \
+  "./grpo_edge_v2_s0_pragya|grpo_edge_v2_s0_pragya_fp32_none|none" \
+  "./grpo_edge_v2_s17_shaot_pragya|grpo_edge_v2_s17_shaot_pragya_fp32_shaotmpl|qwen25-math-cot" \
+  "./grpo_edge_v2_s17_shaot_pragya|grpo_edge_v2_s17_shaot_pragya_fp32_none|none"; do
+  IFS='|' read -r M T TP <<< "$spec"
+  [ "$(wc -l < results/${T}_150.jsonl 2>/dev/null || echo 0)" -ge 150 ] && continue
+  t1=$(date +%s)
+  TEMPLATE=$TP python scripts/phase_bc_nov3.py . eval150-fast "$M" "$T" "${T}_150.jsonl" > logs/${T}.eval.log 2>&1 || echo "EVAL_FAILED $T"
+  echo "$T $(( $(date +%s) - t1 ))s rows=$(wc -l < results/${T}_150.jsonl 2>/dev/null || echo 0)"
+done
+echo "JOB_DONE $(date -Is)"

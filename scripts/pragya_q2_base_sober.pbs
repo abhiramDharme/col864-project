@@ -1,0 +1,18 @@
+#!/bin/bash
+#PBS -N c864_q2_sober
+#PBS -P COL864.cs5221150.course
+#PBS -q standard
+#PBS -l select=1:ncpus=10:ngpus=1:mem=100gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+# Amendment 5 Q2 gate: Qwen2.5-1.5B (general) Base on the 150 problems under 4 templates (64 samples), then the pool at N=8.
+set -eo pipefail
+cd "${PBS_O_WORKDIR:-$PWD}"  # submit with qsub from the repo root
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate col864
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 VLLM_USE_FLASHINFER_SAMPLER=0
+export MASTER_ADDR=127.0.0.1 MASTER_PORT=$((20000 + RANDOM % 30000))
+echo "JOB $PBS_JOBID host=$(hostname) start=$(date -Is)"
+T=qwen15gen_sober
+TEMPLATE=sober python scripts/phase_bc_nov3.py . eval150-fast Qwen/Qwen2.5-1.5B "$T" "${T}_150.jsonl" > logs/${T}.eval.log 2>&1 || echo "EVAL_FAILED $T"
+echo "JOB_DONE $(date -Is)"

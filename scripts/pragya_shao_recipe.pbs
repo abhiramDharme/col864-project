@@ -1,0 +1,127 @@
+#!/bin/bash
+#PBS -N c864_shaorec
+#PBS -P COL864.cs5221150.course
+#PBS -q standard
+#PBS -l select=1:ncpus=40:ngpus=4:mem=400gb
+#PBS -l walltime=36:00:00
+#PBS -j oe
+# Step 4 of tracker Section 6.15 (pre-registration: results/prereg_gating_recipe.md).
+# Shao et al.'s own code and recipe (ruixin31/Spurious_Rewards, scripts/rlvr_deepscaler_grpo_qwen_*.sh) on
+# Qwen2.5-Math-1.5B. Changes from their script: backbone; 4-GPU layout (actor+ref colocated on 2, 2 vLLM
+# engines; global batch sizes unchanged); --max_ckpt_num 3; --seed; in-run eval trimmed; no wandb.
+# Stops after the step-150 checkpoint, exports steps 50/100/150 to HF, evaluates each under 5 templates.
+# Usage: qsub -v REWARD=random0.5|math,SEED=<n>,TAG=<name> -o logs/<TAG>.pbs.log scripts/pragya_shao_recipe.pbs
+set -o pipefail
+PROJ=${PBS_O_WORKDIR:-$PWD}  # submit with qsub from the repo root
+CODE=${SPURIOUS_CODE:-$PROJ/ext/Spurious_Rewards/code}  # clone of ruixin31/Spurious_Rewards @ 33b9f85
+OUT=$PROJ/shao15/$TAG
+STOP_STEP=${STOP_STEP:-150}
+mkdir -p $OUT
+source ~/miniconda3/etc/profile.d/conda.sh
+module load cuda/12.6 2>/dev/null || true
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 WANDB_MODE=disabled
+export VLLM_USE_FLASHINFER_SAMPLER=0 RAY_TMPDIR=/tmp/ray_$PBS_JOBID
+echo "JOB $PBS_JOBID host=$(hostname) reward=$REWARD seed=$SEED tag=$TAG gpus=$CUDA_VISIBLE_DEVICES start=$(date -Is)"
+nvidia-smi -L
+# PBS sets CUDA_VISIBLE_DEVICES to GPU UUIDs; vLLM 0.7.2 under Ray parses device ids as ints.
+# The job cgroup exposes only its own GPUs (indexed 0..n-1), so remap to indices.
+export CUDA_VISIBLE_DEVICES=$(seq -s, 0 $(( $(nvidia-smi -L | wc -l) - 1 )))
+echo "remapped CUDA_VISIBLE_DEVICES=$CUDA_VISIBLE_DEVICES"
+
+# ---------- train ----------
+conda activate spurious
+cd $CODE
+python -m ttrl.cli.train_ppo_naive \
+   --ref_num_nodes 1 --ref_num_gpus_per_node 2 \
+   --critic_num_nodes 1 --critic_num_gpus_per_node 2 \
+   --actor_num_nodes 1 --actor_num_gpus_per_node 2 \
+   --vllm_num_engines 2 --vllm_tensor_parallel_size 1 \
+   --colocate_actor_ref \
+   --pretrain Qwen/Qwen2.5-Math-1.5B \
+   --save_path "$OUT/model" \
+   --verify_task "$REWARD" \
+   --verify_task_eval "math" \
+   --micro_train_batch_size 4 \
+   --train_batch_size 128 \
+   --num_episodes 200 \
+   --actor_scheduler "constant" \
+   --lr_warmup_ratio 0 \
+   --save_steps 50 \
+   --eval_steps 50 \
+   --logging_steps 1 \
+   --max_samples 400000 \
+   --micro_rollout_batch_size 4 \
+   --rollout_batch_size 64 \
+   --n_samples_per_prompt 16 \
+   --n_votes_per_prompt 64 \
+   --extra_eval_task_fast "MATH-TTT@1" \
+   --extra_eval_task_fast_supress_orig_eval \
+   --eval_temperature_at_k 0.6 \
+   --training_mode "rl" \
+   --max_epochs 1 \
+   --prompt_max_len 1024 \
+   --generate_max_len 3072 \
+   --advantage_estimator "group_norm" \
+   --use_kl_loss \
+   --temperature 1.0 \
+   --eval_temperature 0.0 \
+   --lambd 1.0 \
+   --gamma 1.0 \
+   --zero_stage 3 \
+   --bf16 \
+   --actor_learning_rate 5e-7 \
+   --critic_learning_rate 9e-6 \
+   --init_kl_coef 0.00 \
+   --prompt_data "json@$CODE/data/DeepScaleR" \
+   --input_key "prompt" \
+   --label_key "answer" \
+   --max_ckpt_num 3 \
+   --apply_chat_template \
+   --normalize_reward \
+   --adam_offload \
+   --gradient_checkpointing \
+   --packing_samples \
+   --flash_attn \
+   --seed "$SEED" \
+   --ckpt_path "$OUT/ckpt" > $OUT/train.log 2>&1 &
+TRAIN_PID=$!
+
+# stop once the STOP_STEP checkpoint is complete (DeepSpeed writes `latest` after all shards)
+while kill -0 $TRAIN_PID 2>/dev/null; do
+  if [ -f "$OUT/ckpt/_actor/latest" ] && grep -qx "global_step$STOP_STEP" "$OUT/ckpt/_actor/latest"; then
+    sleep 60; echo "STOP at step $STOP_STEP $(date -Is)"
+    pkill -TERM -P $TRAIN_PID; kill -TERM $TRAIN_PID; sleep 30; ray stop --force >/dev/null 2>&1; break
+  fi
+  sleep 60
+done
+wait $TRAIN_PID 2>/dev/null
+grep -qx "global_step$STOP_STEP" "$OUT/ckpt/_actor/latest" 2>/dev/null || { echo "TRAIN_FAILED"; tail -50 $OUT/train.log; exit 1; }
+ls $OUT/ckpt/_actor
+
+# ---------- export ----------
+for k in 50 100 150; do
+  [ -d "$OUT/ckpt/_actor/global_step$k" ] || continue
+  python scripts/export_checkpoint.py --checkpoint "$OUT/ckpt/_actor" --step $k \
+      --base-model Qwen/Qwen2.5-Math-1.5B --output-dir "$PROJ/shao15_${TAG}_step$k" || echo "EXPORT_FAILED $k"
+done
+
+# ---------- evaluate (150 problems x 5 templates x 64 samples), 4 at a time ----------
+conda activate col864
+cd $PROJ
+i=0
+for k in 50 100 150; do
+  M=shao15_${TAG}_step$k
+  [ -f "$M/config.json" ] || continue
+  for pair in ours:qwen-boxed shaotmpl:qwen25-math-cot none:none sober:sober fs4:qwen-fewshot4; do
+    n=${pair%%:*}; t=${pair#*:}
+    if [ "$n" = ours ]; then mt=$M; else mt=${M}_$n; fi
+    [ -s "results/${mt}_150.jsonl" ] && continue
+    ( export CUDA_VISIBLE_DEVICES=$(echo $CUDA_VISIBLE_DEVICES | cut -d, -f$((i % 4 + 1))) MASTER_ADDR=127.0.0.1 MASTER_PORT=$((29600 + i));
+      TEMPLATE=$t python scripts/phase_bc_nov3.py . eval150-fast "./$M" "$mt" "${mt}_150.jsonl" > logs/${mt}.eval.log 2>&1 \
+        || echo "EVAL_FAILED $mt" ) &
+    i=$((i + 1))
+    if [ $((i % 4)) -eq 0 ]; then wait; fi
+  done
+done
+wait
+echo "JOB_DONE $(date -Is)"

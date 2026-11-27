@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -N col864_eval
+#PBS -P COL864.cs5221150.course
+#PBS -q standard
+#PBS -l select=1:ncpus=10:ngpus=1:mem=100gb
+#PBS -l walltime=01:30:00
+#PBS -j oe
+# Probe usage: qsub -v PROBE_MODEL=<hf id>,PROBE_TAG=<tag> scripts/pragya_probe.pbs
+# (eval usage was) qsub -v TAG=<arm dir name>[,OUT=<results file>,DECODE=<preset>,MODEL=<hf id or path; default ./TAG>] -N <name> -o logs/<TAG>.eval.pbs.log scripts/pragya_eval.pbs
+set -eo pipefail
+cd "${PBS_O_WORKDIR:-$PWD}"  # submit with qsub from the repo root
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate col864
+export VLLM_USE_FLASHINFER_SAMPLER=0 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
+# Several jobs can share a node; accelerate otherwise pins MASTER_PORT=29500 and vLLM's colocated
+# torch.distributed init collides (EADDRINUSE). Pick a free port per job.
+export MASTER_ADDR=127.0.0.1
+pick_port() { python -c "
+import random, socket
+for _ in range(200):
+    p = random.randint(20000, 60999); s = socket.socket()
+    try:
+        s.bind(('127.0.0.1', p)); s.close(); print(p); break
+    except OSError:
+        s.close()"; }
+echo "JOB $PBS_JOBID host=$(hostname) probe model=$PROBE_MODEL tag=$PROBE_TAG start=$(date -Is)"
+export MASTER_PORT=$(pick_port)
+python scripts/phase_bc_nov3.py . probe
+echo "JOB_DONE $(date -Is)"

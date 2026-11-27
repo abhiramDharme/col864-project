@@ -1,0 +1,37 @@
+#!/bin/bash
+#PBS -N col864_eval
+#PBS -P COL864.cs5221150.course
+#PBS -q standard
+#PBS -l select=1:ncpus=10:ngpus=1:mem=100gb
+#PBS -l walltime=08:00:00
+#PBS -j oe
+# Usage: qsub -v TAG=<arm dir name>[,OUT=<results file>,DECODE=<preset>,MODEL=<hf id or path; default ./TAG>] -N <name> -o logs/<TAG>.eval.pbs.log scripts/pragya_eval.pbs
+set -eo pipefail
+cd "${PBS_O_WORKDIR:-$PWD}"  # submit with qsub from the repo root
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate col864
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
+# Several jobs can share a node; accelerate otherwise pins MASTER_PORT=29500 and vLLM's colocated
+# torch.distributed init collides (EADDRINUSE). Pick a free port per job.
+export MASTER_ADDR=127.0.0.1
+pick_port() { python -c "
+import random, socket
+for _ in range(200):
+    p = random.randint(20000, 60999); s = socket.socket()
+    try:
+        s.bind(('127.0.0.1', p)); s.close(); print(p); break
+    except OSError:
+        s.close()"; }
+echo "JOB $PBS_JOBID host=$(hostname) tag=$TAG start=$(date -Is)"
+# Optional pre-step: PRE=<path to a bash script>, e.g. a recover_arm.py call for runs that crashed after training.
+if [ -n "$PRE" ]; then bash "$PRE"; fi
+t1=$(date +%s)
+for attempt in 1 2 3; do  # eval resumes from finished problems, so retrying is safe
+  export MASTER_PORT=$(pick_port); echo "MASTER_PORT=$MASTER_PORT attempt=$attempt"
+  set +e; python scripts/phase_bc_nov3.py . eval150-fast "${MODEL:-./$TAG}" "$TAG" "${OUT:-${TAG}_150.jsonl}"; rc=$?; set -e
+  n=$(wc -l < "results/${OUT:-${TAG}_150.jsonl}" 2>/dev/null || echo 0)
+  [ "$n" -ge "${N_PROBLEMS:-150}" ] && break
+  echo "EVAL_RC_${rc}_ROWS_${n}_RETRY attempt=$attempt"; [ $attempt -eq 3 ] && exit 1
+done
+t2=$(date +%s); echo "TIME_EVAL_S $((t2-t1))"
+echo "JOB_DONE $(date -Is)"

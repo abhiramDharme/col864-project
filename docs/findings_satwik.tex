@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcommand{\file}[1]{\texttt{#1}}
+
+\title{Novel findings (COL864 project)}
+\date{November 24, 2026}
+
+\begin{document}
+\maketitle
+
+\paragraph{Scope.} Results we judged both meaningful and not found in prior work. Novelty means ``not found in a
+shallow literature search'' (Shao et al., arXiv 2506.10947; Wu et al., arXiv 2507.10532; Chandak et al., LessWrong;
+Yao et al.), not ``proven absent''. Check the Shao et al.\ appendix and citing papers before claiming priority.
+Details and sources: \file{PROJECT\_TRACKER.md} (Sections 6.13--6.15) and \file{paper/draft\_nov21/main.tex}.
+
+\paragraph{Excluded as overlapping prior work.} ``RL gains are template-bound'' and ``Base's baseline under Shao's
+template is weak'' (Wu et al., Chandak et al.); memorization (Wu et al.; ours is a null result).
+
+\section{The size gap in random-reward accuracy survives fair evaluation, but is much smaller}
+
+\emph{Fair evaluation}: each model is scored under its own best test template, chosen on half the problems and
+scored on the other half (1{,}000 splits); the same method at both sizes. 1.5B used Shao et al.'s exact OpenRLHF
+recipe (rollout $64\times16$, lr $5\times10^{-7}$, no KL, step 150) on a 150-problem subset; 7B used Shao's released
+checkpoints on full MATH-500.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+Gain vs Base & 1.5B, Shao recipe & 7B, Shao checkpoints \\
+\midrule
+Random, under Shao's training template & $+0.018$, $+0.091$ (2 seeds) & $+0.202$ \\
+Random, best template & $+0.001$, $+0.001$ & $+0.055$ $[+0.030, +0.077]$ \\
+Ground truth, best template & $+0.100$ (1 seed) & $+0.153$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Under the training template the gap is $+0.20$ vs.\ ${\sim}{+0.05}$. Under fair evaluation it is $+0.055$
+  vs.\ ${\sim}0$. Most of the famous $+0.20$ is evaluation (7B Base scores 0.408 under Shao's template, 0.565 with
+  no template), but a real gap remains.
+\item Why 1.5B is ${\sim}0$ under fair evaluation: 1.5B Base is best with no template (0.525), and the random runs
+  leave the no-template score unchanged (0.526). All of the 1.5B random gain sits under chat templates, where Base
+  starts lower.
+\item Recipe: under the training template, Shao's recipe gives about $+0.05$ at 1.5B vs.\ $+0.004$ for our TRL coin
+  flip (16 seeds), so the recipe matters for the template-specific gain. Under fair evaluation both recipes give
+  ${\sim}0$.
+\item More 1.5B seeds would tighten the same-template number (the seeds differ by 0.07), but both seeds give $+0.001$
+  under fair evaluation, so extra seeds are unlikely to change the fair-evaluation comparison.
+\item Prior work found: no size comparison under a common fair evaluation, and no 1.5B run with Shao's own code
+  (Chandak et al.\ corrected the 7B Base number only; Wu et al.\ did not compare sizes).
+\item Caveat: 1.5B uses 150 problems, 7B uses 500.
+\end{itemize}
+
+\section{Code-reasoning frequency does not explain random-reward gains}
+\begin{itemize}
+\item Shao et al.\ measure code frequency over all samples (Base $0.653 \to$ random $0.793$ under Shao's template,
+  64 samples).
+\item Over answered samples only: Base 0.757, random 0.808, GT 0.784, format 0.808 (64 samples); greedy:
+  0.831 / 0.832 / 0.789 / 0.797. About two-thirds of the raw rise is answering more often.
+\item The ordering of code-rate rises does not match the ordering of gains (GT gains most, rises least).
+\item Strongest test (1.5B, 32 coin-flip seeds, randomized): raw correlation between code rate and gain
+  $r = +0.82$; partial correlation controlling for answer rate $= -0.07$.
+\item Wording: ``no support for code reasoning as the mechanism'', not ``ruled out'': the answered-only code rate
+  still rose $+0.051$ under Shao's template, and an unchanged frequency does not exclude accuracy changes.
+\item Prior work found: none testing the answered-only code rate or this randomized partial correlation.
+\end{itemize}
+
+\section{Released checkpoints evaluated under several templates (7B)}
+\begin{itemize}
+\item Same Shao checkpoints, five test templates, full MATH-500, 64 samples.
+\item Shao's $+0.202$ for random is a same-template difference. Under each model's own best template (chosen on one
+  half of the problems, scored on the other, 1{,}000 splits): random $+0.055$ $[+0.030, +0.077]$, format $+0.094$,
+  GT $+0.153$.
+\item Base is best under no template (0.565) vs.\ 0.408 under Shao's.
+\item Transfer ratios (random 0.26, format 0.39, GT 0.47) restate the template-specific split and their CIs are
+  unchecked; appendix only, not a finding.
+\item Prior work found: Chandak et al.\ corrected Base baselines only and did not re-evaluate RL checkpoints.
+\end{itemize}
+
+\section{Answering-share decomposition (minor)}
+\begin{itemize}
+\item $\Delta\text{pass@1} = \text{answering term} + \text{accuracy term} + \text{residual}$. Pre-registered rule:
+  an answering share $\ge 75\%$ means ``mainly termination''.
+\item Random under Shao's template: 27\% answering share, below the threshold, so \emph{not} mainly termination.
+\item Random's accuracy term is 0.035 below format's $[-0.047, -0.023]$; the term still includes answer-format errors.
+\item Prior work found: none. Treat as a minor supporting analysis.
+\end{itemize}
+
+\section{Where the update acts differs with size (KL; separate from Section 1)}
+\begin{itemize}
+\item Full-vocabulary $\mathrm{KL}(\text{trained}\,\|\,\text{Base})$ on Base-generated text, per training and test
+  template (weights rounded to bf16, fp32 arithmetic).
+\item Ratio of KL under the training template to KL with no template. 1.5B (Shao recipe): random 12.3 / 17.6,
+  GT 21.8. 7B: random 1.3, GT 2.4, format 3.2. The 7B update is about as large with a bare prompt
+  ($2.3\times10^{-2}$) as with the training template; at 1.5B the bare-prompt KL is tiny (${\sim}7\times10^{-5}$).
+\item The 1.5B update is real: 7--14$\times$ a norm-matched random update, yet it gives only ${\sim}{+0.05}$
+  accuracy under the training template.
+\item The 7B random checkpoint is no more context-dependent than a matched random update (0.45); GT is (2.02).
+\item Pre-registered R1 rule on this KL ratio: the Shao-recipe 1.5B runs (12.3, 17.6) classify as 1.5B-like, not
+  7B-like (threshold $T = 7.27$), so where the update acts follows model size, not recipe. This is a statement about
+  the update, not about accuracy (Section 1).
+\item The 1.5B GT ratio depends on precision (fp32 7.2 vs.\ bf16w 21.8). This is unexplained; report both.
+\item Limits: 2 random seeds and 1 GT seed at 1.5B, 1 checkpoint per reward at 7B, $n = 150$ problems for KL.
+\end{itemize}
+
+\section{Base representation distance does not explain the size difference (pre-registered negative)}
+\begin{itemize}
+\item Hypothesis: Base 1.5B holds training-template and no-template states further apart than Base 7B, so its update
+  stays template-bound. Result: the opposite. Cosine distance (Shao's template vs.\ none, response tokens,
+  layers 1--28): 1.5B 0.0079, 7B 0.0167, difference $-0.009$ $[-0.014, -0.005]$; relative $L_2$ agrees.
+\item Within each model, formats that Base holds closer to the training template get a larger KL share (Spearman
+  $+0.90$ at 1.5B, 7B and Qwen2.5-1.5B), but with five formats this is mostly chat formats vs.\ none/fs4.
+\item Files: \file{results/prereg\_base\_repr.md}, \file{results/base\_repr.json}.
+\end{itemize}
+
+\end{document}

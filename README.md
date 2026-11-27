@@ -1,4 +1,80 @@
-# Deconfounding Early-Horizon RLVR: Context-Gated Loop Termination, Format Unmasking, Scale-Driven Regime Transitions, and Mechanistic Circuits
+# COL864 project: RLVR with random and format rewards on Qwen2.5-Math
+
+COL864 (Special Topics in AI), IIT Delhi. Abhiram Dharme and Satwik.
+
+This repository holds two connected lines of work that share one evaluation package:
+
+- **Part A (Abhiram):** context-gated loop termination, format unmasking, a 1.5B to 7B regime transition,
+  mechanistic circuits and CoT-Pass@K. Manuscript: `paper/main.tex` / `paper/main.pdf`.
+- **Part B (Satwik):** why random rewards "work" for Qwen2.5-Math: prompt-template dependence of the gains, a
+  fair (best-template) comparison across model size, code-reasoning tests, and where the RL update acts (KL).
+  Manuscript: `paper/draft_nov21/main.tex`; findings summary: `docs/FINDINGS_satwik.md`.
+
+## Repository structure
+
+```text
+col864-project/
+├── col864_eval/          SHARED: prompts/templates, vLLM generation, grading (SymPy), pass@k, reports
+├── third_party/          Shao et al.'s grader (verbatim, see third_party/shao_grader/SOURCE.txt) [Part B]
+├── data/                 Evaluation sets (see "Datasets")
+├── scripts/              All training, evaluation and analysis code (Part A: phase_*.py, run_eval.py, ...;
+│                         Part B: see the Part B table; PBS job files pragya_*.pbs)
+├── tests/                Unit tests for col864_eval (grader, pass@k, partition, prompts, report)
+├── results/              Inputs (training sets, scored pools), pre-registrations results/prereg_*.md [Part B], and Part A summaries
+├── results_hpc/          Part A summary JSONs (Phases E-H)
+├── paper/                Part A manuscript and figures; paper/draft_nov21/ = Part B manuscript
+├── FINDINGS.md           Joint findings summary (both parts)
+├── docs/                 Part B project tracker and detailed findings (FINDINGS_satwik.md / findings_satwik.tex)
+├── artifacts/            Part A rollout/progress artifacts
+├── PROJECT_TRACKER.md    Part A experiment ledger;  insights.md, KT.md: Part A notes
+├── requirements.txt      Main environment (pinned)
+└── requirements-openrlhf.txt   Separate environment for Shao et al.'s OpenRLHF recipe [Part B]
+```
+
+Shared files used by both parts: `col864_eval/*`, `scripts/run_grpo.py`, `scripts/phase_bc_nov3.py`. Part B extends
+them only through opt-in environment variables (`COL864_BASE`, `COL864_MAX_STEPS`, `COL864_DTYPE`, `TEMPLATE`,
+`TRAIN_TEMPLATE`, `EVAL_DATA`, `N_PROBLEMS`, ...); with none set they behave exactly as Part A's versions (checked:
+identical prompts, training config and constants, and all `tests/` pass).
+
+## Setup
+
+```bash
+conda create -n col864 python=3.12 && conda activate col864
+pip install -r requirements.txt
+python -m pytest tests/            # 11 tests, CPU only
+# Only for Shao et al.'s recipe (Part B, scripts/pragya_shao_recipe.pbs):
+conda create -n spurious python=3.10 && conda activate spurious
+git clone https://github.com/ruixin31/Spurious_Rewards ext/Spurious_Rewards
+git -C ext/Spurious_Rewards checkout 33b9f85d5b099fabade71f562e75db719f5feaf2
+pip install -r requirements-openrlhf.txt && pip install -e ext/Spurious_Rewards/code
+```
+
+Hardware: NVIDIA A100 (40/80 GB). 1.5B GRPO runs use 1 GPU; the OpenRLHF recipe uses 4; 7B evaluation and KL use 1.
+Models are downloaded from the Hugging Face Hub (`Qwen/Qwen2.5-Math-1.5B`, `Qwen/Qwen2.5-Math-7B`,
+`Qwen/Qwen2.5-1.5B`, and Shao et al.'s released checkpoints
+`stellalisy/rethink_rlvr_reproduce-{random,format,ground_truth}-qwen2.5_math_7b-lr5e-7-kl0.00-step150`).
+The `scripts/pragya_*.pbs` files are PBS job scripts for the IIT Delhi PRAGYA cluster; submit them from the repo root
+(they `cd` to `$PBS_O_WORKDIR`), and change the `#PBS -P` project line for another allocation. The Python commands
+inside them run anywhere.
+
+## Datasets
+
+| File | Contents | Used by |
+|---|---|---|
+| `data/math500_test.jsonl` | MATH-500 (Lightman et al.) | both |
+| `data/math_perturb_{simple,hard}.jsonl` | MATH-Perturb (Huang et al. 2025), 279 each, field `problem_id` | Part A |
+| `data/math_perturb_{simple,hard}_uid.jsonl` | Same 279 problems and answers, field `unique_id` (`mp_hard/1`, ...) | Part B (`EVAL_DATA=...`) |
+| `data/aime25.jsonl`, `data/base_probe_400.jsonl`, `data/high_loop_50_ids.json` | AIME 2025, probes | Part A |
+| `data/qwen25math_fewshot_math.json` | Qwen2.5-Math 4-shot examples (template `qwen-fewshot4`) | Part B |
+| `data/shao_labels/` | Shao et al.'s incorrect-label set | Part B |
+| `results/edge_train_v2.jsonl`, `results/easy_train_v2.jsonl` | 1.5B GRPO training sets (from `results/math_train_pool.jsonl`, scored in `results/pool_scored_n8.jsonl`) | both |
+| `results/qwen15gen_edge_train.jsonl` | Qwen2.5-1.5B (general) training set (from `results/qwen15gen_pool_scored_n8.jsonl`) | Part B |
+
+---
+
+# Part A (Abhiram)
+
+## Deconfounding Early-Horizon RLVR: Context-Gated Loop Termination, Format Unmasking, Scale-Driven Regime Transitions, and Mechanistic Circuits
 
 **COL864 (Special Topics in AI) Research Project — IIT Delhi**  
 **Authors:** Abhiram Dharme (`cs5221139@iitd.ac.in`), Satwik (`cs5221150@iitd.ac.in`)  
@@ -7,7 +83,7 @@
 
 ---
 
-## TL;DR — What We Did & Why These Results Stand Out
+### TL;DR — What We Did & Why These Results Stand Out
 
 Recent 2025–2026 papers on Reinforcement Learning with Verifiable Rewards (**RLVR / GRPO**) make sharply conflicting claims:
 1. **Yue et al. (2025):** RLVR does *not* expand the `pass@k` reasoning frontier beyond Base — it only sharpens `pass@1`.
@@ -17,7 +93,7 @@ Recent 2025–2026 papers on Reinforcement Learning with Verifiable Rewards (**R
 
 We ran a **controlled causal, mechanistic, scale-transition, and `CoT-Pass@K` audit** across **5 models** (`Qwen2.5-Math-1.5B`, `Qwen2.5-Math-7B`, `Gemma-4-E2B-it`, `Llama-3.2-3B-Instruct`, `Llama-3.2-3B` Base), **7 math benchmarks** (`1,000` evaluation problems including **post-2024 zero-contamination `AIME 2025`** and **`MATH-Perturb Simple/Hard`**), and **`85,473` dual-judged completions (`126` `CoT-Pass@K` evaluations)**.
 
-### Six Headline Discoveries
+#### Six Headline Discoveries
 
 1. **Refuting Shao et al.'s "Python Code Is Necessary" Claim (Context-Gated Loop Termination):**
    - On `Qwen2.5-Math-1.5B`, Shao et al.'s negative control (`boxed_nocode`: reward `\boxed{}` only if no code) fails (`0.4153` vs Base `0.4100`) because it assigns *negative advantage* to the `53.5%` of Base rollouts that already produce clean boxed solutions.
@@ -53,9 +129,9 @@ We ran a **controlled causal, mechanistic, scale-transition, and `CoT-Pass@K` au
 
 ---
 
-## Headline Results Summary
+### Headline Results Summary
 
-### `Qwen2.5-Math-1.5B` vs. `Qwen2.5-Math-7B` (`pass@1`, 7 Benchmarks)
+#### `Qwen2.5-Math-1.5B` vs. `Qwen2.5-Math-7B` (`pass@1`, 7 Benchmarks)
 
 | Scale / Arm | `M500-Full` (500) | `Perturb-H` (100) | `AMC23` (40) | `AIME24` (30) | **`AIME25`** (30, post-2024) | `GSM8K` (200) | Base/Arm Loop% |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -75,7 +151,7 @@ We ran a **controlled causal, mechanistic, scale-transition, and `CoT-Pass@K` au
 
 ---
 
-## Repository Map (Where Everything Lives)
+### Repository Map (Where Everything Lives)
 
 ```text
 col864-project/
@@ -100,12 +176,96 @@ col864-project/
 
 ---
 
-## Reproducing Figures & Paper
+### Reproducing Figures & Paper
 
 ```bash
-# 1. Regenerate all 5 publication vector PDF figures directly from results_hpc/ JSONs
+## 1. Regenerate all 5 publication vector PDF figures directly from results_hpc/ JSONs
 python3 paper/make_figures.py
 
-# 2. Compile the ICLR 2026 manuscript
+## 2. Compile the ICLR 2026 manuscript
 cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```
+
+---
+
+# Part B (Satwik): why random rewards "work" for Qwen2.5-Math
+
+Manuscript `paper/draft_nov21/main.tex`. Findings with numbers and caveats: `docs/FINDINGS_satwik.md` (LaTeX:
+`docs/findings_satwik.tex`). Full experiment log: `docs/PROJECT_TRACKER_satwik.md`. Every confirmatory analysis has a
+pre-registration in `results/prereg_*.md`, written before its analysis was run.
+
+## Pipeline
+
+Generation and training write per-sample files `results/<tag>_<n>.jsonl` (64 samples per problem, T 0.7, top-p 0.95,
+3,072 tokens). These raw files (17 GB) and the trained models are **not in the repository**; the commands below
+regenerate them. Analysis scripts read them and write their summary files to `results/` (Part B outputs are not committed).
+
+**Templates** (`col864_eval/prompts.py`, selected with `TEMPLATE=` at evaluation and `TRAIN_TEMPLATE=` in training):
+`qwen-boxed` (ours), `qwen25-math-cot` (Shao et al.'s training template), `none` (bare problem), `sober`
+(Hochlehnert et al.), `qwen-fewshot4` (4-shot). Output-file suffixes: none / `_shaotmpl` / `_none` / `_sober` / `_fs4`.
+
+### 1. Evaluate a model (any template, any data)
+
+```bash
+# 150-problem level-stratified MATH-500 subset (default) or N_PROBLEMS=500 for all of MATH-500
+TEMPLATE=qwen25-math-cot N_PROBLEMS=500 python scripts/phase_bc_nov3.py . eval150-fast \
+    stellalisy/rethink_rlvr_reproduce-random-qwen2.5_math_7b-lr5e-7-kl0.00-step150 shao7b_random150_shaotmpl \
+    shao7b_random150_shaotmpl_500.jsonl
+# Base: same command with Qwen/Qwen2.5-Math-7B (tag base7b_shaotmpl). Greedy: GREEDY=1.
+# MATH-Perturb: EVAL_DATA=data/math_perturb_hard_uid.jsonl N_PROBLEMS=279 (files *_mph_279.jsonl / *_mps_279.jsonl)
+# On PRAGYA: qsub -v TAG=...,MODEL=...,OUT=... scripts/pragya_eval.pbs
+```
+
+### 2. Train 1.5B GRPO runs (TRL, our recipe)
+
+```bash
+# true reward / coin-flip reward, seed s; TRAIN_TEMPLATE=qwen25-math-cot for "shaot" runs (suffix _shaot)
+python scripts/phase_bc_nov3.py . train-single grpo_edge_v2 --seed s --reward-seed s
+python scripts/phase_bc_nov3.py . train-single grpo_edge_random_v2 --seed s --reward-seed s
+# Qwen2.5-1.5B (general): COL864_BASE=Qwen/Qwen2.5-1.5B with arms grpo_q2_edge / grpo_q2_edge_random
+# On PRAGYA: qsub -v ARM=grpo_edge_random_v2,SEED=s,RSEED=s scripts/pragya_arm.pbs (trains, then evaluates)
+```
+Hyperparameters (`scripts/run_grpo.py`): lr 1e-6, 8 completions per prompt, beta 0.01, 200 steps, fp32 master weights.
+
+### 3. Shao et al.'s own recipe at 1.5B (OpenRLHF, `spurious` environment)
+
+```bash
+qsub -v REWARD=random0.5,SEED=1,TAG=shao15_random_s1 scripts/pragya_shao_recipe.pbs   # also SEED=2; REWARD=math,SEED=1 -> gt_s1
+python scripts/export_check.py        # exported checkpoints really are the trained weights
+```
+Recipe: rollout batch 64 x 16 samples, train batch 128, lr 5e-7, no KL, 3,072 tokens, stopped at step 150 (4 A100s).
+
+### 4. Where the update acts (KL)
+
+```bash
+python scripts/gating_kl.py compute <size>      # GPU; sizes in SIZES (e.g. 1p5b_shaorec_bf16w, 7b_bf16w_random150, q2_bf16w_true)
+python scripts/gating_controls.py compute <size> # C1 matched random update, C3 component ablation
+python scripts/gating_kl.py analyze && python scripts/gating_controls.py analyze
+python scripts/r1_rule.py                        # pre-registered "recipe or size" rule
+python scripts/base_repr_dist.py compute {m15|m7|q2} && python scripts/base_repr_dist.py analyze
+# On PRAGYA: qsub -v SIZE=<size>[,SCRIPT=gating_controls.py|base_repr_dist.py] scripts/pragya_gating.pbs
+```
+
+## Claim -> script -> output
+
+| Claim (docs/FINDINGS_satwik.md) | Analysis | Output | Needs (step) |
+|---|---|---|---|
+| 7B per-template and best-template gains (random +0.055, format +0.094, GT +0.153); MATH-Perturb | `python scripts/template_sweep.py [--data mph\|mps]` | `results/template_sweep*.json` | 7B Base + 3 checkpoints x 5 templates, 500 problems (1) |
+| 7B reproduction, answering-share decomposition (27%), memorization null, code rate | `python scripts/shao7b_analysis.py` | `results/shao7b_analysis.{json,txt}` | as above + greedy (1) |
+| Code vs text answers: share and accuracy | `python scripts/code_split_7b.py` | `results/code_split_7b.json` | as above (1) |
+| Four-part split (41/0/30/30) and reconciliation with 27% | `python scripts/decomp_reconcile_7b.py` | `results/decomp_reconcile_7b.json` | as above (1) |
+| 1.5B gains per template (our runs) | `python scripts/template_1p5b.py` | `results/template_1p5b.json` | (2) + evals (1) |
+| 1.5B Shao recipe: best-template gain +0.001 vs 7B +0.055 | `python scripts/best_template_shaorec.py` | `results/best_template_shaorec.json` | (3) |
+| Code rate does not track gain once answer rate is controlled (32 seeds, partial r -0.07) | `python scripts/behaviour_seeds.py` | `results/behaviour_seeds_*.json` | (2) |
+| Per-problem gain tracks template cost | `python scripts/template_cost.py` | `results/template_cost.json` | (1), (2) |
+| KL ratios, controls, R1 verdict "size" | step 4 | `results/gating_kl.json`, `results/gating_controls.json`, `results/r1_rule.json` | (2), (3), 7B checkpoints |
+| Qwen2.5-1.5B (general) outcomes O1-O5 | `python scripts/q2_analysis.py` | `results/q2_analysis.json` | (2) with COL864_BASE |
+| Base representation distance (pre-registered negative) | `python scripts/base_repr_dist.py analyze` | `results/base_repr.json` | step 4 |
+
+Other Part B scripts (sanity checks and earlier pre-registered tests, each documented in its docstring):
+`decode_control.py`, `termination_test.py`, `eps002_test.py`, `sharpen_correct.py`, `random7b_none.py`,
+`final_layer_check.py`, `incorrect_label_check.py`, `notemplate_null_check.py`, `mixed_diag.py`, `olmo_gate.py`,
+`analyze_seeds_pragya.py`, `recover_arm.py`.
+
+Precision: 1.5B checkpoints are trained with fp32 master weights and deployed in bf16; KL uses "bf16w" (weights
+rounded to bf16, fp32 arithmetic). Where fp32 and bf16 disagree, both are reported.

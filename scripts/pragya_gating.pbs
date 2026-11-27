@@ -1,0 +1,16 @@
+#!/bin/bash
+#PBS -N c864_gate
+#PBS -P COL864.cs5221150.course
+#PBS -q standard
+#PBS -l select=1:ncpus=10:ngpus=1:mem=120gb
+#PBS -l walltime=06:00:00
+#PBS -j oe
+# Usage: qsub -v SIZE=1p5b|7b -o logs/gating_<size>.pbs.log scripts/pragya_gating.pbs
+set -eo pipefail
+cd "${PBS_O_WORKDIR:-$PWD}"  # submit with qsub from the repo root
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate col864
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1
+echo "JOB $PBS_JOBID host=$(hostname) size=$SIZE start=$(date -Is)"
+python scripts/${SCRIPT:-gating_kl.py} compute "$SIZE"
+echo "JOB_DONE $(date -Is)"

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import random
 import sys
 from pathlib import Path
@@ -21,11 +22,11 @@ from col864_eval.grade import grade_completion
 from col864_eval.prompts import render_prompt
 from col864_eval.data import load_math500, stratified_subset
 
-BASE = "Qwen/Qwen2.5-Math-1.5B"
+BASE = os.environ.get("COL864_BASE", "Qwen/Qwen2.5-Math-1.5B")  # override for the second model family (Amendment 3)
 N_POOL = 1000
 N_FILTER = 8
 SEED = 0
-MAX_STEPS = 200
+MAX_STEPS = int(__import__("os").environ.get("COL864_MAX_STEPS", "200"))  # override only for smoke tests
 PASSK = 4
 GENERATIONS = 8
 
@@ -106,6 +107,13 @@ def _grpo_config(
     length: int,
     scale_rewards: str | None = None,
     max_steps: int | None = None,
+    seed: int = SEED,
+    num_iterations: int = 1,
+    epsilon: float = 0.2,
+    mask_truncated_completions: bool = False,
+    gradient_accumulation_steps: int = 1,
+    generation_batch_size: int | None = None,
+    generation_kwargs: dict | None = None,
 ):
     import inspect
 
@@ -114,6 +122,13 @@ def _grpo_config(
     wanted = {
         "output_dir": str(output_dir),
         "max_steps": MAX_STEPS if max_steps is None else max_steps,
+        # Optimizer passes per generation batch. 1 = fully on-policy (ratio == 1, clipping never fires).
+        "num_iterations": num_iterations,
+        # PPO clip range (TRL default 0.2; epsilon_high defaults to the same value -> symmetric).
+        "epsilon": epsilon,
+        # True: completions that hit max_completion_length are dropped from the loss (their rewards still
+        # enter the group mean/std, so they still shift their siblings' advantages).
+        "mask_truncated_completions": mask_truncated_completions,
         "learning_rate": 1e-6,
         "beta": 0.01,
         "num_generations": GENERATIONS,
@@ -121,18 +136,25 @@ def _grpo_config(
         "max_completion_length": length,
         # One prompt group per step. generation_batch_size must be divisible by num_generations.
         "per_device_train_batch_size": 8,
-        "gradient_accumulation_steps": 1,
+        # Optimizer batch = per_device_train_batch_size x gradient_accumulation_steps completions.
+        "gradient_accumulation_steps": gradient_accumulation_steps,
         "use_vllm": True,
         "vllm_mode": "colocate",
         "vllm_gpu_memory_utilization": 0.4,
         "vllm_enable_sleep_mode": True,
         "remove_unused_columns": False,
         "bf16": True,
-        "logging_steps": 5,
-        "save_steps": MAX_STEPS,
+        "logging_steps": int(os.environ.get("COL864_LOGGING_STEPS", "5")),  # Amendment 5 D1 diagnostic: 1
+        "save_steps": MAX_STEPS if max_steps is None else max_steps,  # one Trainer save, at the end
         "report_to": "none",
-        "seed": SEED,
+        "seed": seed,
     }
+    # Generation batch larger than the optimizer batch -> several optimizer updates per generation batch
+    # (off-policy mini-batches; the PPO clip can fire). None keeps TRL's default of one update per batch.
+    if generation_batch_size is not None:
+        wanted["generation_batch_size"] = generation_batch_size
+    if generation_kwargs is not None:  # e.g. {"stop": [...]} for few-shot prompts (vLLM SamplingParams)
+        wanted["generation_kwargs"] = generation_kwargs
     if scale_rewards is not None:
         wanted["scale_rewards"] = scale_rewards
     allowed = set(inspect.signature(GRPOConfig.__init__).parameters)
@@ -141,6 +163,10 @@ def _grpo_config(
             "trl GRPOConfig has no scale_rewards; group normalization would erase the pass@k advantages"
         )
     kept = {key: value for key, value in wanted.items() if key in allowed}
+    dropped = sorted(set(wanted) - set(kept))
+    if dropped:
+        # A renamed field (e.g. a vLLM option) would otherwise silently fall back to a different default.
+        raise RuntimeError(f"GRPOConfig in this trl version lacks {dropped}; refusing to run with changed settings")
     print(f"GRPOConfig fields={sorted(kept)}", flush=True)
     return GRPOConfig(**kept)
 

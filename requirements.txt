@@ -1,6 +1,16 @@
-sympy>=1.12
-matplotlib>=3.8
-transformers>=4.45
-torch
-# CUDA only. Install in a separate environment, not the laptop env.
-# vllm
+# Main environment (Python 3.12.14, CUDA 12.6, NVIDIA A100). Used by col864_eval/, tests/ and all scripts in
+# scripts/ except the OpenRLHF recipe (see requirements-openrlhf.txt).
+torch==2.13.0
+transformers==5.19.0
+tokenizers==0.23.3
+trl==1.17.1
+vllm==0.32.0
+accelerate==1.16.0
+datasets==5.2.0
+safetensors==0.8.0
+numpy==2.3.5
+sympy==1.14.0
+matplotlib==3.11.2
+pytest==8.4.1
+# Part A Phase F/G (LoRA) only: version to be confirmed by Abhiram against transformers 5.19
+peft
