@@ -11,6 +11,6 @@ safetensors==0.8.0
 numpy==2.3.5
 sympy==1.14.0
 matplotlib==3.11.2
-pytest==8.4.1
-# Part A Phase F/G (LoRA) only: version to be confirmed by Abhiram against transformers 5.19
-peft
+pytest==8.4.2
+# Part A Phase F/G (LoRA); checked with transformers 5.19 (LoRA forward/backward/merge)
+peft==0.22.0

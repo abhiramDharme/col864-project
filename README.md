@@ -41,7 +41,7 @@ identical prompts, training config and constants, and all `tests/` pass).
 ```bash
 conda create -n col864 python=3.12 && conda activate col864
 pip install -r requirements.txt
-python -m pytest tests/            # 11 tests, CPU only
+python -m pytest tests/            # 11 tests, CPU only (pytest 8.4.2)
 # Only for Shao et al.'s recipe (Part B, scripts/pragya_shao_recipe.pbs):
 conda create -n spurious python=3.10 && conda activate spurious
 git clone https://github.com/ruixin31/Spurious_Rewards ext/Spurious_Rewards
