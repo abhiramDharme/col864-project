@@ -7,18 +7,18 @@ on:
     branches: [main]
 
 jobs:
-  lint-and-test:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install core dependencies
+      - name: Install package and test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-      - name: Syntax check all Python modules
-        run: python -m py_compile col864_eval/*.py scripts/*.py tests/*.py
-      - name: Run unit test suite
-        run: pytest -v tests/
+          pip install -e ".[dev]"
+      - name: Compile check
+        run: python -m py_compile rlvr_audit/*.py experiments/*.py tests/test_rlvr_*.py
+      - name: Run test suite
+        run: pytest

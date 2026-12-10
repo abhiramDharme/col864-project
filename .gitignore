@@ -1,7 +1,16 @@
+# Python / OS / Editor
 .DS_Store
 __pycache__/
 *.pyc
+*.pyo
+*.egg-info/
 .pytest_cache/
+.ruff_cache/
+.venv/
+dist/
+build/
+
+# LaTeX build artifacts
 *.aux
 *.log
 *.out
@@ -9,20 +18,34 @@ __pycache__/
 *.bbl
 *.blg
 
-# Multi-gigabyte model checkpoint archives & large raw rollout JSONLs (kept locally/HPC)
-results/*.tar
-results/resume/
-results/phase_d_*.jsonl
-results/phase_d_error.txt
-results_pragya/*/ckpts/
-results_pragya/**/*_rollouts.jsonl
-paper/figures/*_preview*.png
-paper/*.fls
-paper/*.fdb_latexmk
-paper/*.synctex.gz
-slides/previews/
-
-# Local internal scratch / agent audit notes (not part of public repo)
+# Local working drafts, slide decks, legacy scratch scripts, and cluster caches
+paper/
+slides/
+COL864_Final_Presentation.pptx
+proposal.pdf
+proposal.tex
 AUDIT_PROMPT.md
-*.egg-info/
-.venv/
+Findings.md
+KT.md
+NOVELTY_AUDIT.md
+PROJECT_TRACKER.md
+insights.md
+artifacts/
+col864_eval/
+scripts/
+results_hpc/
+results_pragya/
+results/*
+!results/templates/
+!results/hybrid_prefix/
+!results/grpo_scale_matrix/
+!results/mech_circuits/
+!results/cot_faithfulness/
+
+# Legacy pre-refactor unit tests (kept locally)
+tests/test_experiments_core.py
+tests/test_grade.py
+tests/test_partition.py
+tests/test_passk.py
+tests/test_prompts.py
+tests/test_report.py

@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rlvr-audit"
+version = "0.1.0"
+description = "Mechanistic and behavioral auditing toolkit for reinforcement learning with verifiable rewards (RLVR / GRPO)."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Abhiram Dharme", email = "cs5221139@iitd.ac.in" },
+  { name = "Satwik", email = "cs5221150@iitd.ac.in" },
+]
+dependencies = [
+  "sympy>=1.12",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+gpu = [
+  "torch>=2.4",
+  "transformers>=4.51.0",
+  "trl>=0.16.0",
+  "peft>=0.14.0",
+  "datasets>=3.0.0",
+  "accelerate>=1.0.0",
+  "bitsandbytes>=0.45.0",
+  "vllm>=0.8.5",
+]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["rlvr_audit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_rlvr_*.py"]
+addopts = "-v"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
