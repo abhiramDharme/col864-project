@@ -1,6 +1,16 @@
+# Core evaluation, symbolic grading, plotting, and testing (CPU-friendly)
 sympy>=1.12
 matplotlib>=3.8
-transformers>=4.45
-torch
-# CUDA only. Install in a separate environment, not the laptop env.
-# vllm
+scipy>=1.11
+numpy>=1.26
+pytest>=8.0
+
+# GPU RLVR training & fast inference (install on CUDA GPU nodes)
+# torch>=2.4
+# transformers>=4.51.0
+# trl>=0.16.0
+# peft>=0.14.0
+# datasets>=3.0.0
+# accelerate>=1.0.0
+# bitsandbytes>=0.45.0
+# vllm>=0.8.5

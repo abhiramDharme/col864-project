@@ -1,0 +1,39 @@
+{
+  "run_name": "qwen25_15b_fft_random_s42",
+  "args": {
+    "base_model": "/home/cse/dual/cs5221139/COL/COL864/models/Qwen2.5-1.5B",
+    "run_name": "qwen25_15b_fft_random_s42",
+    "reward": "random",
+    "seed": 42,
+    "steps": 200,
+    "lr": 1e-06,
+    "beta": 0.0,
+    "group_size": 8,
+    "max_completion_length": 1024,
+    "template_mode": "qwen-boxed",
+    "out_root": "/home/cse/dual/cs5221139/COL/COL864/project/results_pragya/m1_scale_matrix",
+    "eval_only": false
+  },
+  "eval_math500_full": {
+    "qwen-boxed": {
+      "pass@1": 0.0185,
+      "pass@4": 0.068,
+      "loop_rate": 0.758,
+      "boxed_rate": 0.1045,
+      "code_share": 0.002,
+      "code_acc": 0.0,
+      "nl_noloop_share": 0.24,
+      "nl_noloop_acc": 0.0604
+    },
+    "none": {
+      "pass@1": 0.4015,
+      "pass@4": 0.61,
+      "loop_rate": 0.02,
+      "boxed_rate": 0.9095,
+      "code_share": 0.455,
+      "code_acc": 0.3451,
+      "nl_noloop_share": 0.528,
+      "nl_noloop_acc": 0.4631
+    }
+  }
+}

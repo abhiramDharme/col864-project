@@ -1,111 +1,154 @@
-# Deconfounding Early-Horizon RLVR: Context-Gated Loop Termination, Format Unmasking, Scale-Driven Regime Transitions, and Mechanistic Circuits
+# Where and What RLVR Changes: A Scale-Dependent Dissection of Spurious Rewards
 
-**COL864 (Special Topics in AI) Research Project — IIT Delhi**  
+[![CI](https://github.com/abhiramDharme/col864-project/actions/workflows/ci.yml/badge.svg)](https://github.com/abhiramDharme/col864-project/actions/workflows/ci.yml)
+
 **Authors:** Abhiram Dharme (`cs5221139@iitd.ac.in`), Satwik (`cs5221150@iitd.ac.in`)  
-**Full ICLR-Format Manuscript (16 pages, 5 vector figures):** [`paper/main.pdf`](paper/main.pdf)  
-**Complete Verified Insights & Raw Numbers:** [`insights.md`](insights.md) · [`PROJECT_TRACKER.md`](PROJECT_TRACKER.md)
+**Institution:** Department of Computer Science and Engineering, Indian Institute of Technology Delhi  
+**Paper:** [paper/main.pdf](paper/main.pdf) | **Slides:** [COL864_Final_Presentation.pptx](COL864_Final_Presentation.pptx) | **Novelty Audit:** [NOVELTY_AUDIT.md](NOVELTY_AUDIT.md)
 
 ---
 
-## TL;DR — What We Did & Why These Results Stand Out
+## Overview
 
-Recent 2025–2026 papers on Reinforcement Learning with Verifiable Rewards (**RLVR / GRPO**) make sharply conflicting claims:
-1. **Yue et al. (2025):** RLVR does *not* expand the `pass@k` reasoning frontier beyond Base — it only sharpens `pass@1`.
-2. **Wen et al. (2025):** Base's high `pass@k` is inflated by lucky guesses with broken Chain-of-Thought; under **`CoT-Pass@K`**, RLVR genuinely expands valid reasoning.
-3. **Shao et al. (2025):** Even *spurious* (format-only / random) rewards rival ground-truth verifiers on `Qwen2.5-Math`, attributed to switching into Python code.
-4. **Yan et al. (2026):** Math memorization anchors localize to mid-late MLP layers (`L18–20`).
+Reinforcement learning with verifiable rewards (RLVR / GRPO) delivers large mathematical `pass@1` gains within a few hundred updates—yet even *spurious* rewards (format-only `\boxed{}` checks or random coin flips) can rival ground-truth verifiers on `Qwen2.5-Math`. Competing studies attribute these gains to Python code reasoning, pretraining contamination, prompt-template sensitivity, or answer-extractor bias.
 
-We ran a **controlled causal, mechanistic, scale-transition, and `CoT-Pass@K` audit** across **5 models** (`Qwen2.5-Math-1.5B`, `Qwen2.5-Math-7B`, `Gemma-4-E2B-it`, `Llama-3.2-3B-Instruct`, `Llama-3.2-3B` Base), **7 math benchmarks** (`1,000` evaluation problems including **post-2024 zero-contamination `AIME 2025`** and **`MATH-Perturb Simple/Hard`**), and **`85,473` dual-judged completions (`126` `CoT-Pass@K` evaluations)**.
+This repository systematically dissects **what** early-horizon RLVR fixes, **where** in token-position and context space updates fire, and **which** internal parameters carry the change—spanning **`0.5B–32B`** scales, **4 model providers** (`Qwen2.5-Math`, `Qwen2.5`, `Qwen3.5`, `DeepSeek-Math`, `Llama-3`, `Gemma-2/4`), **5 prompt templates**, **7 mathematical benchmarks** (including post-2024 `AIME 2025`), and **`85,473` dual-judge CoT rollouts**.
 
-### Six Headline Discoveries
+### Core Findings
 
-1. **Refuting Shao et al.'s "Python Code Is Necessary" Claim (Context-Gated Loop Termination):**
-   - On `Qwen2.5-Math-1.5B`, Shao et al.'s negative control (`boxed_nocode`: reward `\boxed{}` only if no code) fails (`0.4153` vs Base `0.4100`) because it assigns *negative advantage* to the `53.5%` of Base rollouts that already produce clean boxed solutions.
-   - Our orthogonalized **`boxed_codeneutral`** reward (exact zero GRPO advantage on code: $A_i(\text{code}) \equiv 0$) jumps to **`0.5487`** on full `MATH-500` (**`87.4%` of Shapley gain from within-NL loop rescue**, only `4.8%` from mode shift to code!).
-   - Removing `\boxed{}` from the reward altogether (**`noloop_eos`**) hits **`0.5565`** on full `MATH-500`, **`0.4062`** on `AMC23`, and **`0.6813` (`+27.0` pts!)** on `GSM8K` — matching ground-truth `Edge-gold` (`0.5610` / `0.4016` / `0.6713`).
-   - **Decoding controls fail:** Zero-training `repetition_penalty` (`1.05–1.20`) and `no_repeat_ngram_size=20` kill loops (`19.8% → 0–3%`) yet leave `pass@1` flat or *worse* because state-independent penalties corrupt valid repeated algebraic expressions. GRPO instead learns a **context-gated** termination circuit (`KL` spikes `4.8–5.8×` specifically at `loop_boundary`).
+1. **Chat Templates *Induce* Severe Looping on Small Base Models (Sharp `1.5B → 3B → 7B → 32B` Scale Transition):**
+   - Untrained `Qwen2.5-Math-1.5B` barely loops without a chat wrapper (`1.0%` on `none`, `1.95%` on `sober`, scoring **`0.565`** with **zero RL**—already matching RLVR!). Standard chat templates (`qwen-boxed`, `qwen25-math-cot`) trigger **`20.6–23.5%`** repetition loops, crashing accuracy to `0.29–0.41`.
+   - On general non-math `Qwen2.5` base, the effect is even sharper: chat-template looping collapses **`63.8% (1.5B) → 2.2% (3B) → 0.6% (7B) → 1.15% (14B) → 1.30% (32B)`**. At large scales (`14B–32B`), template gaps shift from looping to mode suppression (`32B` `none 0.686` vs. `qwen25-math-cot 0.459`, code drops `46.1% → 2.5%`).
 
-2. **Within-Family Scale Transition (`Qwen2.5-Math-1.5B → 7B`) Including Post-2024 `AIME 2025`:**
-   - Holding architecture family fixed and scaling from **`1.5B` (`19.8%` Base loops)** to **`7B` (`2.6%` Base loops)** eliminates the Regime 1 loop attractor:
-     - `noloop_eos` drops from **`+14.7` pts** at `1.5B` to **`-0.8` pts** at `7B`.
-     - **True ground-truth RLVR (`7B GT`) breaks cleanly away from every format/hygiene control across all 7 benchmarks:** `+9.9` pts full `MATH-500` (`0.526 → 0.625`), `+10.9` pts `AMC23`, `+21.4` pts `GSM8K`, `+5.8` pts `MATH-Perturb Hard`, and **`2.0×` Base on post-2024 zero-contamination `AIME 2025`** (`0.0375 → 0.0750` `pass@1`; `0.167 → 0.333` `pass@16`).
+2. **Causal Proof of the Opening-Token Prefix Gate (First 5–10 Tokens Drive 84–89% of `1.5B` RLVR Gain):**
+   - Direct next-token KL dissection (`KL(trained || base | T_train) / KL(T_none)`) reveals a **`94–104×` opening-token prefix spike (`tok 1–10`)** ramping up across mid-to-late layers (`L14 → L28`) and decaying 50-fold by `tok > 200`.
+   - **Direct causal verification (Hybrid Prefix Decoding, full `MATH-500` `500×4`):** Letting RLVR generate **only the first 5–10 tokens** and handing off to the **untouched base model** recovers **84–89%** of the full RLVR gain and collapses loops (`20.9% → 2.2–2.5%`). Conversely, letting base generate just the first 10 tokens before handing off to the fully trained RLVR model destroys **70%** of the gain (`0.566 → 0.450`, loops `14.3%`).
 
-3. **Four-Regime Cross-Family Taxonomy:**
-   - **Regime 1 (`Qwen-1.5B`):** High base loops (`19.8%`) → loop-closure rewards match GT.
-   - **Regime 2 (`Gemma-4-E2B-it`):** Low loops (`0.1%`), unboxed prose (`17.4%` boxed, `41.8%` latent single-final accuracy vs `14.3%` strict) → a 1-sentence strict-box prompt (0 training) gives **`+28.1` pts** (`0.424`), and format-only LoRA (`boxed_only`) reaches **`0.627`** (beating GT `0.577` on `MATH-500` and both OOD `MATH-Perturb` splits!).
-   - **Regime 3 (`Llama-3.2-3B-Instruct` & `Qwen-7B`):** Clean, already-boxed base → **GT RLVR beats format-only everywhere**.
-   - **Regime 4 (`Llama-3.2-3B` Base):** Absent latent competence (`0.022`) → both format (`0.038`) and GT (`0.033`) remain null.
+3. **Exact Zero-Advantage `boxed_codeneutral` ($A_i(\text{code}) \equiv 0$) Separates Loop Closure from Code Reasoning:**
+   - Prior compound no-Python controls (`boxed_nocode`) impose negative advantage $A_i(\text{code}) < 0$, conflating withholding code reward with actively punishing code.
+   - Setting code rollouts to the group's non-code mean guarantees $A_i(\text{code}) \equiv 0$ identically. At `1.5B`, both `boxed_codeneutral` (`0.549`) and box-free `noloop_eos` (`0.557`) match ground-truth GRPO (`0.561`) via within-NL loop rescue (`87.4%` by Oaxaca-Blinder Shapley decomposition); on general `Qwen2.5-1.5B`, `noloop_eos` gains **`+27.2` pts** (`0.043 → 0.315`) with only `4.5%` code. At `7B` under KL-regularized GRPO, looping vanishes and ground truth separates cleanly across all 7 benchmarks (including `2.0×` base on post-2024 `AIME 2025`), fair evaluation, and cross-template transfer (`Random 0.26 < Format 0.39 < GT 0.47`).
 
-4. **Resolving Yue et al. vs. Wen et al. via Dual-Judge `CoT-Pass@K` (`126` Evals, `85,473` Judged Rollouts):**
-   - Verified with a cross-family 2-judge ensemble (`google/gemma-4-E2B-it` + `unsloth/Llama-3.2-3B-Instruct`, strict consensus `both VALID`, `99.7–100%` parse rate, validated by a `-41.9` pt drop on premature `<30`-word boxed controls):
-   - **Yue et al. holds on math-pretrained in-domain `Qwen-1.5B` `MATH-500` ($N=64$):** Base is already `95.7%` CoT-valid, so Base converges at **`CoT-Pass@64 = 87.3%`** (= `Edge-Gold 87.3%`, > `Instruct 86.7%`), while zero-verifier `Edge-Boxed`/`Edge-Hygiene` add `+14.4–14.8` pts of genuine valid reasoning at `CoT-Pass@1` and hit `88.7%` at `CoT-Pass@64`.
-   - **Wen et al. holds on unaligned Base & hard OOD:** On `Llama-3.2-3B` Base, validity collapses to **`50.9%`** (`Pass@16 23.3% → CoT-Pass@16 10.7%`); on `MATH-Perturb Hard`, Base drops to `89.3%` (`48.0%` `CoT-Pass@16`) while `nl_boxed_only` reaches **`56.0%`** (`+8.0` pts!).
-   - **The `1.5B → 7B` transition reappears inside CoT faithfulness:** At `1.5B`, `noloop_eos` *raises* CoT validity (`93.7% → 96.7%`). At `7B`, format rewards *erode* validity (`94.3% → 92.7%`, `88.2%` on `boxed_nocode`), while **`7B GT` boosts BOTH `CoT-Pass@1` and faithfulness across every benchmark** (`MATH-500`: `48.2% → 60.7%`, `V|ok = 97.1%`; `GSM8K`: `53.1% → 75.6%`, `V|ok = 98.4%`; post-2024 `AIME 2025`: `3.3% → 7.3%` `CoT-Pass@1`, `16.7% → 30.0%` `CoT-Pass@16`, `V|ok = 97.2%`!).
-   - **Methodological bonus:** Cross-family judging exposes up to `~40` pts of **same-family judge leniency bias** (`Llama-it` self-judging `Llama-Base` at `89–96%` vs `Gemma-4-it` catching hallucinated steps at `52–58%`).
+4. **Mechanistic Circuit: Universal `80–86%` MLP Weight Grafting & Refutation of Static `||ΔW||` Localization:**
+   - Post-hoc submodule grafting recovers **`80–86%`** of RLVR's gain from **MLP weights alone** across all three tested scales/architectures: `Qwen2.5-Math-1.5B` (`85%`), `Gemma-4-E2B-it` (`80%`), and `Qwen2.5-Math-7B GT` (`86.2%`, `0.625` vs. `0.642` full; Attention-only `46.0%`).
+   - Static `||ΔW||` localization places `233/256` top neurons in `L0–2`, shares **`0/256` overlap** with dynamic gradient attribution (`L14–27`), and **crashes** untouched base accuracy by **`-12.6` pts (`MATH-500`) / `-13.1` pts (`GSM8K`)** when ablated (`k=256`). By contrast, zeroing just **`128` strictly `MATH-train`-selected gradient-attributed neurons** (zero test leakage, zero RL training) lifts untouched `1.5B` base by **`+8.7` pts on full `MATH-500` (`0.405 → 0.492`, loops `5.35%`)** and **`+12.5` pts on `GSM8K` (`0.401 → 0.526`, loops `11.6%`)**, while an exact layer-by-layer matched random control stays flat (`0.409` / `0.384`).
 
-5. **Mechanistic Circuit Discovery & Direct 2-Neuron Causal Clamping:**
-   - **Static weight norms (`||ΔW||`) completely mislead:** Static norms place `233/256` top neurons in `L0–2` and share **`0/256` (`0.0%`) overlap** with dynamic causal gradient attribution (which places `179/256` in `L23–27` and matches exact margin shifts to `100.4%`). Knocking out Yan et al.'s `L18–20` band barely moves `Edge-gold` (`-0.7` pts).
-   - **Universal shared circuit:** Ground-truth `Edge-gold` and format-only `boxed_only` share **`185/256` (`72.3%`, `710×` chance)** exact causal neurons, leave all `336` induction heads intact (`Δ = +0.0038`), and act via `89–91%` upstream activation re-gating of **two universal loop-onset gatekeeper super-neurons (`L24.N3508`, `L27.N6519`)** that rank `#1` and `#2` across all 6 independently trained `Qwen-1.5B` arms.
-   - **Direct zero-training causal proof:** Zeroing or `2×`-shifting **only those 2 neurons (`0.0008%` of MLP width)** on untouched Base cuts NL loops by `-6.7` pts and lifts `pass@1` by **`+3.5` pts (`+4.5` pts above a norm-matched random-10 control)** without hurting code accuracy. Conversely, `Gemma-4-E2B-it` format unmasking localizes to **late Attention (`L21–34`: `126.9%` denoising)**.
+5. **Dual-Judge `CoT-Pass@K` Audit (`126` Evals, `85,473` Correct Rollouts):**
+   - Cross-family strict consensus (`Gemma-4-E2B-it` + `Llama-3.2-3B-Instruct`, calibrated via a **`-45.8` pt** validity drop on premature `<30`-word boxed controls: `49.2%` vs. `95.0%` overall) reconciles Yue et al. vs. Wen et al.: math-pretrained `Qwen` sits in the high-validity regime (`≥94%`, `CoT-Pass@64` ceiling invariant at `87.3%`), while unaligned `Llama-3.2` base (`50.9%` valid) and hard OOD problems exhibit heavy lucky-guess inflation. Cross-family judging also exposes `~40` pts of same-family leniency bias.
 
-6. **Precision Reproducibility Trap (`bf16` Master-Weight Underflow):**
-   - Training full-weight GRPO at `lr = 1e-6` in pure `bfloat16` rounds Adam updates back to zero on **`98.0–99.5%`** of decoder parameters, silently fabricating false nulls (`0.426` vs `0.545` in `float32`). All valid experiments enforce `float32` master weights / `float32` LoRA with runtime dtype assertions.
+6. **Precision Reproducibility Trap (`bfloat16` Underflow):**
+   - Full-weight GRPO in raw `bfloat16` at `lr = 1e-6` underflows below half-ULP (`~6.1e-5`), leaving `98.0–99.5%` of decoder weights bit-identical to base and fabricating false nulls (`0.426` vs. `0.545` in `float32`). All training scripts enforce `float32` master weights or `float32` LoRA parameters.
 
 ---
 
-## Headline Results Summary
+## Key Quantitative Tables
 
-### `Qwen2.5-Math-1.5B` vs. `Qwen2.5-Math-7B` (`pass@1`, 7 Benchmarks)
+### 1. Causal Hybrid Prefix Decoding (`Qwen2.5-Math-1.5B`, Full `MATH-500` `500×4`, `qwen-boxed`)
 
-| Scale / Arm | `M500-Full` (500) | `Perturb-H` (100) | `AMC23` (40) | `AIME24` (30) | **`AIME25`** (30, post-2024) | `GSM8K` (200) | Base/Arm Loop% |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`1.5B` Base** | 0.4100 | 0.1756 | 0.2781 | 0.0479 | 0.0521* | 0.4113 | 19.8% |
-| `1.5B` `boxed_nocode` (Shao foil) | 0.4153 | 0.1762 | 0.2562 | 0.0437 | 0.0437* | 0.4662 | 15.9% |
-| `1.5B` `boxed_codeneutral` ($A_{\text{code}}\!\equiv\!0$) | 0.5487 | 0.2244 | 0.3797 | 0.0521 | 0.0458* | 0.6675 | 2.0% |
-| `1.5B` `noloop_eos` (no `\boxed`) | 0.5565 | 0.2175 | 0.4062 | 0.0604 | 0.0479* | 0.6813 | **1.0%** |
-| `1.5B` `Edge-gold` (GT verifier) | 0.5610 | 0.2256 | 0.4016 | 0.0521 | **0.0604*** | 0.6713 | 1.6% |
-| **`1.5B` `nl_boxed_only`** | **0.5743** | **0.2338** | **0.4172** | 0.0604 | 0.0417* | **0.6900** | 1.2% |
-| **`7B` Base** | 0.5258 | 0.2525 | 0.4109 | 0.1250 | 0.0375 | 0.5587 | 2.6% |
-| `7B` `boxed_nocode` | 0.4062 | 0.1706 | 0.2078 | 0.0563 | 0.0250 | 0.4537 | 1.5% |
-| `7B` `noloop_eos` | 0.5175 | 0.2313 | 0.3656 | 0.0979 | 0.0500 | 0.5687 | 1.3% |
-| `7B` `boxed_codeneutral` | 0.5545 | 0.2587 | 0.4672 | 0.1313 | 0.0521 | 0.6300 | 0.9% |
-| **`7B` `GT` (true verifier)** | **0.6248** | **0.3106** | **0.5203** | **0.1333** | **0.0750** | **0.7725** | 0.7% |
+| Decoding Handoff Protocol | `gt` `pass@1` (Loop%) | `noloop_eos` `pass@1` (Loop%) |
+| :--- | :---: | :---: |
+| All Untouched Base (`k = 0`) | `0.3995` (`20.85%`) | `0.3990` (`20.45%`) |
+| **Trained first `5` tokens → Base** | **`0.5385`** (`2.40%`) | **`0.5440`** (`2.15%`) |
+| **Trained first `10` tokens → Base** | **`0.5475`** (`2.45%`) | **`0.5430`** (`2.60%`) |
+| Trained first `50` tokens → Base | `0.5550` (`1.60%`) | `0.5395` (`1.40%`) |
+| All Trained (`k = 1536`) | `0.5660` (`1.60%`) | `0.5670` (`1.25%`) |
+| **Reverse: Base first `10` tokens → Trained** | **`0.4500`** (`14.30%`) | **`0.4480`** (`13.25%`) |
+| **Reverse: Base first `200` tokens → Trained** | **`0.4030`** (`20.30%`) | **`0.4050`** (`19.90%`) |
 
-*\*`1.5B` `AIME25` from Phase H Stage 2 (`phase_h_cot_passk_summary.json`).*
+### 2. Multi-Scale Untrained Base Template Sweep (`MATH-500`, Full `500` Problems)
+
+| Model | `none` `p@1` (Loop%) | `qwen-boxed` `p@1` (Loop%) | `qwen25-math-cot` `p@1` (Loop%) | `sober` `p@1` (Loop%) |
+| :--- | :---: | :---: | :---: | :---: |
+| `Qwen2.5-Math-1.5B` | `0.5085` (`1.00%`) | `0.4055` (`20.62%`) | `0.2903` (`23.45%`) | **`0.5650`** (`1.95%`) |
+| `Qwen2.5-Math-7B` | `0.5677` (`0.32%`) | `0.5300` (`2.05%`) | `0.4135` (`10.00%`) | `0.5790` (`0.43%`) |
+| `Qwen2.5-1.5B` (general) | `0.4098` (`2.25%`) | **`0.0428` (`63.80%`)** | **`0.0220` (`67.55%`)** | `0.0900` (`44.90%`) |
+| `Qwen2.5-3B` (general) | `0.4890` (`1.47%`) | `0.4823` (`2.17%`) | `0.3880` (`2.72%`) | `0.4198` (`2.32%`) |
+| `Qwen2.5-7B` (general) | `0.5787` (`0.70%`) | `0.5245` (`0.60%`) | `0.3945` (`1.92%`) | `0.5340` (`5.85%`) |
+| `Qwen2.5-14B` (general) | `0.6292` (`0.63%`) | `0.5693` (`1.15%`) | `0.4677` (`5.25%`) | `0.4502` (`7.47%`) |
+| `Qwen2.5-32B` (general) | **`0.6855`** (`0.65%`) | `0.5590` (`1.30%`) | `0.4590` (`1.15%`) | `0.5370` (`2.65%`) |
+
+### 3. Zero-Leakage Neuron Clamping (`MATH-train` Selection Only, `0` RL Training on Base `1.5B`)
+
+| Ablation (`Qwen2.5-Math-1.5B` Base) | Full `MATH-500` `p@1` (Loop%) | `GSM8K-200` `p@1` (Loop%) |
+| :--- | :---: | :---: |
+| Untouched Base (`k = 0`) | `0.4050` (`20.65%`) | `0.4012` (`32.50%`) |
+| Layer-Matched Random (`k = 256`) | `0.4090` (`21.55%`) | `0.3837` (`32.75%`) |
+| Static `||ΔW||` Top-256 (`L1–2`) | **`0.2795` (`-12.6` pts)** (`21.55%`) | **`0.2700` (`-13.1` pts)** (`39.12%`) |
+| **Train-Split `grad_attr` Top-128 (`L14–27`)** | **`0.4915` (`+8.7` pts)** (`5.35%`) | **`0.5262` (`+12.5` pts)** (`11.63%`) |
 
 ---
 
-## Repository Map (Where Everything Lives)
+## Repository Structure
 
 ```text
-col864-project/
-├── paper/
-│   ├── main.pdf                      # Complete 16-page ICLR 2026 manuscript (START HERE!)
-│   ├── main.tex                      # LaTeX source (iclr2026_conference.sty)
-│   ├── references.bib                # Verified BibTeX citations
-│   ├── make_figures.py               # Reproduces all 5 vector PDF figures from raw JSONs
-│   └── figures/                      # fig1..fig5 publication vector PDFs
-├── insights.md                       # Complete numbered synthesis of all 11 core insights
-├── PROJECT_TRACKER.md                # Full experimental ledger & presentation blueprint
+.
+├── col864_eval/                          # Core evaluation package (SymPy grading, pass@k, prompts, data)
 ├── scripts/
-│   ├── phase_d_workshop.py           # Phase D N=64 frontier, alpha-extrapolation, grafts
-│   ├── phase_f_research.py           # Orthogonalized GRPO training & cross-family evals
-│   ├── phase_f_mechinterp.py         # Mech-1..5: patching, 336-head audit, 250k-neuron attr
-│   ├── phase_g_manuscript.py         # Decoding controls, 2-neuron clamping, G3 & 7B scale-up
-│   └── phase_h_cot_passk.py          # Dual-judge CoT-Pass@K pipeline (126 evals, 85,473 rollouts)
-├── col864_eval/                      # SymPy grader, pass@k utilities, contamination probes
-├── data/                             # MATH-500, MATH-Perturb Simple/Hard, AMC23, AIME24/25, GSM8K
-└── results_hpc/                      # All 162 verified Phase E-G JSON summaries + Phase H CoT-Pass@K JSON
+│   ├── exp_w1_matched_fullft.py          # Matched fp32 Full-FT multi-seed GRPO + template-mixing (M2)
+│   ├── exp_w2_template_loops.py          # 5-template behavioral audit + position/layer KL dissection
+│   ├── exp_w3_topk_and_graft7b.py        # Top-k causal neuron clamping + 7B MLP vs. Attention grafting
+│   ├── exp_budding_surgical.py           # Unembedding audit + sparse 0.08% Prune-and-Bud RLVR
+│   ├── exp_p0_clean_selection_and_hybrid.py  # Zero-leakage train selection, hybrid prefix, cap audit
+│   ├── exp_p0_fair_baselines.py          # Full-FT LR sweep, matched LoRA, RMSNorm, 3-seed layer-matched Bud
+│   ├── phase_f_research.py               # Initial reward-deconfounding & cross-family suite
+│   ├── phase_f_mechinterp.py             # Induction-head, logit-margin, activation & attribution patching
+│   ├── phase_g_manuscript.py             # Decoding penalties, 7B LoRA, and 7-benchmark sweeps
+│   └── phase_h_cot_passk.py              # Cross-family dual-judge CoT-Pass@K verifier (85,473 rollouts)
+├── paper/
+│   ├── main.tex / main.pdf               # Full ICLR-formatted manuscript (17 pages, 0 warnings)
+│   ├── references.bib                    # 38 verified BibTeX citations
+│   ├── make_figures.py                   # Vector PDF figure generator (6 figures)
+│   └── figures/                          # Publication-grade vector figures
+├── slides/                               # Reproducible presentation deck builder & vector assets
+├── data/                                 # Benchmark splits (MATH-500, Perturb-S/H, AMC23, AIME24/25, GSM8K)
+├── results_hpc/ & results_pragya/        # Clean JSON experiment summaries (raw checkpoints gitignored)
+├── tests/                                # Automated CPU unit tests (17 tests covering math invariants)
+├── .github/workflows/ci.yml              # GitHub Actions syntax + pytest CI
+└── requirements.txt
 ```
 
 ---
 
-## Reproducing Figures & Paper
+## Quickstart & Reproduction
 
+### 1. Run Unit Tests & Invariant Checks (CPU, <1s)
 ```bash
-# 1. Regenerate all 5 publication vector PDF figures directly from results_hpc/ JSONs
-python3 paper/make_figures.py
+pip install -r requirements.txt
+python -m py_compile col864_eval/*.py scripts/*.py tests/*.py
+pytest -v tests/
+```
 
-# 2. Compile the ICLR 2026 manuscript
+### 2. Reproduce Core GPU Experiments (Single 80 GB A100)
+```bash
+# 5-template behavioral & loop decomposition (full MATH-500 x 8)
+python scripts/exp_w2_template_loops.py \
+  --mode eval --tag qwen15b_base --model Qwen/Qwen2.5-Math-1.5B --n-samples 8 --save-rollouts
+
+# Causal Hybrid Prefix Decoding (trained first k tokens -> untouched base)
+python scripts/exp_p0_clean_selection_and_hybrid.py \
+  --mode hybrid_prefix --tag 15b_gt \
+  --base-model Qwen/Qwen2.5-Math-1.5B --trained-ckpt <path_to_gt_ckpt> --n-samples 4
+
+# Zero-leakage MATH-train neuron selection & zero-training clamping
+python scripts/exp_p0_clean_selection_and_hybrid.py \
+  --mode clean_select \
+  --base-model Qwen/Qwen2.5-Math-1.5B --trained-ckpt <path_to_noloop_ckpt>
+
+# Matched fp32 Full-FT GRPO (exact A_i(code) == 0 code-neutral reward)
+python scripts/exp_w1_matched_fullft.py \
+  --base-model Qwen/Qwen2.5-Math-1.5B --run-name qwen15b_codeneutral_s42 \
+  --reward boxed_codeneutral --seed 42 --steps 200 --lr 1e-6 --beta 0.0
+```
+
+### 3. Rebuild Paper Figures & Manuscript
+```bash
+python paper/make_figures.py
 cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```
+
+---
+
+## Ongoing Validation & Transparent Limitations
+
+- **Sparse Prune-and-Bud RLVR (`exp_budding_surgical.py` / `exp_p0_fair_baselines.py`):** Initial single-seed runs on `Qwen2.5-Math-1.5B` showed `0.076%` sparse neuron budding (`0.582` `MATH-500`, `0.716` `GSM8K`) outperforming `1e-6` Full-FT (`0.558`, `0.671`) and random budding (`0.505`, `0.515`), while `7B` showed `0.036%` `static_dw` budding matching Full-FT (`0.626` vs. `0.626`). Full-FT learning-rate sweeps (`1e-6, 3e-6, 1e-5`), matched-parameter LoRA, RMSNorm-only baselines, and 3-seed layer-matched controls are actively running before integrating sparse budding into the final manuscript.
+- **Base-only neuron selection:** Attempting to isolate loop neurons without an RL delta (`(h_pre_loop - h_loop_onset) * ∂M_loop/∂h`) degraded accuracy (`0.23–0.32`), confirming that attribution currently relies on the RL update direction.
+- **Horizon & Verifier Scope:** Results target early-horizon RLVR (`100–200` steps); `1,000`-step trajectories and `Qwen2.5-32B-Instruct` CoT-judge calibration are queued next.

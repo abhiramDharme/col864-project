@@ -1,0 +1,39 @@
+{
+  "run_name": "qwen15b_fft_gt_s101",
+  "args": {
+    "base_model": "/home/cse/dual/cs5221139/COL/COL864/models/Qwen2.5-Math-1.5B",
+    "run_name": "qwen15b_fft_gt_s101",
+    "reward": "gt",
+    "seed": 101,
+    "steps": 200,
+    "lr": 1e-06,
+    "beta": 0.0,
+    "group_size": 8,
+    "max_completion_length": 1024,
+    "template_mode": "qwen-boxed",
+    "out_root": "/home/cse/dual/cs5221139/COL/COL864/project/results_pragya/w1_matched_fullft",
+    "eval_only": false
+  },
+  "eval_math500_full": {
+    "qwen-boxed": {
+      "pass@1": 0.564,
+      "pass@4": 0.734,
+      "loop_rate": 0.0115,
+      "boxed_rate": 0.933,
+      "code_share": 0.745,
+      "code_acc": 0.545,
+      "nl_noloop_share": 0.2455,
+      "nl_noloop_acc": 0.6334
+    },
+    "none": {
+      "pass@1": 0.517,
+      "pass@4": 0.726,
+      "loop_rate": 0.0135,
+      "boxed_rate": 0.856,
+      "code_share": 0.7805,
+      "code_acc": 0.5439,
+      "nl_noloop_share": 0.211,
+      "nl_noloop_acc": 0.4384
+    }
+  }
+}

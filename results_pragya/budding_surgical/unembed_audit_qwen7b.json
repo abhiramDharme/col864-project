@@ -1,0 +1,622 @@
+{
+  "tag": "qwen7b",
+  "base_model": "/home/cse/dual/cs5221139/COL/COL864/models/Qwen2.5-Math-7B",
+  "n_probes": 32,
+  "exit_tokens": [
+    "\\",
+    "boxed",
+    "<|endoftext|>",
+    "<|im_end|>"
+  ],
+  "criteria": {
+    "grad_attr": {
+      "k": 256,
+      "mean_exit_logit_write": 0.084,
+      "sum_exit_logit_write": 21.511,
+      "frac_suppressing_exit": 0.4883,
+      "mean_abs_h_at_onset": 3.72,
+      "layer_min_max": [
+        14,
+        27
+      ],
+      "top10_neurons": [
+        {
+          "neuron": "L27.N18209",
+          "h_onset": 10.087,
+          "exit_logit_write": -0.0395,
+          "promotes": [
+            "\ufffd",
+            " LR",
+            "~-~-",
+            "retch",
+            " peru"
+          ],
+          "suppresses": [
+            " l",
+            "l",
+            "$l",
+            "{l",
+            ",l"
+          ]
+        },
+        {
+          "neuron": "L26.N3607",
+          "h_onset": -16.999,
+          "exit_logit_write": 6.777,
+          "promotes": [
+            "<|endoftext|>",
+            "\u8fd4\u56de\u641c\u72d0",
+            " \\\n\n",
+            "\ud83d\udce7",
+            "\n\n"
+          ],
+          "suppresses": [
+            " \u2013\n\n",
+            " [\u2026]\n\n",
+            "\u2026but",
+            " [\u2026",
+            "(...)"
+          ]
+        },
+        {
+          "neuron": "L26.N17041",
+          "h_onset": 5.75,
+          "exit_logit_write": 3.4056,
+          "promotes": [
+            "<|endoftext|>",
+            "\u1264",
+            " ",
+            "\u0eab",
+            "2"
+          ],
+          "suppresses": [
+            " \u201d\n\n",
+            "!!.",
+            "!!)\n",
+            "!!,",
+            " \r\n \r\n"
+          ]
+        },
+        {
+          "neuron": "L27.N10417",
+          "h_onset": 45.657,
+          "exit_logit_write": 15.0773,
+          "promotes": [
+            "<|endoftext|>",
+            "\u8fd4\u56de\u641c\u72d0",
+            "\u1264",
+            "\u23fa",
+            "Elite"
+          ],
+          "suppresses": [
+            "\ufffd",
+            "\u043f\u043e\u043c\u043d",
+            " Yep",
+            " HOWEVER",
+            " suce"
+          ]
+        },
+        {
+          "neuron": "L26.N12782",
+          "h_onset": 5.769,
+          "exit_logit_write": 0.8618,
+          "promotes": [
+            ",",
+            ".",
+            " and",
+            "\n",
+            " of"
+          ],
+          "suppresses": [
+            " .\n\n\n\n",
+            ",\n\n\n\n",
+            "?'\n\n",
+            ".\n\n\n\n\n\n\n\n\n\n\n\n",
+            " ${({"
+          ]
+        },
+        {
+          "neuron": "L22.N10969",
+          "h_onset": 0.477,
+          "exit_logit_write": 0.0728,
+          "promotes": [
+            "\\",
+            " \\",
+            "}\\",
+            ")\\",
+            "}\n"
+          ],
+          "suppresses": [
+            " ###",
+            " ##",
+            ");$",
+            " _",
+            "##"
+          ]
+        },
+        {
+          "neuron": "L27.N5251",
+          "h_onset": 3.662,
+          "exit_logit_write": 0.0407,
+          "promotes": [
+            " user",
+            " users",
+            " User",
+            " Users",
+            "user"
+          ],
+          "suppresses": [
+            "DED",
+            " Aviv",
+            " catcher",
+            " SignIn",
+            "_isr"
+          ]
+        },
+        {
+          "neuron": "L27.N11505",
+          "h_onset": -18.769,
+          "exit_logit_write": -0.1219,
+          "promotes": [
+            "0",
+            "6",
+            "9",
+            "3",
+            "1"
+          ],
+          "suppresses": [
+            "%X",
+            "[${",
+            "\u201c(",
+            "$log",
+            ".${"
+          ]
+        },
+        {
+          "neuron": "L27.N292",
+          "h_onset": -20.706,
+          "exit_logit_write": -0.2887,
+          "promotes": [
+            "\ufeffusing",
+            "\u0e42\u0e1b\u0e23\u0e41",
+            "Mvc",
+            "Ymd",
+            "Uvs"
+          ],
+          "suppresses": [
+            "hana",
+            "...\"\n\n",
+            " shopper",
+            " navigator",
+            " colossal"
+          ]
+        },
+        {
+          "neuron": "L27.N3181",
+          "h_onset": -1.693,
+          "exit_logit_write": -0.0086,
+          "promotes": [
+            " Legal",
+            " Lesson",
+            " League",
+            " Installer",
+            "[List"
+          ],
+          "suppresses": [
+            "-l",
+            "/l",
+            "+l",
+            "(l",
+            "nl"
+          ]
+        }
+      ]
+    },
+    "static_dw": {
+      "k": 256,
+      "mean_exit_logit_write": -0.0001,
+      "sum_exit_logit_write": -0.032,
+      "frac_suppressing_exit": 0.7031,
+      "mean_abs_h_at_onset": 0.038,
+      "layer_min_max": [
+        0,
+        27
+      ],
+      "top10_neurons": [
+        {
+          "neuron": "L1.N3351",
+          "h_onset": -0.0,
+          "exit_logit_write": 0.0,
+          "promotes": [
+            "sequ",
+            " Strong",
+            " Andres",
+            " rooftop",
+            " overs"
+          ],
+          "suppresses": [
+            ".\u00a7",
+            ">({",
+            " repell",
+            " filib",
+            "eree"
+          ]
+        },
+        {
+          "neuron": "L1.N3348",
+          "h_onset": 0.007,
+          "exit_logit_write": 0.0003,
+          "promotes": [
+            " jams",
+            " sadd",
+            " bottoms",
+            " irrig",
+            " bottled"
+          ],
+          "suppresses": [
+            "Jeste\u015b",
+            " Salt",
+            "HUD",
+            "RAIN",
+            "uten"
+          ]
+        },
+        {
+          "neuron": "L1.N1513",
+          "h_onset": 0.0,
+          "exit_logit_write": -0.0,
+          "promotes": [
+            " W\u00e4hrend",
+            "forEach",
+            "hints",
+            " enough",
+            "ening"
+          ],
+          "suppresses": [
+            " swell",
+            "\u6597",
+            "ameleon",
+            " Codes",
+            "tors"
+          ]
+        },
+        {
+          "neuron": "L1.N3350",
+          "h_onset": -0.001,
+          "exit_logit_write": -0.0,
+          "promotes": [
+            " scoop",
+            " Scar",
+            " sniff",
+            "\u2642",
+            "pr\u00e9s"
+          ],
+          "suppresses": [
+            " Olivier",
+            " counter",
+            " mid",
+            " opt",
+            " Morr"
+          ]
+        },
+        {
+          "neuron": "L1.N16694",
+          "h_onset": -0.0,
+          "exit_logit_write": 0.0,
+          "promotes": [
+            "\ufffd",
+            "caught",
+            "cean",
+            " mesa",
+            "\u5e73\u5747\u6bcf"
+          ],
+          "suppresses": [
+            " parenthesis",
+            "\u5e74\u9f84",
+            " WAL",
+            " neutral",
+            " filetype"
+          ]
+        },
+        {
+          "neuron": "L2.N1483",
+          "h_onset": -0.003,
+          "exit_logit_write": 0.0001,
+          "promotes": [
+            "(^",
+            "\u2571",
+            "=?,",
+            "):-",
+            "\u539f\u6807\u9898"
+          ],
+          "suppresses": [
+            "ifter",
+            " Playboy",
+            " jail",
+            " convention",
+            "ackbar"
+          ]
+        },
+        {
+          "neuron": "L1.N9404",
+          "h_onset": -0.001,
+          "exit_logit_write": -0.0,
+          "promotes": [
+            " unb",
+            " merg",
+            " JSX",
+            " TPP",
+            " sovereignty"
+          ],
+          "suppresses": [
+            "asher",
+            "aille",
+            "aleigh",
+            "aside",
+            " McMaster"
+          ]
+        },
+        {
+          "neuron": "L1.N1512",
+          "h_onset": -0.002,
+          "exit_logit_write": -0.0,
+          "promotes": [
+            " bey",
+            "\u81f4\u7535",
+            " mmap",
+            "Slice",
+            " rex"
+          ],
+          "suppresses": [
+            "\u5347",
+            "ascii",
+            "vest",
+            " transparent",
+            " Answers"
+          ]
+        },
+        {
+          "neuron": "L1.N5139",
+          "h_onset": -0.005,
+          "exit_logit_write": -0.0001,
+          "promotes": [
+            "\u624e",
+            " Barker",
+            "polator",
+            " upside",
+            " \u0427\u0442\u043e"
+          ],
+          "suppresses": [
+            "azzi",
+            " settling",
+            "Swipe",
+            " buggy",
+            "Compat"
+          ]
+        },
+        {
+          "neuron": "L1.N5141",
+          "h_onset": 0.002,
+          "exit_logit_write": -0.0001,
+          "promotes": [
+            " automat",
+            " anyhow",
+            ".Common",
+            "\u2012",
+            " politely"
+          ],
+          "suppresses": [
+            " Witt",
+            " Planet",
+            "mk",
+            " Rutgers",
+            " rejection"
+          ]
+        }
+      ]
+    },
+    "random_late": {
+      "k": 256,
+      "mean_exit_logit_write": 0.001,
+      "sum_exit_logit_write": 0.243,
+      "frac_suppressing_exit": 0.4805,
+      "mean_abs_h_at_onset": 0.163,
+      "layer_min_max": [
+        23,
+        27
+      ],
+      "top10_neurons": [
+        {
+          "neuron": "L24.N11981",
+          "h_onset": 0.145,
+          "exit_logit_write": 0.0047,
+          "promotes": [
+            " needs",
+            " need",
+            "\u9700\u8981",
+            " Needs",
+            " Need"
+          ],
+          "suppresses": [
+            "variably",
+            " cater",
+            " Filed",
+            " fic",
+            " Slash"
+          ]
+        },
+        {
+          "neuron": "L23.N8715",
+          "h_onset": 0.029,
+          "exit_logit_write": 0.0004,
+          "promotes": [
+            " Cort",
+            "ective",
+            " superst",
+            " plant",
+            "\u543b"
+          ],
+          "suppresses": [
+            " dia",
+            " strains",
+            "ationally",
+            " wild",
+            " Toggle"
+          ]
+        },
+        {
+          "neuron": "L27.N2539",
+          "h_onset": 1.249,
+          "exit_logit_write": 0.0192,
+          "promotes": [
+            "\ufffd",
+            "atorial",
+            " FAR",
+            " jub",
+            "ronic"
+          ],
+          "suppresses": [
+            " Conv",
+            " conv",
+            "conv",
+            "Conv",
+            " convex"
+          ]
+        },
+        {
+          "neuron": "L23.N1731",
+          "h_onset": 0.021,
+          "exit_logit_write": -0.0008,
+          "promotes": [
+            "inen",
+            " perv",
+            " testimonials",
+            " dared",
+            " progress"
+          ],
+          "suppresses": [
+            "\u4ea7\u751f",
+            "\u4ea7\u751f\u4e86",
+            "\u82b1",
+            "\u7522\u751f",
+            "\u4ea7\u751f\u7684"
+          ]
+        },
+        {
+          "neuron": "L26.N8440",
+          "h_onset": -0.194,
+          "exit_logit_write": -0.0013,
+          "promotes": [
+            "\u5143",
+            " injecting",
+            " Homo",
+            " rand",
+            "-bin"
+          ],
+          "suppresses": [
+            " scaled",
+            "ABS",
+            "\u4ee3\u8868\u6027",
+            "cheap",
+            " privat"
+          ]
+        },
+        {
+          "neuron": "L23.N18901",
+          "h_onset": 0.089,
+          "exit_logit_write": -0.0054,
+          "promotes": [
+            "orgia",
+            "Inner",
+            "nesota",
+            "Sidebar",
+            "otten"
+          ],
+          "suppresses": [
+            " Rhe",
+            "\u5168\u7403",
+            " CODE",
+            "\u5efa\u9020",
+            " TIM"
+          ]
+        },
+        {
+          "neuron": "L24.N9039",
+          "h_onset": -0.119,
+          "exit_logit_write": -0.0016,
+          "promotes": [
+            "onomic",
+            " sortBy",
+            "<[",
+            " Generation",
+            "\u2302"
+          ],
+          "suppresses": [
+            " find",
+            " finding",
+            " Find",
+            " finds",
+            "Find"
+          ]
+        },
+        {
+          "neuron": "L26.N4163",
+          "h_onset": 0.146,
+          "exit_logit_write": -0.0071,
+          "promotes": [
+            " crisp",
+            " SST",
+            "rig",
+            "t",
+            "\u7ad6"
+          ],
+          "suppresses": [
+            "G",
+            " G",
+            "\u4e00\u8fb9",
+            " rounds",
+            "\u5408\u91d1"
+          ]
+        },
+        {
+          "neuron": "L25.N1195",
+          "h_onset": -0.085,
+          "exit_logit_write": -0.0054,
+          "promotes": [
+            "\ufeff#",
+            "xbf",
+            " chir",
+            "ORB",
+            "\r\n\n"
+          ],
+          "suppresses": [
+            " he",
+            "He",
+            " He",
+            "he",
+            ".he"
+          ]
+        },
+        {
+          "neuron": "L26.N1577",
+          "h_onset": 0.066,
+          "exit_logit_write": 0.0018,
+          "promotes": [
+            ".dispatch",
+            " eve",
+            " bak",
+            "ibel",
+            " \u0142"
+          ],
+          "suppresses": [
+            " K",
+            " Hal",
+            "k",
+            "K",
+            " k"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "run_name": "qwen15b_bud_grad_256_s42",
+  "args": {
+    "mode": "bud_train",
+    "tag": "qwen15b",
+    "family": "qwen",
+    "base_model": "/home/cse/dual/cs5221139/COL/COL864/models/Qwen2.5-Math-1.5B",
+    "trained_ckpt": "/home/cse/dual/cs5221139/COL/COL864/project/ckpts/qwen200f_noloop_eos",
+    "rollouts_jsonl": "/home/cse/dual/cs5221139/COL/COL864/project/results_pragya/w2_templates/qwen15b_base_qwen-boxed_rollouts.jsonl",
+    "rankings_json": "/home/cse/dual/cs5221139/COL/COL864/project/results_pragya/w3_mech/neuron_rankings_15b.json",
+    "out_dir": "/home/cse/dual/cs5221139/COL/COL864/project/results_pragya/budding_surgical",
+    "arm": "bud_grad_256",
+    "k": 256,
+    "seed": 42,
+    "steps": 200,
+    "bud_lr": 5e-05,
+    "fullft_lr": 1e-06,
+    "overwrite": false
+  },
+  "eval": {
+    "math500_chat": {
+      "pass@1": 0.582,
+      "pass@4": 0.756,
+      "loop_rate": 0.01,
+      "boxed_rate": 0.9305,
+      "code_share": 0.589,
+      "code_acc": 0.5136,
+      "nl_noloop_share": 0.403,
+      "nl_noloop_acc": 0.6923
+    },
+    "math500_none": {
+      "pass@1": 0.52,
+      "pass@4": 0.712,
+      "loop_rate": 0.01,
+      "boxed_rate": 0.8565,
+      "code_share": 0.7365,
+      "code_acc": 0.535,
+      "nl_noloop_share": 0.255,
+      "nl_noloop_acc": 0.4941
+    },
+    "perturb_hard": {
+      "pass@1": 0.2343,
+      "pass@8": 0.4839,
+      "loop_rate": 0.0157,
+      "boxed_rate": 0.8813,
+      "code_share": 0.6187,
+      "code_acc": 0.1854,
+      "nl_noloop_share": 0.3692,
+      "nl_noloop_acc": 0.3228
+    },
+    "gsm8k_200": {
+      "pass@1": 0.7163,
+      "pass@4": 0.89,
+      "loop_rate": 0.005,
+      "boxed_rate": 0.9575,
+      "code_share": 0.52,
+      "code_acc": 0.6707,
+      "nl_noloop_share": 0.475,
+      "nl_noloop_acc": 0.7737
+    },
+    "clean_math_ppl": 4.2361
+  }
+}

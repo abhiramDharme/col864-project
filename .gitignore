@@ -14,7 +14,15 @@ results/*.tar
 results/resume/
 results/phase_d_*.jsonl
 results/phase_d_error.txt
+results_pragya/*/ckpts/
+results_pragya/**/*_rollouts.jsonl
 paper/figures/*_preview*.png
 paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
+slides/previews/
+
+# Local internal scratch / agent audit notes (not part of public repo)
+AUDIT_PROMPT.md
+*.egg-info/
+.venv/

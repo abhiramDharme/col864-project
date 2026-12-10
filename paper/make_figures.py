@@ -10,7 +10,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 
-ROOT = Path("/Users/abhiramdharme/COL/COL864/project")
+ROOT = Path(__file__).resolve().parents[1]
 R_HPC = ROOT / "results_hpc"
 R_MAC = ROOT / "results"
 OUT = ROOT / "paper" / "figures"
@@ -540,10 +540,86 @@ def make_fig5():
     print("WROTE fig5_cot_passk.pdf")
 
 
+# ---------------------------------------------------------------------------
+# Figure 6: Fair Template Evaluation, 7B Transfer Ratios, and KL Context Ratio
+# ---------------------------------------------------------------------------
+def make_fig6():
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(10.6, 3.2), gridspec_kw={"width_ratios": [1.02, 1.18, 1.05]})
+
+    # (a) Fair Evaluation Shrinkage (Shao recipe at both sizes)
+    cats = ["Rand.\n(Shao)", "Rand.\n(Fair)", "GT\n(Fair)"]
+    g15 = [5.45, 0.1, 10.0]
+    g7b = [20.2, 5.5, 15.3]
+    x1 = np.arange(len(cats))
+    w = 0.35
+    b1 = ax1.bar(x1 - w / 2, g15, width=w, color=C_NEUT, alpha=0.55, edgecolor="white", label="1.5B (Shao recipe)")
+    b2 = ax1.bar(x1 + w / 2, g7b, width=w, color=C_NEUT, edgecolor="white", label="7B (Shao ckpts)")
+    lbl15 = ["+5.5", "+0.1", "+10.0"]
+    for b, lb in zip(b1, lbl15):
+        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.45, lb, ha="center", va="bottom", fontsize=6.6)
+    for b in b2:
+        ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.45, f"+{b.get_height():.1f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold")
+    ax1.set_xticks(x1)
+    ax1.set_xticklabels(cats, fontsize=7.3)
+    ax1.set_ylabel("Gain vs. Untrained (pp)")
+    ax1.set_ylim(0, 24.5)
+    ax1.grid(axis="y", alpha=0.25, linestyle="--", linewidth=0.5)
+    ax1.legend(loc="upper right", fontsize=6.4, frameon=True, framealpha=0.92, edgecolor="#CCCCCC")
+    ax1.set_title("(a) Split-Half Fair Evaluation")
+
+    # (b) 7B Cross-Template Transfer Ratios
+    tmpls = ["qwen-\nboxed", "sober", "none", "fs4", "Mean"]
+    r_rand = [0.15, 0.58, 0.11, 0.20, 0.26]
+    r_fmt = [0.55, 0.63, 0.19, 0.20, 0.39]
+    r_gt = [0.69, 0.67, 0.28, 0.22, 0.47]
+    x2 = np.arange(len(tmpls))
+    w2 = 0.26
+    br1 = ax2.bar(x2 - w2, r_rand, width=w2, color=C_NOCODE, edgecolor="white", label="Random")
+    br2 = ax2.bar(x2, r_fmt, width=w2, color=C_NEUT, alpha=0.55, edgecolor="white", label="Format")
+    br3 = ax2.bar(x2 + w2, r_gt, width=w2, color=C_NEUT, edgecolor="white", label="GT")
+    for bars in (br1, br2, br3):
+        for b in bars:
+            ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.014, f"{b.get_height():.2f}", ha="center", va="bottom", fontsize=5.7)
+    ax2.axvline(3.5, color="#AAAAAA", linestyle="--", linewidth=0.7)
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(tmpls, fontsize=7.1)
+    ax2.set_ylabel("Transfer Ratio ($\\Delta$Acc($T$)/$\\Delta$Acc($T_{\\mathrm{Shao}}$))")
+    ax2.set_ylim(0, 0.84)
+    ax2.grid(axis="y", alpha=0.25, linestyle="--", linewidth=0.5)
+    ax2.legend(loc="upper right", ncol=3, fontsize=6.2, frameon=True, framealpha=0.92, edgecolor="#CCCCCC")
+    ax2.set_title("(b) 7B Cross-Template Transfer")
+
+    # (c) KL Context Ratio (log scale)
+    kl_lbls = ["1.5B\nR1", "1.5B\nR2", "1.5B\nGT", "7B\nRand", "7B\nGT", "7B\nFmt"]
+    kl_vals = [12.3, 17.6, 21.8, 1.3, 2.4, 3.2]
+    kl_cols = [C_NOCODE, C_NOCODE, C_NOCODE, C_NEUT, C_NEUT, C_NEUT]
+    x3 = np.arange(len(kl_lbls))
+    bk = ax3.bar(x3, kl_vals, width=0.54, color=kl_cols, edgecolor="white")
+    for b, v in zip(bk, kl_vals):
+        ax3.text(b.get_x() + b.get_width() / 2, v * 1.1, f"{v:.1f}x", ha="center", va="bottom", fontsize=6.4, fontweight="bold")
+    ax3.axhline(1.0, color="#666666", linestyle="--", linewidth=0.7)
+    ax3.axvline(2.5, color="#AAAAAA", linestyle=":", linewidth=0.9)
+    ax3.text(1.0, 56.0, "1.5B: Template-bound", ha="center", va="top", fontsize=6.6, fontweight="bold", color=C_NOCODE)
+    ax3.text(4.0, 56.0, "7B: Global", ha="center", va="top", fontsize=6.6, fontweight="bold", color=C_NEUT)
+    ax3.set_yscale("log")
+    ax3.set_ylim(0.8, 72)
+    ax3.set_xticks(x3)
+    ax3.set_xticklabels(kl_lbls, fontsize=6.9)
+    ax3.set_ylabel("KL Context Ratio (log)")
+    ax3.grid(axis="y", which="both", alpha=0.22, linestyle="--", linewidth=0.5)
+    ax3.set_title("(c) KL Context Ratio (Same Recipe)")
+
+    fig.tight_layout()
+    fig.savefig(OUT / "fig6_template_kl.pdf")
+    plt.close(fig)
+    print("WROTE fig6_template_kl.pdf")
+
+
 if __name__ == "__main__":
     make_fig1()
     make_fig2()
     make_fig3()
     make_fig4()
     make_fig5()
-    print("ALL_5_FIGURES_DONE")
+    make_fig6()
+    print("ALL_6_FIGURES_DONE")

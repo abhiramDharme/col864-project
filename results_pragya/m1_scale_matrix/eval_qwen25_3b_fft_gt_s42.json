@@ -1,0 +1,39 @@
+{
+  "run_name": "qwen25_3b_fft_gt_s42",
+  "args": {
+    "base_model": "/home/cse/dual/cs5221139/COL/COL864/models/Qwen2.5-3B",
+    "run_name": "qwen25_3b_fft_gt_s42",
+    "reward": "gt",
+    "seed": 42,
+    "steps": 200,
+    "lr": 1e-06,
+    "beta": 0.0,
+    "group_size": 8,
+    "max_completion_length": 1024,
+    "template_mode": "qwen-boxed",
+    "out_root": "/home/cse/dual/cs5221139/COL/COL864/project/results_pragya/m1_scale_matrix",
+    "eval_only": false
+  },
+  "eval_math500_full": {
+    "qwen-boxed": {
+      "pass@1": 0.5455,
+      "pass@4": 0.714,
+      "loop_rate": 0.011,
+      "boxed_rate": 0.9525,
+      "code_share": 0.02,
+      "code_acc": 0.025,
+      "nl_noloop_share": 0.969,
+      "nl_noloop_acc": 0.5614
+    },
+    "none": {
+      "pass@1": 0.482,
+      "pass@4": 0.682,
+      "loop_rate": 0.018,
+      "boxed_rate": 0.9265,
+      "code_share": 0.437,
+      "code_acc": 0.4073,
+      "nl_noloop_share": 0.548,
+      "nl_noloop_acc": 0.5547
+    }
+  }
+}

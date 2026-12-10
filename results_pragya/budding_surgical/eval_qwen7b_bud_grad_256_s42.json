@@ -1,0 +1,63 @@
+{
+  "run_name": "qwen7b_bud_grad_256_s42",
+  "args": {
+    "mode": "bud_train",
+    "tag": "qwen7b",
+    "family": "qwen",
+    "base_model": "/home/cse/dual/cs5221139/COL/COL864/models/Qwen2.5-Math-7B",
+    "trained_ckpt": "/home/cse/dual/cs5221139/COL/COL864/project/ckpts/qwen7b_lora_gt",
+    "rollouts_jsonl": "/home/cse/dual/cs5221139/COL/COL864/project/results_pragya/w2_templates/qwen7b_base_qwen-boxed_rollouts.jsonl",
+    "rankings_json": "",
+    "out_dir": "/home/cse/dual/cs5221139/COL/COL864/project/results_pragya/budding_surgical",
+    "arm": "bud_grad_256",
+    "k": 256,
+    "seed": 42,
+    "steps": 200,
+    "bud_lr": 5e-05,
+    "fullft_lr": 1e-06,
+    "overwrite": false
+  },
+  "eval": {
+    "math500_chat": {
+      "pass@1": 0.527,
+      "pass@4": 0.772,
+      "loop_rate": 0.0175,
+      "boxed_rate": 0.926,
+      "code_share": 0.8385,
+      "code_acc": 0.5271,
+      "nl_noloop_share": 0.1455,
+      "nl_noloop_acc": 0.5808
+    },
+    "math500_none": {
+      "pass@1": 0.5225,
+      "pass@4": 0.776,
+      "loop_rate": 0.0085,
+      "boxed_rate": 0.854,
+      "code_share": 0.781,
+      "code_acc": 0.5595,
+      "nl_noloop_share": 0.2125,
+      "nl_noloop_acc": 0.4024
+    },
+    "perturb_hard": {
+      "pass@1": 0.2392,
+      "pass@8": 0.5484,
+      "loop_rate": 0.0421,
+      "boxed_rate": 0.8396,
+      "code_share": 0.8445,
+      "code_acc": 0.2541,
+      "nl_noloop_share": 0.1183,
+      "nl_noloop_acc": 0.197
+    },
+    "gsm8k_200": {
+      "pass@1": 0.6225,
+      "pass@4": 0.935,
+      "loop_rate": 0.0312,
+      "boxed_rate": 0.9537,
+      "code_share": 0.6062,
+      "code_acc": 0.6165,
+      "nl_noloop_share": 0.3625,
+      "nl_noloop_acc": 0.6793
+    },
+    "clean_math_ppl": 3.6803
+  }
+}
